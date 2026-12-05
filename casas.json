@@ -1,0 +1,35 @@
+{
+  "_nota": "Todas las medidas en metros. Edita y ejecuta: python3 planos.py",
+  "lote": {
+    "ancho": 20.0,
+    "fondo": 30.0,
+    "retiro_frente": 3.0,
+    "retiro_lateral": 1.5,
+    "separacion_entre_casas": 1.5,
+    "pasillo_acceso": 1.2
+  },
+  "cantidad_casas": 4,
+  "modelo": {
+    "nombre": "Monoambiente 30 m2",
+    "ancho_exterior": 5.0,
+    "fondo_exterior": 6.0,
+    "espesor_muro_exterior": 0.15,
+    "espesor_muro_interior": 0.10,
+    "altura_muros": 2.60,
+    "alero_techo": 0.40,
+    "bano": { "ancho_interior": 1.50, "fondo_interior": 2.00, "ancho_puerta": 0.70 },
+    "cocina": { "largo_mesada": 1.80, "fondo_mesada": 0.60 },
+    "puerta_principal": { "desde_izquierda": 0.60, "ancho": 0.90, "alto": 2.10 },
+    "ventanas": [
+      { "muro": "frente",    "desde_izquierda": 2.40, "ancho": 1.50, "alto": 1.10, "antepecho": 1.00 },
+      { "muro": "izquierda", "desde_frente":    2.50, "ancho": 1.20, "alto": 1.10, "antepecho": 1.00 },
+      { "muro": "fondo",     "desde_izquierda": 0.80, "ancho": 1.00, "alto": 0.60, "antepecho": 1.50 },
+      { "muro": "fondo",     "desde_izquierda": 3.70, "ancho": 0.50, "alto": 0.40, "antepecho": 1.80 }
+    ]
+  },
+  "estimacion": {
+    "_nota": "Factores aproximados: verificar con el proveedor / constructor local",
+    "ladrillos_por_m2_muro": 60,
+    "desperdicio": 0.05
+  }
+}
