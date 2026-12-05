@@ -26,16 +26,16 @@
 | Superficie (a ejes de medianeras) | 32.00 m² |
 | Superficie interior | 29.38 m² |
 | Baño | 3.04 m² |
-| Muros (descontando vanos) | 55.7 m² |
+| Muros (descontando vanos) | 56.1 m² |
 | Tabiques | 8.2 m² |
-| Ladrillos aprox. (60/m² + 5 %) | 4,025 u |
+| Ladrillos aprox. (60/m² + 5 %) | 4,050 u |
 
 ## Conjunto
 | Concepto | Etapa 1 | Etapa 2 (acumulado) |
 |---|---|---|
 | Unidades | 11 | 22 |
 | Superficie cubierta | 352 m² | 704 m² |
-| Ladrillos aprox. (medianeras compartidas) | 37,256 u | 74,512 u |
+| Ladrillos aprox. (medianeras compartidas) | 37,533 u | 75,066 u |
 | Pasarelas | losa volada 1.00 m (alero) | + barandas, 2 escaleras y 2 puentes |
 
 Áreas en planta baja: acceso 46 m² · área común recreativa 104 m² ·

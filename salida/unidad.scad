@@ -1,6 +1,6 @@
 // Generado por planos.py — unidades en metros. Frente en y=0 (pasillo/pasarela), medianera en y=D.
 $fn = 36;
-// unidad_tipo(corte, equipo, techo): corte = muros cortados a 1.20 m para ver el interior
+// unidad_tipo(corte, equipo, techo): corte = muros cortados a 1.50 m para ver el interior
 
 // ------------------------------------------------------------ equipamiento (m)
 module caja(p, s, col) { color(col) translate(p) cube(s); }
@@ -42,8 +42,30 @@ module cama(x,y)    { caja([x,y,0],[1.40,1.90,0.30],"#6d4c33");
                       caja([x+0.02,y+0.02,0.52],[1.36,1.15,0.03],"#c96f4a"); }
 module mesaluz(x,y) { caja([x,y,0],[0.40,0.40,0.50],"#7a5230");
                       color("#ffe9a8") translate([x+0.2,y+0.2,0.5]) cylinder(h=0.25,r1=0.08,r2=0.05); }
-module ropero(x,y,l,p) { caja([x,y,0],[l,p,2.10],"#c9a97a");
-                      for (k=[1:2]) caja([x+k*l/3-0.005,y-0.005,0.05],[0.01,0.01,2.0],"#8a6d45"); }
+module ropero(x,y,l,p) { caja([x,y,0],[l,p,2.10],"#c9a97a");   // puertas hacia +y
+                      for (k=[1:2]) caja([x+k*l/3-0.005,y+p-0.005,0.05],[0.01,0.02,2.0],"#8a6d45");
+                      for (k=[0:2]) caja([x+(k+0.5)*l/3-0.06,y+p,1.0],[0.02,0.02,0.20],"#555"); }
+module cama_izq(x,y) { translate([x+1.90,y,0]) rotate([0,0,90]) cama(0,0); }   // cabecera contra x
+module sofa_der(x,y,l) { translate([x+0.85,y,0]) mirror([1,0,0]) {               // respaldo contra x+0.85
+                      caja([0,0,0],[0.85,l,0.42],"#4a6670");
+                      caja([0,0,0.42],[0.22,l,0.42],"#3c565f");
+                      caja([0,0,0.42],[0.85,0.15,0.22],"#3c565f");
+                      caja([0,l-0.15,0.42],[0.85,0.15,0.22],"#3c565f");
+                      for (k=[0:2]) caja([0.24,0.20+k*(l-0.40)/3,0.42],[0.55,(l-0.40)/3-0.03,0.10],"#56747e"); } }
+module biblioteca(x,y,p,l,h) { color("#e2d3b8") {
+                      caja([x,y,0],[p,0.03,h],"#e2d3b8"); caja([x,y+l-0.03,0],[p,0.03,h],"#e2d3b8");
+                      for (z=[0,0.40,0.80,1.20,h-0.03]) caja([x,y,z],[p,l,0.03],"#e2d3b8");
+                      caja([x+p/2-0.01,y+0.30,0],[0.02,l-0.60,h],"#cbb894"); }
+                      for (k=[0:5]) caja([x+0.04,y+0.06+k*0.07,0.43],[p-0.08,0.05,0.25+0.03*(k%3)],
+                                         ["#8e3b2f","#2f5d8e","#d9a441","#3d7a4a","#7d4f9e","#444"][k]);
+                      for (k=[0:3]) caja([x+0.04,y+l-0.40+k*0.08,0.03],[p-0.08,0.06,0.30],
+                                         ["#2f5d8e","#d9a441","#8e3b2f","#3d7a4a"][k]); }
+module tv_pared(x,y) { caja([x,y,0.90],[0.04,1.00,0.58],"#111"); }
+module alfombra(x,y,a,b) { caja([x,y,0.005],[a,b,0.01],"#b9a78f"); }
+module planta(x,y)  { color("#e0e0e0") translate([x,y,0]) cylinder(h=0.35,r1=0.12,r2=0.16);
+                      color("#4f8a3c") translate([x,y,0.65]) sphere(r=0.32); }
+module repisa(x,y,l) { caja([x,y,1.30],[l,0.20,0.03],"#c9a97a");
+                      caja([x+0.2,y+0.03,1.33],[0.25,0.15,0.20],"#d9a441"); }
 module escritorio(x,y,l){ caja([x,y,0.72],[l,0.50,0.04],"#d9c7a7");
                       caja([x,y,0],[0.04,0.50,0.72],"#999"); caja([x+l-0.04,y,0],[0.04,0.50,0.72],"#999");
                       caja([x+l/2-0.25,y+0.30,0.76],[0.50,0.02,0.32],"#111"); }
@@ -60,15 +82,15 @@ module muros(hc) {
         union() {
           translate([0.000,0.000,0.000]) cube([0.550,0.150,2.600]);
           translate([1.150,0.000,0.000]) cube([0.850,0.150,2.600]);
-          translate([2.900,0.000,0.000]) cube([0.500,0.150,2.600]);
-          translate([5.400,0.000,0.000]) cube([1.150,0.150,2.600]);
+          translate([2.900,0.000,0.000]) cube([0.850,0.150,2.600]);
+          translate([5.550,0.000,0.000]) cube([1.000,0.150,2.600]);
           translate([0.000,4.850,0.000]) cube([6.550,0.150,2.600]);
           translate([0.000,0.150,0.000]) cube([0.150,4.700,2.600]);
           translate([6.400,0.150,0.000]) cube([0.150,4.700,2.600]);
         }
         translate([0.550,-0.010,1.600]) cube([0.600,0.170,0.500]);
         translate([2.000,-0.010,0.000]) cube([0.900,0.170,2.100]);
-        translate([3.400,-0.010,1.000]) cube([2.000,0.170,1.100]);
+        translate([3.750,-0.010,1.100]) cube([1.800,0.170,1.000]);
       }
       color("#ffffff") difference() {
         union() {
@@ -80,8 +102,8 @@ module muros(hc) {
       }
       color("#8fc1ec", 0.5) translate([0.550,0.065,1.600]) cube([0.600,0.020,0.500]);
       color("#444444") translate([0.550,-0.020,1.560]) cube([0.600,0.190,0.040]);
-      color("#8fc1ec", 0.5) translate([3.400,0.065,1.000]) cube([2.000,0.020,1.100]);
-      color("#444444") translate([3.400,-0.020,0.960]) cube([2.000,0.190,0.040]);
+      color("#8fc1ec", 0.5) translate([3.750,0.065,1.100]) cube([1.800,0.020,1.000]);
+      color("#444444") translate([3.750,-0.020,1.060]) cube([1.800,0.190,0.040]);
       color("#d9c7a7") translate([1.850,1.910,0.000]) cube([0.700,0.040,2.000]);
       color("#8b5a2b") translate([2.000,0.150,0.000]) cube([0.040,0.900,2.050]);
     }
@@ -89,19 +111,21 @@ module muros(hc) {
 }
 module equipo(alto) {
   ducha(0.15,0.15); inodoro(0.15,1.4); lavatorio(1.0999999999999999,1.63);
-  mesada(3.10,5.749999999999999,0.15,alto); lavarropas(3.10,0.15); pileta(3.70,0.15); anafe(4.45,0.15);
-  heladera(5.749999999999999,0.15);
-  mesa(4.60,1.75); silla(3.92,1.75); silla(5.28,1.75);
-  sofa(0.15,2.40); ratona(1.20,2.90); tv(2.90,2.60);
-  cama(4.9799999999999995,2.9499999999999997); mesaluz(4.529999999999999,4.449999999999999);
-  ropero(0.15,4.25,1.50,0.60); escritorio(1.80,4.35,1.20); silla(2.40,4.05);
-  if (alto) { termo(0.2,1.6); split(0.15,2.75,2.20); ventilador(3.3,2.4,2.6); }
+  heladera(3.00,0.15); mesada(3.65,6.3999999999999995,0.15,false); lavarropas(3.67,0.15); pileta(4.30,0.15);
+  anafe(5.65,0.15);
+  mesa(4.55,1.95); silla(3.85,1.95); silla(5.25,1.95);
+  alfombra(3.45,3.05,2.0,1.65); sofa_der(5.55,2.95,1.80); ratona(4.35,3.45); planta(5.10,4.55);
+  biblioteca(2.80,3.15,0.35,1.70,1.80); tv_pared(3.15,3.50);
+  ropero(0.15,2.15,1.70,0.60); cama_izq(0.15,3.4499999999999997); repisa(0.40,4.6499999999999995,1.40);
+  if (alto) { termo(0.2,1.6); caja([1.98,0.15,2.22],[0.90,0.22,0.30],"white");
+    caja([5.65,0.15,1.55],[0.75,0.40,0.12],"#999"); caja([3.65,0.15,1.55],[0.10,0.35,0.60],"#c7b299");
+    ventilador(4.6,3.1,2.6); ventilador(1.1,4.1,2.6); }
 }
 module unidad_tipo(corte=false, equipo=true, techo=true) {
   color("#9e9e9e") translate([0,0,-0.10]) cube([6.55,5.0,0.10]);
   color("#d8c6a3") translate([0.15,0.15,0]) cube([6.249999999999999,4.699999999999999,0.01]);
-  muros(corte ? 1.20 : 2.6);
-  if (equipo) intersection() { equipo(!corte); color("#555555") translate([-1,-1,-1]) cube([8.55,7.0,(corte ? 1.25 : 9) + 1]); }
+  muros(corte ? 1.50 : 2.6);
+  if (equipo) intersection() { equipo(!corte); color("#555555") translate([-1,-1,-1]) cube([8.55,7.0,(corte ? 1.85 : 9) + 1]); }
   if (techo) color("#a9a9a9") translate([0,0,2.6]) cube([6.55,5.0,0.2]);
 }
 

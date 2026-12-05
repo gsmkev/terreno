@@ -62,33 +62,38 @@ def unidad(u):
     bx1, by1 = X0 + 1.60, Y0 + 1.90                       # baño 1.60 × 1.90 en la esquina frente-izq.
     ab = [(0.55, 1.15, "ventiluz", 1.60, 0.50),           # (inicio, fin, tipo, antepecho, alto)
           (2.00, 2.90, "puerta", 0.00, 2.10),
-          (3.40, 5.40, "ventana", 1.00, 1.10)]
+          (3.75, 5.55, "ventana", 1.10, 1.00)]
     muros = recortar((0, 0, W, t), "x", [(a, b) for a, b, *_ in ab])
     muros += [(0, D - t, W, D), (0, t, t, D - t), (W - t, t, W, D - t)]
     pb_ = (by1 - 0.80, by1 - 0.10)
     tabiques = recortar((bx1, Y0, bx1 + ti, by1 + ti), "y", [pb_]) + [(X0, by1, bx1 + ti, by1 + ti)]
     puertas = [("bano", (bx1 + ti, pb_[1]), 0.70, "derecha"), ("entrada", (2.00, t), 0.90, "adentro")]
+    # Zonas: adelante (junto a la ventana) cocina + comedor; atrás, separados por una biblioteca abierta,
+    # dormitorio (izquierda, detrás del baño) y estar (derecha). Pasillo de 0.95 m desde la puerta.
     eq = [  # (tipo, geometría, rótulo)
         ("rect", (X0, Y0, X0 + 0.80, Y0 + 0.90), "ducha"),
         ("rect", (X0, by1 - 0.65, X0 + 0.70, by1 - 0.25), "WC"),
         ("rect", (X0 + 0.95, by1 - 0.42, X0 + 1.45, by1), "lav."),
-        ("rect", (3.10, Y0, 3.70, Y0 + 0.60), "lava-\nrropas"),
-        ("rect", (3.70, Y0, 4.45, Y0 + 0.60), "pileta"),
-        ("rect", (4.45, Y0, 5.25, Y0 + 0.60), "anafe"),
-        ("rect", (5.25, Y0, X1 - 0.65, Y0 + 0.60), ""),
-        ("rect", (X1 - 0.65, Y0, X1, Y0 + 0.67), "heladera"),
-        ("circle", (4.60, 1.75, 0.40), "mesa"),
-        ("circle", (3.92, 1.75, 0.20), ""), ("circle", (5.28, 1.75, 0.20), ""),
-        ("rect", (X0, 2.40, X0 + 0.80, 4.00), "sofá"),
-        ("rect", (1.20, 2.90, 1.70, 3.50), ""),
-        ("rect", (2.90, 2.60, 3.30, 3.80), "TV"),
-        ("rect", (X1 - 1.42, Y1 - 1.90, X1 - 0.02, Y1), "cama\n1.40×1.90"),
-        ("rect", (X1 - 1.87, Y1 - 0.40, X1 - 1.47, Y1), ""),
-        ("rect", (X0, Y1 - 0.60, X0 + 1.50, Y1), "ropero"),
-        ("rect", (1.80, Y1 - 0.50, 3.00, Y1), "escritorio"),
-        ("circle", (2.40, Y1 - 0.80, 0.20), ""),
+        # cocina lineal: heladera → lavarropas → pileta → mesada → anafe
+        ("rect", (3.00, Y0, 3.65, Y0 + 0.67), "heladera"),
+        ("rect", (3.65, Y0, 4.30, Y0 + 0.60), "lava-\nrropas"),
+        ("rect", (4.30, Y0, 5.05, Y0 + 0.60), "pileta"),
+        ("rect", (5.05, Y0, 5.65, Y0 + 0.60), "mesada"),
+        ("rect", (5.65, Y0, X1, Y0 + 0.60), "anafe"),
+        # comedor (también mesa de trabajo)
+        ("circle", (4.55, 1.95, 0.40), "mesa"),
+        ("circle", (3.85, 1.95, 0.20), ""), ("circle", (5.25, 1.95, 0.20), ""),
+        # estar
+        ("rect", (X1 - 0.85, 2.95, X1, 4.75), "sofá\n1.80"),
+        ("rect", (4.35, 3.45, 4.95, 4.25), "ratona"),
+        ("rect", (2.80, 3.15, 3.15, Y1), "biblio-\nteca"),
+        ("rect", (3.15, 3.50, 3.19, 4.50), ""),
+        # dormitorio
+        ("rect", (X0, 2.15, 1.85, 2.75), "ropero 1.70"),
+        ("rect", (X0, Y1 - 1.40, X0 + 1.90, Y1), "cama 1.40×1.90"),
     ]
-    locales = [("BAÑO", (X0 + 1.00, Y0 + 1.20)), ("ESTAR · COCINA · DORMIR", (3.30, 2.25))]
+    locales = [("BAÑO", (X0 + 1.00, Y0 + 1.20)), ("COCINA", (4.55, 1.10)), ("COMEDOR", (4.55, 2.60)),
+               ("ESTAR", (4.65, 4.55)), ("DORMIR", (1.00, 3.10))]
     return {"W": W, "D": D, "t": t, "ti": ti, "int": (X0, Y0, X1, Y1), "bano": (X0, Y0, bx1, by1),
             "aberturas": ab, "muros": muros, "tabiques": tabiques, "puertas": puertas,
             "equipamiento": eq, "locales": locales}
@@ -156,8 +161,7 @@ def dibujar_unidad(cfg, g):
     X0, Y0, X1, Y1 = g["int"]
     bx0, by0, bx1, by1 = g["bano"]
     for nombre, (x, y) in g["locales"]:
-        extra = f"\n{(bx1 - bx0) * (by1 - by0):.2f} m²" if nombre == "BAÑO" else \
-            f"\n{(X1 - X0) * (Y1 - Y0) - (bx1 - bx0 + g['ti']) * (by1 - by0 + g['ti']):.1f} m²"
+        extra = f"\n{(bx1 - bx0) * (by1 - by0):.2f} m²" if nombre == "BAÑO" else ""
         ax.text(x, y, nombre + extra, ha="center", va="center", fontsize=7, weight="bold")
 
     cota(ax, (0, 0), (W, 0), -0.75)
@@ -175,7 +179,9 @@ def dibujar_unidad(cfg, g):
     ax.set_ylim(-1.6, D + 1.4)
     ax.set_aspect("equal")
     ax.axis("off")
-    ax.set_title(f"PLANTA TIPO — {u['nombre']} (igual en planta baja y planta alta)", fontsize=10)
+    ax.set_title(f"PLANTA TIPO — {u['nombre']} (igual en planta baja y planta alta)\n"
+                 f"interior {(X1 - X0) * (Y1 - Y0):.1f} m²: cocina-comedor al frente con luz natural, "
+                 "estar y dormitorio al fondo separados por una biblioteca", fontsize=9)
     fig.text(0.5, 0.06, f"{u['paso_entre_ejes']:.2f} × {D:.2f} m a ejes de medianeras = "
              f"{u['paso_entre_ejes'] * D:.1f} m² · muros {t * 100:.0f} cm · tabiques {g['ti'] * 100:.0f} cm · "
              f"altura libre {u['altura_libre']:.2f} m · cotas en metros · equipamiento orientativo",
@@ -522,8 +528,30 @@ module cama(x,y)    { caja([x,y,0],[1.40,1.90,0.30],"#6d4c33");
                       caja([x+0.02,y+0.02,0.52],[1.36,1.15,0.03],"#c96f4a"); }
 module mesaluz(x,y) { caja([x,y,0],[0.40,0.40,0.50],"#7a5230");
                       color("#ffe9a8") translate([x+0.2,y+0.2,0.5]) cylinder(h=0.25,r1=0.08,r2=0.05); }
-module ropero(x,y,l,p) { caja([x,y,0],[l,p,2.10],"#c9a97a");
-                      for (k=[1:2]) caja([x+k*l/3-0.005,y-0.005,0.05],[0.01,0.01,2.0],"#8a6d45"); }
+module ropero(x,y,l,p) { caja([x,y,0],[l,p,2.10],"#c9a97a");   // puertas hacia +y
+                      for (k=[1:2]) caja([x+k*l/3-0.005,y+p-0.005,0.05],[0.01,0.02,2.0],"#8a6d45");
+                      for (k=[0:2]) caja([x+(k+0.5)*l/3-0.06,y+p,1.0],[0.02,0.02,0.20],"#555"); }
+module cama_izq(x,y) { translate([x+1.90,y,0]) rotate([0,0,90]) cama(0,0); }   // cabecera contra x
+module sofa_der(x,y,l) { translate([x+0.85,y,0]) mirror([1,0,0]) {               // respaldo contra x+0.85
+                      caja([0,0,0],[0.85,l,0.42],"#4a6670");
+                      caja([0,0,0.42],[0.22,l,0.42],"#3c565f");
+                      caja([0,0,0.42],[0.85,0.15,0.22],"#3c565f");
+                      caja([0,l-0.15,0.42],[0.85,0.15,0.22],"#3c565f");
+                      for (k=[0:2]) caja([0.24,0.20+k*(l-0.40)/3,0.42],[0.55,(l-0.40)/3-0.03,0.10],"#56747e"); } }
+module biblioteca(x,y,p,l,h) { color("#e2d3b8") {
+                      caja([x,y,0],[p,0.03,h],"#e2d3b8"); caja([x,y+l-0.03,0],[p,0.03,h],"#e2d3b8");
+                      for (z=[0,0.40,0.80,1.20,h-0.03]) caja([x,y,z],[p,l,0.03],"#e2d3b8");
+                      caja([x+p/2-0.01,y+0.30,0],[0.02,l-0.60,h],"#cbb894"); }
+                      for (k=[0:5]) caja([x+0.04,y+0.06+k*0.07,0.43],[p-0.08,0.05,0.25+0.03*(k%3)],
+                                         ["#8e3b2f","#2f5d8e","#d9a441","#3d7a4a","#7d4f9e","#444"][k]);
+                      for (k=[0:3]) caja([x+0.04,y+l-0.40+k*0.08,0.03],[p-0.08,0.06,0.30],
+                                         ["#2f5d8e","#d9a441","#8e3b2f","#3d7a4a"][k]); }
+module tv_pared(x,y) { caja([x,y,0.90],[0.04,1.00,0.58],"#111"); }
+module alfombra(x,y,a,b) { caja([x,y,0.005],[a,b,0.01],"#b9a78f"); }
+module planta(x,y)  { color("#e0e0e0") translate([x,y,0]) cylinder(h=0.35,r1=0.12,r2=0.16);
+                      color("#4f8a3c") translate([x,y,0.65]) sphere(r=0.32); }
+module repisa(x,y,l) { caja([x,y,1.30],[l,0.20,0.03],"#c9a97a");
+                      caja([x+0.2,y+0.03,1.33],[0.25,0.15,0.20],"#d9a441"); }
 module escritorio(x,y,l){ caja([x,y,0.72],[l,0.50,0.04],"#d9c7a7");
                       caja([x,y,0],[0.04,0.50,0.72],"#999"); caja([x+l-0.04,y,0],[0.04,0.50,0.72],"#999");
                       caja([x+l/2-0.25,y+0.30,0.76],[0.50,0.02,0.32],"#111"); }
@@ -541,7 +569,7 @@ def scad_unidad(cfg, g):
     X0, Y0, X1, Y1 = g["int"]
     L = ["// Generado por planos.py — unidades en metros. Frente en y=0 (pasillo/pasarela), medianera en y=D.",
          "$fn = 36;",
-         "// unidad_tipo(corte, equipo, techo): corte = muros cortados a 1.20 m para ver el interior"]
+         "// unidad_tipo(corte, equipo, techo): corte = muros cortados a 1.50 m para ver el interior"]
     L.append(EQUIPO_SCAD)
     L += ["module muros(hc) {",
           "  intersection() {",
@@ -571,20 +599,22 @@ def scad_unidad(cfg, g):
     L += ["    }", "  }", "}"]
     L += ["module equipo(alto) {",
           f"  ducha({X0},{Y0}); inodoro({X0},{1.40}); lavatorio({X0 + 0.95},{1.63});",
-          f"  mesada(3.10,{X1 - 0.65},{Y0},alto); lavarropas(3.10,{Y0}); pileta(3.70,{Y0}); anafe(4.45,{Y0});",
-          f"  heladera({X1 - 0.65},{Y0});",
-          "  mesa(4.60,1.75); silla(3.92,1.75); silla(5.28,1.75);",
-          f"  sofa({X0},2.40); ratona(1.20,2.90); tv(2.90,2.60);",
-          f"  cama({X1 - 1.42},{Y1 - 1.90}); mesaluz({X1 - 1.87},{Y1 - 0.40});",
-          f"  ropero({X0},{Y1 - 0.60},1.50,0.60); escritorio(1.80,{Y1 - 0.50},1.20); silla(2.40,{Y1 - 0.80});",
-          f"  if (alto) {{ termo({X0 + 0.05},{1.60}); split({X0},2.75,2.20); ventilador(3.3,2.4,{H}); }}",
+          f"  heladera(3.00,{Y0}); mesada(3.65,{X1},{Y0},false); lavarropas(3.67,{Y0}); pileta(4.30,{Y0});",
+          f"  anafe(5.65,{Y0});",
+          "  mesa(4.55,1.95); silla(3.85,1.95); silla(5.25,1.95);",
+          f"  alfombra(3.45,3.05,2.0,1.65); sofa_der({X1 - 0.85},2.95,1.80); ratona(4.35,3.45); planta(5.10,4.55);",
+          f"  biblioteca(2.80,3.15,0.35,{Y1 - 3.15:.2f},1.80); tv_pared(3.15,3.50);",
+          f"  ropero({X0},2.15,1.70,0.60); cama_izq({X0},{Y1 - 1.40}); repisa(0.40,{Y1 - 0.20},1.40);",
+          f"  if (alto) {{ termo({X0 + 0.05},{1.60}); caja([1.98,{Y0},2.22],[0.90,0.22,0.30],\"white\");",
+          f"    caja([5.65,{Y0},1.55],[0.75,0.40,0.12],\"#999\"); caja([3.65,{Y0},1.55],[0.10,0.35,0.60],\"#c7b299\");",
+          f"    ventilador(4.6,3.1,{H}); ventilador(1.1,4.1,{H}); }}",
           "}",
           "module unidad_tipo(corte=false, equipo=true, techo=true) {",
           f"  color(\"#9e9e9e\") translate([0,0,-0.10]) cube([{W},{D},0.10]);",
           f"  color(\"#d8c6a3\") translate([{t},{t},0]) cube([{X1 - X0},{Y1 - Y0},0.01]);",
-          f"  muros(corte ? 1.20 : {H});",
+          f"  muros(corte ? 1.50 : {H});",
           "  if (equipo) intersection() { equipo(!corte); "
-          f"color(\"#555555\") translate([-1,-1,-1]) cube([{W + 2},{D + 2},(corte ? 1.25 : 9) + 1]); }}",
+          f"color(\"#555555\") translate([-1,-1,-1]) cube([{W + 2},{D + 2},(corte ? 1.85 : 9) + 1]); }}",
           f"  if (techo) color(\"#a9a9a9\") translate([0,0,{H}]) cube([{W},{D},{e}]);",
           "}",
           "",
