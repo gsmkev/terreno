@@ -129,11 +129,12 @@ module muros(hc) {
   }
 }
 module equipo(alto, muebles=true) {
-  // --- lo que se entrega: artefactos, mesada con pileta, termocalefón, tablero
+  // --- lo que se entrega: artefactos, ducha eléctrica, mesada con bacha, tablero, ventiladores
   ducha(0.15,1.15); inodoro_f(0.90,0.15); lavatorio_o(1.75,0.78);
   mesada(4.30,6.05,0.15,false); pileta(4.30,0.15);
   tablero(1.85,0.5,1.65);
-  if (alto) termo_v(0.35,0.4);
+  caja([0.15,1.52,1.95],[0.12,0.16,0.22],"white");   // ducha eléctrica
+  if (alto) { ventilador(4.6,3.3,2.6); ventilador(1.1,3.9,2.6); }
   // --- lo que pone el inquilino
   if (muebles) {
   heladera(3.00,0.15); lavarropas(3.67,0.15); anafe(5.40,0.15);
@@ -141,7 +142,7 @@ module equipo(alto, muebles=true) {
   alfombra(3.45,3.05,2.0,1.65); sofa_der(5.55,2.95,1.80); ratona(4.35,3.45); planta(5.10,4.55);
   biblioteca(2.80,3.15,0.35,1.70,1.80); tv_pared(3.15,3.50);
   ropero(0.15,2.15,1.70,0.60); cama_izq(0.15,3.4499999999999997); repisa(0.40,4.6499999999999995,1.40);
-  if (alto) { split(2.00,0.15,2.22); ventilador(4.6,3.1,2.6); ventilador(1.1,4.1,2.6); }
+  if (alto) split(2.00,0.15,2.22);
   }
 }
 module unidad_tipo(corte=false, equipo=true, techo=true, muebles=true) {

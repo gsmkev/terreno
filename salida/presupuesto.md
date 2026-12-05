@@ -6,23 +6,24 @@ Precios de referencia de Paraguay (2026-12), IVA incluido, en guaraníes. US$ 1 
 
 | | Planta baja (etapa 1) | Planta alta (etapa 2) |
 |---|---:|---:|
-| Costo directo de la unidad | 59.665.695 | 51.340.966 |
+| Costo directo de la unidad | 56.705.611 | 48.380.881 |
 | Obras comunes prorrateadas (÷ 11) | 7.553.516 | 5.464.870 |
-| Honorarios, proyecto y permisos (6 %) | 4.033.153 | 3.408.350 |
-| Imprevistos (10 %) | 7.125.236 | 6.021.419 |
-| **Total por unidad (Gs)** | **78.377.601** | **66.235.605** |
-| **Total por unidad (US$)** | **12,058** | **10,190** |
-| Por m² (32 m²) | Gs 2.449.300 · US$ 377 | Gs 2.069.863 · US$ 318 |
+| Honorarios, proyecto y permisos (6 %) | 3.855.548 | 3.230.745 |
+| Imprevistos (10 %) | 6.811.467 | 5.707.650 |
+| **Total por unidad (Gs)** | **74.926.142** | **62.784.146** |
+| **Total por unidad (US$)** | **11,527** | **9,659** |
+| Por m² (32 m²) | Gs 2.341.442 · US$ 360 | Gs 1.962.005 · US$ 302 |
 
 ## Total del conjunto
 
-- **Etapa 1** (11 unidades en planta baja + obras comunes): **Gs 862.153.607** (≈ US$ 132,639)
-- **Etapa 2** (11 unidades en planta alta + escaleras y barandas): **Gs 728.591.654** (≈ US$ 112,091)
-- **Total 22 unidades: Gs 1.590.745.261** (≈ US$ 244,730)
+- **Etapa 1** (11 unidades en planta baja + obras comunes): **Gs 824.187.562** (≈ US$ 126,798)
+- **Etapa 2** (11 unidades en planta alta + escaleras y barandas): **Gs 690.625.608** (≈ US$ 106,250)
+- **Total 22 unidades: Gs 1.514.813.171** (≈ US$ 233,048)
 
 ## Qué se entrega (unidad sin amoblar)
 
-- **Incluido:** baño completo (inodoro, lavatorio, ducha, termocalefón 30 l), mesada de 1,75 m con pileta, pisos, revestimientos, pintura, puertas, ventanas, tablero, luces LED, tomas, tanque y medidores propios.
+- **Incluido (lo básico):** inodoro, lavatorio con canilla, ducha eléctrica, mesada de 1,75 m con bacha y canilla, 2 ventiladores de techo con luz, luces LED, tomas, tablero, piso cerámico, pintura, puertas, ventanas, tanque y medidores propios.
+- **Recortado para ahorrar:** sin termocalefón ni cañería de agua caliente, revestimiento solo en la ducha, mesada de hormigón revestida (no granito), lavatorio sin pedestal, portalámparas en vez de plafones, menos tomas, sin caño de reserva para un 2.º aire.
 - **Solo la conexión:** heladera, lavarropas y anafe (toma y canilla/desagüe), aire acondicionado (preinstalación completa).
 - **No incluido:** muebles, ropero, electrodomésticos, equipo de aire acondicionado, ventiladores, cortinas, terreno y financiación.
 - Opcional por unidad: split 12.000 BTU Gs 2.239.000 + instalación Gs 373.000 (con la preinstalación hecha, se cuelga en medio día).
@@ -37,13 +38,13 @@ Precios de referencia de Paraguay (2026-12), IVA incluido, en guaraníes. US$ 1 
 | 4 Mampostería | 3.799.907 | 2.183.815 | 3.799.907 | 2.183.815 |
 | 5 Techo | 0 | 0 | 9.303.675 | 2.391.251 |
 | 6 Revoques | 2.138.740 | 3.199.393 | 1.683.428 | 2.491.043 |
-| 7 Pisos | 5.569.914 | 2.618.612 | 4.322.094 | 2.106.878 |
+| 7 Pisos | 4.646.524 | 2.333.378 | 3.398.704 | 1.821.643 |
 | 8 Aberturas | 3.480.000 | 688.972 | 3.480.000 | 688.972 |
-| 9 Instalación sanitaria | 2.892.026 | 2.700.000 | 1.808.006 | 2.700.000 |
-| 10 Artefactos | 2.935.000 | 0 | 2.935.000 | 0 |
-| 11 Instalación eléctrica | 3.619.644 | 2.750.000 | 3.710.644 | 2.750.000 |
+| 9 Instalación sanitaria | 2.859.190 | 2.100.000 | 1.775.170 | 2.100.000 |
+| 10 Artefactos | 1.645.000 | 0 | 1.645.000 | 0 |
+| 11 Instalación eléctrica | 3.883.790 | 2.530.000 | 3.974.790 | 2.530.000 |
 | 12 Aire acondicionado (preinstalación) | 180.000 | 172.243 | 180.000 | 172.243 |
-| 13 Pintura | 580.930 | 1.193.276 | 433.137 | 889.697 |
+| 13 Pintura | 622.588 | 1.278.846 | 474.795 | 975.268 |
 | 14 Limpieza | 0 | 225.638 | 0 | 225.638 |
 
 ## Cómputo detallado — unidad de planta baja
@@ -68,31 +69,31 @@ Precios de referencia de Paraguay (2026-12), IVA incluido, en guaraníes. US$ 1 
 | 7 Pisos | Contrapiso de H° pobre 10 cm sobre terreno compactado | 32.75 | m² | 1.375.500 | 564.096 |
 | 7 Pisos | Carpeta niveladora 3 cm | 29.37 | m² | 440.625 | 404.771 |
 | 7 Pisos | Piso cerámico (con 10 % de corte) + zócalo | 32.31 | m² | 2.195.781 | 809.543 |
-| 7 Pisos | Revestimiento baño h 1,80 y frente de mesada | 12.39 | m² | 858.008 | 426.818 |
-| 7 Pisos | Mesada de cocina 1,75 m (granito económico) sobre bajo mesada de mampostería, sin puertas | 1.00 | gl | 700.000 | 413.384 |
+| 7 Pisos | Revestimiento solo en el box de ducha (h 1,80) y frente de mesada | 4.11 | m² | 284.618 | 141.584 |
+| 7 Pisos | Mesada de cocina 1,75 m de H°A° revestida en cerámica, sin bajo mesada cerrado | 1.00 | gl | 350.000 | 413.384 |
 | 8 Aberturas | Puerta de entrada 0,90 chapa inyectada con cerradura | 1.00 | u | 1.300.000 | 172.243 |
 | 8 Aberturas | Puerta placa baño 0,70 | 1.00 | u | 450.000 | 172.243 |
 | 8 Aberturas | Ventana + ventiluz de aluminio con vidrio | 1.80 | m² | 1.170.000 | 172.243 |
 | 8 Aberturas | Registros de chapa S1 y S2 (acceso a instalaciones desde afuera) | 2.00 | u | 560.000 | 172.243 |
-| 9 Instalación sanitaria | Caños PPR Ø20/Ø25, PVC Ø100/Ø63/Ø50 y camisa Ø75 (28 m agua, 18 m desagüe) | 51.87 | m | 862.026 | 0 |
+| 9 Instalación sanitaria | Caños PPR Ø20/Ø25, PVC Ø100/Ø63/Ø50 y camisa Ø75 (25 m agua, 18 m desagüe) | 49.17 | m | 829.190 | 0 |
 | 9 Instalación sanitaria | Caja sifonada, rejilla, 3 llaves de paso (baño, cocina, registro) | 1.00 | gl | 250.000 | 0 |
 | 9 Instalación sanitaria | Tanque 500 l individual con flotante, sobre S1 | 1.00 | u | 730.000 | 0 |
 | 9 Instalación sanitaria | Cámara de inspección 60×60 (recibe la columna S1 de PB y PA) | 1.00 | u | 650.000 | 0 |
 | 9 Instalación sanitaria | Interceptor de grasa 40×40 (columna S2 de PB y PA) | 1.00 | u | 400.000 | 0 |
-| 9 Instalación sanitaria | Mano de obra plomería (agua fría/caliente, desagües, ventilación) | 9.00 | puntos | 0 | 2.700.000 |
+| 9 Instalación sanitaria | Mano de obra plomería (solo agua fría, desagües, ventilación) | 7.00 | puntos | 0 | 2.100.000 |
 | 10 Artefactos | Inodoro con cisterna | 1.00 | u | 905.000 | 0 |
-| 10 Artefactos | Lavatorio con pedestal + grifería | 1.00 | u | 530.000 | 0 |
-| 10 Artefactos | Grifería de ducha | 1.00 | u | 250.000 | 0 |
-| 10 Artefactos | Pileta de cocina con grifería | 1.00 | u | 450.000 | 0 |
-| 10 Artefactos | Termocalefón 30 l | 1.00 | u | 800.000 | 0 |
-| 11 Instalación eléctrica | Cables unipolares: C1 107 m de 1.5 mm², C2 137 m de 2.5 mm², C3 60 m de 2.5 mm², C4 13 m de 2.5 mm², C5 8 m de 4.0 mm² | 109.43 | m caño | 1.582.144 | 0 |
+| 10 Artefactos | Lavatorio colgado + canilla | 1.00 | u | 290.000 | 0 |
+| 10 Artefactos | Ducha eléctrica 5.500 W (reemplaza termocalefón y agua caliente) | 1.00 | u | 170.000 | 0 |
+| 10 Artefactos | Bacha de cocina de acero + canilla | 1.00 | u | 280.000 | 0 |
+| 11 Instalación eléctrica | Cables unipolares: C1 107 m de 1.5 mm², C2 104 m de 2.5 mm², C3 60 m de 2.5 mm², C4 15 m de 6.0 mm², C5 8 m de 4.0 mm² | 92.53 | m caño | 1.491.290 | 0 |
 | 11 Instalación eléctrica | Acometida 2×6 mm² + PE desde el pilar de medición en caño Ø32 | 25.00 | m | 812.500 | 0 |
 | 11 Instalación eléctrica | Tablero 12 módulos: diferencial 2×40 A + TM general 2P + 5 TM 1P | 1.00 | u | 390.000 | 0 |
 | 11 Instalación eléctrica | Puesta a tierra (jabalina) | 1.00 | u | 90.000 | 0 |
-| 11 Instalación eléctrica | Llaves y tomas (13) + plafones LED (7) | 20.00 | u | 745.000 | 0 |
-| 11 Instalación eléctrica | Mano de obra electricista (22 bocas + tablero) | 25.00 | bocas | 0 | 2.750.000 |
+| 11 Instalación eléctrica | Llaves y tomas (11) + portalámparas LED (5) | 16.00 | u | 400.000 | 0 |
+| 11 Instalación eléctrica | Ventiladores de techo con luz (estar y dormitorio) | 2.00 | u | 700.000 | 0 |
+| 11 Instalación eléctrica | Mano de obra electricista (20 bocas + tablero) | 23.00 | bocas | 0 | 2.530.000 |
 | 12 Aire acondicionado (preinstalación) | Circuito exclusivo 4 mm² (incluido arriba), camisa Ø75 en S1, condensado Ø20 a S1, base para condensadora en el techo | 1.00 | gl | 180.000 | 172.243 |
-| 13 Pintura | Látex interior 2 manos + exterior acrílico 2 manos | 115.46 | m² | 580.930 | 1.193.276 |
+| 13 Pintura | Látex interior 2 manos + exterior acrílico 2 manos | 123.74 | m² | 622.588 | 1.278.846 |
 | 14 Limpieza | Limpieza final de obra | 32.75 | m² | 0 | 225.638 |
 
 ## Cómputo detallado — unidad de planta alta
@@ -113,29 +114,29 @@ Precios de referencia de Paraguay (2026-12), IVA incluido, en guaraníes. US$ 1 
 | 7 Pisos | Relleno de losa rebajada del baño (15 cm, alivianado) | 3.04 | m² | 127.680 | 52.362 |
 | 7 Pisos | Carpeta niveladora 3 cm | 29.37 | m² | 440.625 | 404.771 |
 | 7 Pisos | Piso cerámico (con 10 % de corte) + zócalo | 32.31 | m² | 2.195.781 | 809.543 |
-| 7 Pisos | Revestimiento baño h 1,80 y frente de mesada | 12.39 | m² | 858.008 | 426.818 |
-| 7 Pisos | Mesada de cocina 1,75 m (granito económico) sobre bajo mesada de mampostería, sin puertas | 1.00 | gl | 700.000 | 413.384 |
+| 7 Pisos | Revestimiento solo en el box de ducha (h 1,80) y frente de mesada | 4.11 | m² | 284.618 | 141.584 |
+| 7 Pisos | Mesada de cocina 1,75 m de H°A° revestida en cerámica, sin bajo mesada cerrado | 1.00 | gl | 350.000 | 413.384 |
 | 8 Aberturas | Puerta de entrada 0,90 chapa inyectada con cerradura | 1.00 | u | 1.300.000 | 172.243 |
 | 8 Aberturas | Puerta placa baño 0,70 | 1.00 | u | 450.000 | 172.243 |
 | 8 Aberturas | Ventana + ventiluz de aluminio con vidrio | 1.80 | m² | 1.170.000 | 172.243 |
 | 8 Aberturas | Registros de chapa S1 y S2 (acceso a instalaciones desde afuera) | 2.00 | u | 560.000 | 172.243 |
-| 9 Instalación sanitaria | Caños PPR Ø20/Ø25, PVC Ø100/Ø63/Ø50 y camisa Ø75 (25 m agua, 21 m desagüe) | 49.07 | m | 828.006 | 0 |
+| 9 Instalación sanitaria | Caños PPR Ø20/Ø25, PVC Ø100/Ø63/Ø50 y camisa Ø75 (22 m agua, 21 m desagüe) | 46.37 | m | 795.170 | 0 |
 | 9 Instalación sanitaria | Caja sifonada, rejilla, 3 llaves de paso (baño, cocina, registro) | 1.00 | gl | 250.000 | 0 |
 | 9 Instalación sanitaria | Tanque 500 l individual con flotante, sobre S1 | 1.00 | u | 730.000 | 0 |
-| 9 Instalación sanitaria | Mano de obra plomería (agua fría/caliente, desagües, ventilación) | 9.00 | puntos | 0 | 2.700.000 |
+| 9 Instalación sanitaria | Mano de obra plomería (solo agua fría, desagües, ventilación) | 7.00 | puntos | 0 | 2.100.000 |
 | 10 Artefactos | Inodoro con cisterna | 1.00 | u | 905.000 | 0 |
-| 10 Artefactos | Lavatorio con pedestal + grifería | 1.00 | u | 530.000 | 0 |
-| 10 Artefactos | Grifería de ducha | 1.00 | u | 250.000 | 0 |
-| 10 Artefactos | Pileta de cocina con grifería | 1.00 | u | 450.000 | 0 |
-| 10 Artefactos | Termocalefón 30 l | 1.00 | u | 800.000 | 0 |
-| 11 Instalación eléctrica | Cables unipolares: C1 107 m de 1.5 mm², C2 137 m de 2.5 mm², C3 60 m de 2.5 mm², C4 13 m de 2.5 mm², C5 8 m de 4.0 mm² | 109.43 | m caño | 1.582.144 | 0 |
+| 10 Artefactos | Lavatorio colgado + canilla | 1.00 | u | 290.000 | 0 |
+| 10 Artefactos | Ducha eléctrica 5.500 W (reemplaza termocalefón y agua caliente) | 1.00 | u | 170.000 | 0 |
+| 10 Artefactos | Bacha de cocina de acero + canilla | 1.00 | u | 280.000 | 0 |
+| 11 Instalación eléctrica | Cables unipolares: C1 107 m de 1.5 mm², C2 104 m de 2.5 mm², C3 60 m de 2.5 mm², C4 15 m de 6.0 mm², C5 8 m de 4.0 mm² | 92.53 | m caño | 1.491.290 | 0 |
 | 11 Instalación eléctrica | Acometida 2×6 mm² + PE desde el pilar de medición en caño Ø32 | 27.80 | m | 903.500 | 0 |
 | 11 Instalación eléctrica | Tablero 12 módulos: diferencial 2×40 A + TM general 2P + 5 TM 1P | 1.00 | u | 390.000 | 0 |
 | 11 Instalación eléctrica | Puesta a tierra (jabalina) | 0.00 | u | 90.000 | 0 |
-| 11 Instalación eléctrica | Llaves y tomas (13) + plafones LED (7) | 20.00 | u | 745.000 | 0 |
-| 11 Instalación eléctrica | Mano de obra electricista (22 bocas + tablero) | 25.00 | bocas | 0 | 2.750.000 |
+| 11 Instalación eléctrica | Llaves y tomas (11) + portalámparas LED (5) | 16.00 | u | 400.000 | 0 |
+| 11 Instalación eléctrica | Ventiladores de techo con luz (estar y dormitorio) | 2.00 | u | 700.000 | 0 |
+| 11 Instalación eléctrica | Mano de obra electricista (20 bocas + tablero) | 23.00 | bocas | 0 | 2.530.000 |
 | 12 Aire acondicionado (preinstalación) | Circuito exclusivo 4 mm² (incluido arriba), camisa Ø75 en S1, condensado Ø20 a S1, base para condensadora en el techo | 1.00 | gl | 180.000 | 172.243 |
-| 13 Pintura | Látex interior 2 manos + exterior acrílico 2 manos | 86.09 | m² | 433.137 | 889.697 |
+| 13 Pintura | Látex interior 2 manos + exterior acrílico 2 manos | 94.37 | m² | 474.795 | 975.268 |
 | 14 Limpieza | Limpieza final de obra | 32.75 | m² | 0 | 225.638 |
 
 ## Obras comunes — etapa 1
@@ -203,11 +204,9 @@ Precios de referencia de Paraguay (2026-12), IVA incluido, en guaraníes. US$ 1 
 - `ventana_alu_m2`: 650.000 m² — aluminio línea económica con vidrio 4 mm *(estimado: pedir cotización)*
 - `registro_chapa`: 280.000 u — puerta de chapa con ventilación y cerradura de cuadrado *(estimado: pedir cotización)*
 - `inodoro`: 905.000 u — Villagra: Celite Fit con cisterna (Nissei Deca Aspen 873.000)
-- `lavatorio`: 350.000 u — lavatorio con pedestal *(estimado: pedir cotización)*
-- `griferia_lavatorio`: 180.000 u —  *(estimado: pedir cotización)*
-- `griferia_ducha`: 250.000 u —  *(estimado: pedir cotización)*
-- `pileta_cocina`: 450.000 u — bacha acero + grifería *(estimado: pedir cotización)*
-- `termocalefon_30l`: 800.000 u —  *(estimado: pedir cotización)*
+- `lavatorio`: 200.000 u — lavatorio colgado sin pedestal *(estimado: pedir cotización)*
+- `griferia_lavatorio`: 90.000 u — canilla simple de agua fría *(estimado: pedir cotización)*
+- `pileta_cocina`: 280.000 u — bacha de acero simple + canilla *(estimado: pedir cotización)*
 - `tanque_500l`: 650.000 u —  *(estimado: pedir cotización)*
 - `ppr20_m`: 9.000 m — termofusión Ø20 (tira 4 m) *(estimado: pedir cotización)*
 - `ppr25_m`: 13.000 m —  *(estimado: pedir cotización)*
@@ -227,7 +226,6 @@ Precios de referencia de Paraguay (2026-12), IVA incluido, en guaraníes. US$ 1 
 - `corrugado_m`: 2.500 m — caño corrugado Ø20 / 3/4" *(estimado: pedir cotización)*
 - `caja_electrica`: 3.000 u —  *(estimado: pedir cotización)*
 - `modulo_llave_toma`: 25.000 u — módulo + bastidor + tapa *(estimado: pedir cotización)*
-- `luminaria_led`: 60.000 u — plafón LED 18 W *(estimado: pedir cotización)*
 - `tablero_12`: 120.000 u — tablero embutir 12 módulos *(estimado: pedir cotización)*
 - `tm_1p`: 17.000 u — todoluz: Chint 1P 20 A 6 kA
 - `tm_2p`: 35.000 u — todoluz: Chint 2P 20 A 6 kA
@@ -246,3 +244,7 @@ Precios de referencia de Paraguay (2026-12), IVA incluido, en guaraníes. US$ 1 
 - `baranda_m`: 380.000 m — baranda metálica 1,00 m pintada *(estimado: pedir cotización)*
 - `honorarios_permisos`: 0.06 × obra — proyecto, dirección de obra y aprobación municipal *(estimado: pedir cotización)*
 - `imprevistos`: 0.1 × total — 
+- `ducha_electrica`: 170.000 u — ducha eléctrica 5.500 W 220 V con brazo *(estimado: pedir cotización)*
+- `mesada_ceramica`: 350.000 gl — mesada de H°A° 1,75 m revestida en cerámica, sobre pilares de mampostería *(estimado: pedir cotización)*
+- `portalampara_led`: 25.000 u — portalámpara + lámpara LED 12 W *(estimado: pedir cotización)*
+- `ventilador_techo`: 350.000 u — ventilador de techo 3 aspas con luz *(estimado: pedir cotización)*

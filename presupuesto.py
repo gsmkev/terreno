@@ -156,15 +156,15 @@ def computo_unidad(cfg, g, I, P, planta):
         C.obra("7 Pisos", "Relleno de losa rebajada del baño (15 cm, alivianado)", (bx1 - bx0) * (by1 - by0),
                "m²", "contrapiso")
     C.obra("7 Pisos", "Carpeta niveladora 3 cm", a_int, "m²", "carpeta")
-    a_rv = 2 * ((bx1 - bx0) + (by1 - by0)) * 1.80 - 0.7 * 1.8 + 1.75 * 0.60
+    a_rv = (0.80 + 0.90) * 1.80 + 1.75 * 0.60                     # solo box de ducha y frente de mesada
     C.add("7 Pisos", "Piso cerámico (con 10 % de corte) + zócalo", a_int * 1.10, "m²",
           a_int * 1.10 * C.p("ceramica_piso_m2") + a_int / 4 * C.p("pegamento_25kg"),
           REND["piso"] * a_int * C.cuadrilla)
-    C.add("7 Pisos", "Revestimiento baño h 1,80 y frente de mesada", a_rv, "m²",
+    C.add("7 Pisos", "Revestimiento solo en el box de ducha (h 1,80) y frente de mesada", a_rv, "m²",
           a_rv * 1.10 * C.p("revestimiento_m2") + a_rv / 4 * C.p("pegamento_25kg"),
           REND["revestimiento"] * a_rv * C.cuadrilla)
-    C.add("7 Pisos", "Mesada de cocina 1,75 m (granito económico) sobre bajo mesada de mampostería, sin puertas",
-          1, "gl", 700000, 1.2 * C.cuadrilla)
+    C.add("7 Pisos", "Mesada de cocina 1,75 m de H°A° revestida en cerámica, sin bajo mesada cerrado",
+          1, "gl", C.p("mesada_ceramica"), 1.2 * C.cuadrilla)
 
     # 8. Aberturas
     vent = sum((b - a) * h for a, b, tipo, _, h in g["aberturas"] if tipo in ("ventana", "ventiluz"))
@@ -185,7 +185,7 @@ def computo_unidad(cfg, g, I, P, planta):
     v_vent = (1 - pisos_bajo) * h_nivel + h_nivel + 0.6   # ventilación Ø63 hasta sobre el techo de la PA
     v_af = (2 - pisos_bajo) * h_nivel + 1.0 + 4.0         # montante desde el tanque + colector de tanques
     cana = {
-        "ppr20_m": (largos["AF"] + largos["AC"]) * 1.15 + 1.2 * 6,     # + bajadas a cada artefacto
+        "ppr20_m": (largos["AF"] + largos.get("AC", 0)) * 1.15 + 1.2 * 6,     # + bajadas a cada artefacto
         "ppr25_m": v_af,
         "pvc100_m": largos["D100"] + v100 + 1.5,
         "pvc50_m": largos["D50"] * 1.1 + 1.0 + (0.6 + pisos_bajo * h_nivel),   # + bajada en S2
@@ -205,17 +205,17 @@ def computo_unidad(cfg, g, I, P, planta):
               C.p("camara_inspeccion"), 0)
         C.add("9 Instalación sanitaria", "Interceptor de grasa 40×40 (columna S2 de PB y PA)", 1, "u",
               C.p("interceptor_grasa"), 0)
-    C.add("9 Instalación sanitaria", "Mano de obra plomería (agua fría/caliente, desagües, ventilación)", 9, "puntos",
-          0, 9 * C.p("plomero_punto"))
+    C.add("9 Instalación sanitaria", "Mano de obra plomería (solo agua fría, desagües, ventilación)", 7, "puntos",
+          0, 7 * C.p("plomero_punto"))
     C.add("10 Artefactos", "Inodoro con cisterna", 1, "u", C.p("inodoro"), 0)
-    C.add("10 Artefactos", "Lavatorio con pedestal + grifería", 1, "u", C.p("lavatorio") + C.p("griferia_lavatorio"), 0)
-    C.add("10 Artefactos", "Grifería de ducha", 1, "u", C.p("griferia_ducha"), 0)
-    C.add("10 Artefactos", "Pileta de cocina con grifería", 1, "u", C.p("pileta_cocina"), 0)
-    C.add("10 Artefactos", "Termocalefón 30 l", 1, "u", C.p("termocalefon_30l"), 0)
+    C.add("10 Artefactos", "Lavatorio colgado + canilla", 1, "u", C.p("lavatorio") + C.p("griferia_lavatorio"), 0)
+    C.add("10 Artefactos", "Ducha eléctrica 5.500 W (reemplaza termocalefón y agua caliente)", 1, "u",
+          C.p("ducha_electrica"), 0)
+    C.add("10 Artefactos", "Bacha de cocina de acero + canilla", 1, "u", C.p("pileta_cocina"), 0)
 
     # 11. Instalación eléctrica (cables según recorrido real del plano)
     tend = tendido_electrico(g, H)
-    secc = {1.5: "cable_1_5_m", 2.5: "cable_2_5_m", 4.0: "cable_4_m"}
+    secc = {1.5: "cable_1_5_m", 2.5: "cable_2_5_m", 4.0: "cable_4_m", 6.0: "cable_6_m"}
     m_caño = sum(l for _, l in tend.values())
     m_cable = 0.0
     det = []
@@ -229,6 +229,7 @@ def computo_unidad(cfg, g, I, P, planta):
     bocas = sum(len(v[3]) for v in g["elec"].values())
     modulos = sum(1 for v in g["elec"].values() for p in v[3] if "llave" in p[0] or "toma" in p[0])
     luces = sum(1 for v in g["elec"].values() for p in v[3] if p[0].startswith("luz"))
+    ventiladores = sum(1 for v in g["elec"].values() for p in v[3] if p[0].startswith("ventilador"))
     C.add("11 Instalación eléctrica", "Cables unipolares: " + ", ".join(det), m_caño, "m caño",
           m_cable + m_caño * C.p("corrugado_m") + (bocas + 4) * C.p("caja_electrica"), 0)
     C.add("11 Instalación eléctrica", "Acometida 2×6 mm² + PE desde el pilar de medición en caño Ø32", acometida, "m",
@@ -237,8 +238,10 @@ def computo_unidad(cfg, g, I, P, planta):
           C.p("tablero_12") + C.p("diferencial_2p") + C.p("tm_2p") + 5 * C.p("tm_1p"), 0)
     C.add("11 Instalación eléctrica", "Puesta a tierra (jabalina)", 1 if planta == "PB" else 0, "u",
           C.p("jabalina"), 0)
-    C.add("11 Instalación eléctrica", f"Llaves y tomas ({modulos}) + plafones LED ({luces})", modulos + luces, "u",
-          modulos * C.p("modulo_llave_toma") + luces * C.p("luminaria_led"), 0)
+    C.add("11 Instalación eléctrica", f"Llaves y tomas ({modulos}) + portalámparas LED ({luces})", modulos + luces, "u",
+          modulos * C.p("modulo_llave_toma") + luces * C.p("portalampara_led"), 0)
+    C.add("11 Instalación eléctrica", f"Ventiladores de techo con luz (estar y dormitorio)", ventiladores, "u",
+          ventiladores * C.p("ventilador_techo"), 0)
     C.add("11 Instalación eléctrica", f"Mano de obra electricista ({bocas} bocas + tablero)", bocas + 3, "bocas",
           0, (bocas + 3) * C.p("electricista_boca"))
 
@@ -331,8 +334,12 @@ def generar(cfg, I, g):
           f"- **Total {2 * n} unidades: Gs {gs(n * (res['PB']['total'] + res['PA']['total']))}** "
           f"(≈ US$ {n * (res['PB']['total'] + res['PA']['total']) / usd:,.0f})",
           "", "## Qué se entrega (unidad sin amoblar)", "",
-          "- **Incluido:** baño completo (inodoro, lavatorio, ducha, termocalefón 30 l), mesada de 1,75 m con pileta, "
-          "pisos, revestimientos, pintura, puertas, ventanas, tablero, luces LED, tomas, tanque y medidores propios.",
+          "- **Incluido (lo básico):** inodoro, lavatorio con canilla, ducha eléctrica, mesada de 1,75 m con bacha y canilla, "
+          "2 ventiladores de techo con luz, luces LED, tomas, tablero, piso cerámico, pintura, puertas, ventanas, "
+          "tanque y medidores propios.",
+          "- **Recortado para ahorrar:** sin termocalefón ni cañería de agua caliente, revestimiento solo en la ducha, "
+          "mesada de hormigón revestida (no granito), lavatorio sin pedestal, portalámparas en vez de plafones, "
+          "menos tomas, sin caño de reserva para un 2.º aire.",
           "- **Solo la conexión:** heladera, lavarropas y anafe (toma y canilla/desagüe), aire acondicionado "
           "(preinstalación completa).",
           "- **No incluido:** muebles, ropero, electrodomésticos, equipo de aire acondicionado, ventiladores, "
