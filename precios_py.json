@@ -1,450 +1,83 @@
 {
- "_nota": "Precios de referencia en guaraníes (Gs), IVA incluido, Gran Asunción. 'estimado': true = sin fuente publicada encontrada, valor de mercado aproximado: pedir cotización. Actualizar y ejecutar python3 planos.py.",
- "_fecha": "2026-12",
- "tipo_cambio_usd": {
-  "precio": 6500,
-  "fuente": "Wikipedia (₲6.500 por US$, mar-2026)"
- },
- "jornal_oficial": {
-  "precio": 136927,
-  "unidad": "día",
-  "fuente": "MTESS Res. 670/2026: oficial de 1.ª"
- },
- "jornal_ayudante": {
-  "precio": 118248,
-  "unidad": "día",
-  "fuente": "MTESS Res. 670/2026: peón de construcción"
- },
- "factor_mano_obra": {
-  "precio": 1.35,
-  "unidad": "×",
-  "fuente": "IPS patronal, aguinaldo, herramientas, días perdidos",
-  "estimado": true
- },
- "electricista_boca": {
-  "precio": 110000,
-  "unidad": "boca",
-  "estimado": true
- },
- "plomero_punto": {
-  "precio": 300000,
-  "unidad": "punto",
-  "fuente": "artefacto o punto de agua/desagüe",
-  "estimado": true
- },
- "cemento_50kg": {
-  "precio": 60000,
-  "unidad": "bolsa",
-  "fuente": "tecnosurf abr-2026 (Yguazú 61.500 / Vallemí 59.700); costeo.com.py 59.000"
- },
- "cal_25kg": {
-  "precio": 28000,
-  "unidad": "bolsa",
-  "estimado": true
- },
- "arena_m3": {
-  "precio": 65000,
-  "unidad": "m³",
-  "fuente": "tecnosurf abr-2026, arena lavada (sin flete)"
- },
- "flete_arido_m3": {
-  "precio": 35000,
-  "unidad": "m³",
-  "estimado": true
- },
- "piedra_triturada_m3": {
-  "precio": 202500,
-  "unidad": "m³",
-  "fuente": "tecnosurf abr-2026: Gs 135.000/t × 1,5 t/m³"
- },
- "piedra_bruta_m3": {
-  "precio": 160000,
-  "unidad": "m³",
-  "estimado": true
- },
- "ladrillo_comun": {
-  "precio": 800,
-  "unidad": "u",
-  "fuente": "tecnosurf abr-2026, ladrillo común Tobatí"
- },
- "hierro_kg": {
-  "precio": 10000,
-  "unidad": "kg",
-  "fuente": "tecnosurf abr-2026 AP500; Ferretería Total: Ø8 × 12 m Gs 45.000 (≈ 9.500/kg)"
- },
- "encofrado_m3": {
-  "precio": 120000,
-  "unidad": "m³ de H°",
-  "fuente": "madera y clavos amortizados",
-  "estimado": true
- },
- "hidrofugo_l": {
-  "precio": 9000,
-  "unidad": "l",
-  "estimado": true
- },
- "vigueta_losa_m2": {
-  "precio": 139500,
-  "unidad": "m²",
-  "fuente": "Clasipar mar-2026, viguetas pretensadas + relleno (desde)"
- },
- "chapa_techo_m2": {
-  "precio": 75000,
-  "unidad": "m²",
-  "fuente": "chapa trapezoidal galvanizada + fijaciones",
-  "estimado": true
- },
- "estructura_techo_m2": {
-  "precio": 60000,
-  "unidad": "m²",
-  "fuente": "perfiles C galvanizados",
-  "estimado": true
- },
- "aislante_techo_m2": {
-  "precio": 35000,
-  "unidad": "m²",
-  "fuente": "membrana aluminizada + lana de vidrio",
-  "estimado": true
- },
- "cielorraso_m2": {
-  "precio": 85000,
-  "unidad": "m²",
-  "fuente": "placa de yeso o PVC con estructura",
-  "estimado": true
- },
- "ceramica_piso_m2": {
-  "precio": 60000,
-  "unidad": "m²",
-  "fuente": "cerámica económica (porcelanato 60×60: Gs 129.000, tecnosurf)",
-  "estimado": true
- },
- "revestimiento_m2": {
-  "precio": 55000,
-  "unidad": "m²",
-  "estimado": true
- },
- "pegamento_25kg": {
-  "precio": 35000,
-  "unidad": "bolsa (≈4 m²)",
-  "estimado": true
- },
- "pintura_18l": {
-  "precio": 175000,
-  "unidad": "balde 18 l (≈80 m² por mano)",
-  "fuente": "Blascor látex 18 l (Suvinil: Gs 570.000)"
- },
- "puerta_entrada": {
-  "precio": 1300000,
-  "unidad": "u",
-  "fuente": "puerta chapa inyectada 0,90 con marco y cerradura",
-  "estimado": true
- },
- "puerta_placa": {
-  "precio": 450000,
-  "unidad": "u",
-  "fuente": "puerta placa 0,70 con marco",
-  "estimado": true
- },
- "ventana_alu_m2": {
-  "precio": 650000,
-  "unidad": "m²",
-  "fuente": "aluminio línea económica con vidrio 4 mm",
-  "estimado": true
- },
- "registro_chapa": {
-  "precio": 280000,
-  "unidad": "u",
-  "fuente": "puerta de chapa con ventilación y cerradura de cuadrado",
-  "estimado": true
- },
- "inodoro": {
-  "precio": 905000,
-  "unidad": "u",
-  "fuente": "Villagra: Celite Fit con cisterna (Nissei Deca Aspen 873.000)"
- },
- "lavatorio": {
-  "precio": 200000,
-  "unidad": "u",
-  "fuente": "lavatorio colgado sin pedestal",
-  "estimado": true
- },
- "griferia_lavatorio": {
-  "precio": 90000,
-  "unidad": "u",
-  "fuente": "canilla simple de agua fría",
-  "estimado": true
- },
- "pileta_cocina": {
-  "precio": 280000,
-  "unidad": "u",
-  "fuente": "bacha de acero simple + canilla",
-  "estimado": true
- },
- "tanque_500l": {
-  "precio": 650000,
-  "unidad": "u",
-  "estimado": true
- },
- "ppr20_m": {
-  "precio": 9000,
-  "unidad": "m",
-  "fuente": "termofusión Ø20 (tira 4 m)",
-  "estimado": true
- },
- "ppr25_m": {
-  "precio": 13000,
-  "unidad": "m",
-  "estimado": true
- },
- "pvc100_m": {
-  "precio": 23000,
-  "unidad": "m",
-  "fuente": "Tupi: caño cloacal 100 mm Gs 92.000 la tira (≈4 m)"
- },
- "pvc50_m": {
-  "precio": 10000,
-  "unidad": "m",
-  "estimado": true
- },
- "pvc63_m": {
-  "precio": 13000,
-  "unidad": "m",
-  "estimado": true
- },
- "pvc75_m": {
-  "precio": 16000,
-  "unidad": "m",
-  "estimado": true
- },
- "caja_sifonada": {
-  "precio": 70000,
-  "unidad": "u",
-  "estimado": true
- },
- "llave_paso": {
-  "precio": 60000,
-  "unidad": "u",
-  "estimado": true
- },
- "accesorios_sanitarios": {
-  "precio": 0.35,
-  "unidad": "× caños",
-  "fuente": "codos, tees, uniones, adhesivo",
-  "estimado": true
- },
- "camara_inspeccion": {
-  "precio": 650000,
-  "unidad": "u",
-  "fuente": "60×60 de mampostería con tapa, colocada",
-  "estimado": true
- },
- "interceptor_grasa": {
-  "precio": 400000,
-  "unidad": "u",
-  "fuente": "40×40 colocado",
-  "estimado": true
- },
- "cable_1_5_m": {
-  "precio": 2900,
-  "unidad": "m",
-  "fuente": "rollo 100 m ≈ Gs 290.000",
-  "estimado": true
- },
- "cable_2_5_m": {
-  "precio": 4150,
-  "unidad": "m",
-  "fuente": "Luminotecnia: Condel 2,5 mm² rollo 100 m Gs 415.000"
- },
- "cable_4_m": {
-  "precio": 6500,
-  "unidad": "m",
-  "estimado": true
- },
- "cable_6_m": {
-  "precio": 9500,
-  "unidad": "m",
-  "estimado": true
- },
- "corrugado_m": {
-  "precio": 2500,
-  "unidad": "m",
-  "fuente": "caño corrugado Ø20 / 3/4\"",
-  "estimado": true
- },
- "caja_electrica": {
-  "precio": 3000,
-  "unidad": "u",
-  "estimado": true
- },
- "modulo_llave_toma": {
-  "precio": 25000,
-  "unidad": "u",
-  "fuente": "módulo + bastidor + tapa",
-  "estimado": true
- },
- "tablero_12": {
-  "precio": 120000,
-  "unidad": "u",
-  "fuente": "tablero embutir 12 módulos",
-  "estimado": true
- },
- "tm_1p": {
-  "precio": 17000,
-  "unidad": "u",
-  "fuente": "todoluz: Chint 1P 20 A 6 kA"
- },
- "tm_2p": {
-  "precio": 35000,
-  "unidad": "u",
-  "fuente": "todoluz: Chint 2P 20 A 6 kA"
- },
- "diferencial_2p": {
-  "precio": 150000,
-  "unidad": "u",
-  "fuente": "2×40 A 30 mA marca reconocida (combinado Flight en Fonoluz: Gs 49.000)",
-  "estimado": true
- },
- "jabalina": {
-  "precio": 90000,
-  "unidad": "u",
-  "fuente": "jabalina 1,5 m + cable 10 mm² + caja",
-  "estimado": true
- },
- "split_12000": {
-  "precio": 2239000,
-  "unidad": "u",
-  "fuente": "Bristol: Midea Forest 12.000 BTU (opcional, no incluido en el total)"
- },
- "instalacion_split": {
-  "precio": 373000,
-  "unidad": "u",
-  "fuente": "Tupi: instalación split 12.000 BTU"
- },
- "pavimento_m2": {
-  "precio": 140000,
-  "unidad": "m²",
-  "fuente": "hormigón 8 cm o adoquín, con mano de obra",
-  "estimado": true
- },
- "parquizado_m2": {
-  "precio": 30000,
-  "unidad": "m²",
-  "estimado": true
- },
- "colector_m": {
-  "precio": 150000,
-  "unidad": "m",
-  "fuente": "PVC Ø110 enterrado con excavación y relleno",
-  "estimado": true
- },
- "conexion_ande": {
-  "precio": 1200000,
-  "unidad": "u",
-  "fuente": "derecho de conexión monofásica + medidor",
-  "estimado": true
- },
- "conexion_essap": {
-  "precio": 900000,
-  "unidad": "u",
-  "estimado": true
- },
- "pilar_medicion": {
-  "precio": 6000000,
-  "unidad": "gl",
-  "fuente": "pilar de mampostería para 11 medidores con cajas",
-  "estimado": true
- },
- "muro_frente_m": {
-  "precio": 450000,
-  "unidad": "m",
-  "fuente": "muro bajo + reja",
-  "estimado": true
- },
- "porton": {
-  "precio": 3500000,
-  "unidad": "u",
-  "estimado": true
- },
- "baranda_m": {
-  "precio": 380000,
-  "unidad": "m",
-  "fuente": "baranda metálica 1,00 m pintada",
-  "estimado": true
- },
- "honorarios_permisos": {
-  "precio": 0.06,
-  "unidad": "× obra",
-  "fuente": "proyecto, dirección de obra y aprobación municipal",
-  "estimado": true
- },
- "imprevistos": {
-  "precio": 0.1,
-  "unidad": "× total"
- },
- "ducha_electrica": {
-  "precio": 170000,
-  "unidad": "u",
-  "fuente": "ducha eléctrica 5.500 W 220 V con brazo",
-  "estimado": true
- },
- "mesada_ceramica": {
-  "precio": 350000,
-  "unidad": "gl",
-  "fuente": "mesada de H°A° 1,75 m revestida en cerámica, sobre pilares de mampostería",
-  "estimado": true
- },
- "portalampara_led": {
-  "precio": 25000,
-  "unidad": "u",
-  "fuente": "portalámpara + lámpara LED 12 W",
-  "estimado": true
- },
- "ventilador_techo": {
-  "precio": 350000,
-  "unidad": "u",
-  "fuente": "ventilador de techo 3 aspas con luz",
-  "estimado": true
- },
- "ladrillo_visto_extra": {
-  "precio": 0.2,
-  "unidad": "× precio ladrillo",
-  "fuente": "selección de ladrillo parejo para dejar a la vista",
-  "estimado": true
- },
- "sellador_ladrillo_m2": {
-  "precio": 9000,
-  "unidad": "m²",
-  "fuente": "barniz/sellador acrílico al agua, 2 manos (interior)",
-  "estimado": true
- },
- "hidrorrepelente_m2": {
-  "precio": 12000,
-  "unidad": "m²",
-  "fuente": "hidrorrepelente siliconado, 2 manos (exterior)",
-  "estimado": true
- },
- "endurecedor_color_m2": {
-  "precio": 8000,
-  "unidad": "m²",
-  "fuente": "endurecedor no metálico + óxido de color para piso alisado",
-  "estimado": true
- },
- "sellador_piso_m2": {
-  "precio": 6000,
-  "unidad": "m²",
-  "fuente": "sellador acrílico para piso de cemento",
-  "estimado": true
- },
- "panel_termoacustico_m2": {
-  "precio": 180000,
-  "unidad": "m²",
-  "fuente": "panel sándwich chapa-EPS 50 mm-chapa prepintada, cara inferior terminada",
-  "estimado": true
- },
- "estructura_panel_m2": {
-  "precio": 45000,
-  "unidad": "m²",
-  "fuente": "correas de perfil C (el panel cubre más luz que la chapa sola)",
-  "estimado": true
- }
+  "_nota": "Precios de referencia en guaraníes (Gs), IVA incluido, Gran Asunción. 'estimado': true = sin fuente publicada encontrada, valor de mercado aproximado: pedir cotización. Actualizar y ejecutar python3 planos.py.",
+  "_fecha": "2026-12",
+  "tipo_cambio_usd": {"precio": 6500, "fuente": "Wikipedia (₲6.500 por US$, mar-2026)"},
+  "jornal_oficial": {"precio": 136927, "unidad": "día", "fuente": "MTESS Res. 670/2026: oficial de 1.ª"},
+  "jornal_ayudante": {"precio": 118248, "unidad": "día", "fuente": "MTESS Res. 670/2026: peón de construcción"},
+  "factor_mano_obra": {"precio": 1.35, "unidad": "×", "fuente": "IPS patronal, aguinaldo, herramientas, días perdidos", "estimado": true},
+  "electricista_boca": {"precio": 110000, "unidad": "boca", "estimado": true},
+  "plomero_punto": {"precio": 300000, "unidad": "punto", "fuente": "artefacto o punto de agua/desagüe", "estimado": true},
+
+  "cemento_50kg": {"precio": 60000, "unidad": "bolsa", "fuente": "tecnosurf abr-2026 (Yguazú 61.500 / Vallemí 59.700); costeo.com.py 59.000"},
+  "cal_25kg": {"precio": 28000, "unidad": "bolsa", "estimado": true},
+  "arena_m3": {"precio": 65000, "unidad": "m³", "fuente": "tecnosurf abr-2026, arena lavada (sin flete)"},
+  "flete_arido_m3": {"precio": 35000, "unidad": "m³", "estimado": true},
+  "piedra_triturada_m3": {"precio": 202500, "unidad": "m³", "fuente": "tecnosurf abr-2026: Gs 135.000/t × 1,5 t/m³"},
+  "piedra_bruta_m3": {"precio": 160000, "unidad": "m³", "estimado": true},
+  "ladrillo_comun": {"precio": 800, "unidad": "u", "fuente": "tecnosurf abr-2026, ladrillo común Tobatí"},
+  "hierro_kg": {"precio": 10000, "unidad": "kg", "fuente": "tecnosurf abr-2026 AP500; Ferretería Total: Ø8 × 12 m Gs 45.000 (≈ 9.500/kg)"},
+  "encofrado_m3": {"precio": 120000, "unidad": "m³ de H°", "fuente": "madera y clavos amortizados", "estimado": true},
+  "hidrofugo_l": {"precio": 9000, "unidad": "l", "estimado": true},
+  "vigueta_losa_m2": {"precio": 139500, "unidad": "m²", "fuente": "Clasipar mar-2026, viguetas pretensadas + relleno (desde)"},
+  "chapa_techo_m2": {"precio": 75000, "unidad": "m²", "fuente": "chapa trapezoidal galvanizada + fijaciones", "estimado": true},
+  "estructura_techo_m2": {"precio": 60000, "unidad": "m²", "fuente": "perfiles C galvanizados", "estimado": true},
+  "aislante_techo_m2": {"precio": 35000, "unidad": "m²", "fuente": "membrana aluminizada + lana de vidrio", "estimado": true},
+  "cielorraso_m2": {"precio": 85000, "unidad": "m²", "fuente": "placa de yeso o PVC con estructura", "estimado": true},
+  "ceramica_piso_m2": {"precio": 60000, "unidad": "m²", "fuente": "cerámica económica (porcelanato 60×60: Gs 129.000, tecnosurf)", "estimado": true},
+  "revestimiento_m2": {"precio": 55000, "unidad": "m²", "estimado": true},
+  "pegamento_25kg": {"precio": 35000, "unidad": "bolsa (≈4 m²)", "estimado": true},
+  "pintura_18l": {"precio": 175000, "unidad": "balde 18 l (≈80 m² por mano)", "fuente": "Blascor látex 18 l (Suvinil: Gs 570.000)"},
+
+  "puerta_entrada": {"precio": 1300000, "unidad": "u", "fuente": "puerta chapa inyectada 0,90 con marco y cerradura", "estimado": true},
+  "puerta_placa": {"precio": 450000, "unidad": "u", "fuente": "puerta placa 0,70 con marco", "estimado": true},
+  "ventana_alu_m2": {"precio": 650000, "unidad": "m²", "fuente": "aluminio línea económica con vidrio 4 mm", "estimado": true},
+  "registro_chapa": {"precio": 280000, "unidad": "u", "fuente": "puerta de chapa con ventilación y cerradura de cuadrado", "estimado": true},
+
+  "inodoro": {"precio": 905000, "unidad": "u", "fuente": "Villagra: Celite Fit con cisterna (Nissei Deca Aspen 873.000)"},
+  "lavatorio": {"precio": 350000, "unidad": "u", "fuente": "lavatorio con pedestal", "estimado": true},
+  "griferia_lavatorio": {"precio": 180000, "unidad": "u", "estimado": true},
+  "griferia_ducha": {"precio": 250000, "unidad": "u", "estimado": true},
+  "pileta_cocina": {"precio": 450000, "unidad": "u", "fuente": "bacha acero + grifería", "estimado": true},
+  "termocalefon_30l": {"precio": 800000, "unidad": "u", "estimado": true},
+  "tanque_500l": {"precio": 650000, "unidad": "u", "estimado": true},
+  "ppr20_m": {"precio": 9000, "unidad": "m", "fuente": "termofusión Ø20 (tira 4 m)", "estimado": true},
+  "ppr25_m": {"precio": 13000, "unidad": "m", "estimado": true},
+  "pvc100_m": {"precio": 23000, "unidad": "m", "fuente": "Tupi: caño cloacal 100 mm Gs 92.000 la tira (≈4 m)"},
+  "pvc50_m": {"precio": 10000, "unidad": "m", "estimado": true},
+  "pvc63_m": {"precio": 13000, "unidad": "m", "estimado": true},
+  "pvc75_m": {"precio": 16000, "unidad": "m", "estimado": true},
+  "caja_sifonada": {"precio": 70000, "unidad": "u", "estimado": true},
+  "llave_paso": {"precio": 60000, "unidad": "u", "estimado": true},
+  "accesorios_sanitarios": {"precio": 0.35, "unidad": "× caños", "fuente": "codos, tees, uniones, adhesivo", "estimado": true},
+  "camara_inspeccion": {"precio": 650000, "unidad": "u", "fuente": "60×60 de mampostería con tapa, colocada", "estimado": true},
+  "interceptor_grasa": {"precio": 400000, "unidad": "u", "fuente": "40×40 colocado", "estimado": true},
+
+  "cable_1_5_m": {"precio": 2900, "unidad": "m", "fuente": "rollo 100 m ≈ Gs 290.000", "estimado": true},
+  "cable_2_5_m": {"precio": 4150, "unidad": "m", "fuente": "Luminotecnia: Condel 2,5 mm² rollo 100 m Gs 415.000"},
+  "cable_4_m": {"precio": 6500, "unidad": "m", "estimado": true},
+  "cable_6_m": {"precio": 9500, "unidad": "m", "estimado": true},
+  "corrugado_m": {"precio": 2500, "unidad": "m", "fuente": "caño corrugado Ø20 / 3/4\"", "estimado": true},
+  "caja_electrica": {"precio": 3000, "unidad": "u", "estimado": true},
+  "modulo_llave_toma": {"precio": 25000, "unidad": "u", "fuente": "módulo + bastidor + tapa", "estimado": true},
+  "luminaria_led": {"precio": 60000, "unidad": "u", "fuente": "plafón LED 18 W", "estimado": true},
+  "tablero_12": {"precio": 120000, "unidad": "u", "fuente": "tablero embutir 12 módulos", "estimado": true},
+  "tm_1p": {"precio": 17000, "unidad": "u", "fuente": "todoluz: Chint 1P 20 A 6 kA"},
+  "tm_2p": {"precio": 35000, "unidad": "u", "fuente": "todoluz: Chint 2P 20 A 6 kA"},
+  "diferencial_2p": {"precio": 150000, "unidad": "u", "fuente": "2×40 A 30 mA marca reconocida (combinado Flight en Fonoluz: Gs 49.000)", "estimado": true},
+  "jabalina": {"precio": 90000, "unidad": "u", "fuente": "jabalina 1,5 m + cable 10 mm² + caja", "estimado": true},
+
+  "split_12000": {"precio": 2239000, "unidad": "u", "fuente": "Bristol: Midea Forest 12.000 BTU (opcional, no incluido en el total)"},
+  "instalacion_split": {"precio": 373000, "unidad": "u", "fuente": "Tupi: instalación split 12.000 BTU"},
+
+  "pavimento_m2": {"precio": 140000, "unidad": "m²", "fuente": "hormigón 8 cm o adoquín, con mano de obra", "estimado": true},
+  "parquizado_m2": {"precio": 30000, "unidad": "m²", "estimado": true},
+  "colector_m": {"precio": 150000, "unidad": "m", "fuente": "PVC Ø110 enterrado con excavación y relleno", "estimado": true},
+  "conexion_ande": {"precio": 1200000, "unidad": "u", "fuente": "derecho de conexión monofásica + medidor", "estimado": true},
+  "conexion_essap": {"precio": 900000, "unidad": "u", "estimado": true},
+  "pilar_medicion": {"precio": 6000000, "unidad": "gl", "fuente": "pilar de mampostería para 11 medidores con cajas", "estimado": true},
+  "muro_frente_m": {"precio": 450000, "unidad": "m", "fuente": "muro bajo + reja", "estimado": true},
+  "porton": {"precio": 3500000, "unidad": "u", "estimado": true},
+  "baranda_m": {"precio": 380000, "unidad": "m", "fuente": "baranda metálica 1,00 m pintada", "estimado": true},
+  "honorarios_permisos": {"precio": 0.06, "unidad": "× obra", "fuente": "proyecto, dirección de obra y aprobación municipal", "estimado": true},
+  "imprevistos": {"precio": 0.10, "unidad": "× total"}
 }

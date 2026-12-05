@@ -88,11 +88,12 @@ def unidad(u):
     eq = [
         ("rect", (0.90, Y0, 1.30, Y0 + 0.70), "WC", "fijo"),
         ("rect", (bx1 - 0.42, 0.78, bx1, 1.22), "lav.", "fijo"),
-        ("rect", (X0, by1 - 0.90, X0 + 0.80, by1), "ducha\neléctrica", "fijo"),
+        ("rect", (X0, by1 - 0.90, X0 + 0.80, by1), "ducha", "fijo"),
+        ("circle", (X0 + 0.20, Y0 + 0.25, 0.17), "termo", "fijo"),
         # cocina lineal: heladera → lavarropas → pileta → mesada → anafe → ducto S2
         ("rect", (3.00, Y0, 3.65, Y0 + 0.67), "espacio\nheladera", "espacio"),
         ("rect", (3.65, Y0, 4.30, Y0 + 0.60), "espacio\nlava-\nrropas", "espacio"),
-        ("rect", (4.30, Y0, 5.05, Y0 + 0.60), "bacha", "fijo"),
+        ("rect", (4.30, Y0, 5.05, Y0 + 0.60), "pileta", "fijo"),
         ("rect", (5.05, Y0, S2[0] - e_d, Y0 + 0.60), "mesada\n(anafe)", "fijo"),
         ("circle", (4.55, 1.95, 0.40), "mesa", "mueble"),
         ("circle", (3.85, 1.95, 0.20), "", "mueble"), ("circle", (5.25, 1.95, 0.20), "", "mueble"),
@@ -112,26 +113,32 @@ def unidad(u):
         "C1": ("Iluminación", 1.5, "TM 1×10 A", [
             ("llave triple entrada", 1.90, 0.95, 1.10), ("luz exterior", 2.45, 0.02, 2.20),
             ("luz hall", 2.40, 1.60, 2.60), ("luz cocina", 4.70, 0.80, 2.60),
-            ("luz comedor", 4.55, 1.95, 2.60), ("ventilador c/luz estar", 4.60, 3.30, 2.60),
+            ("luz+vent. comedor", 4.55, 1.95, 2.60), ("luz+vent. estar", 4.60, 3.30, 2.60),
             ("llave estar", 3.20, 3.10, 1.10), ("llave doble baño/dorm.", 1.90, 2.08, 1.10),
-            ("luz baño", 0.95, 1.10, 2.60), ("ventilador c/luz dorm.", 1.10, 3.90, 2.60)]),
+            ("luz baño", 0.95, 1.10, 2.60), ("luz+vent. dormitorio", 1.10, 3.90, 2.60)]),
         "C2": ("Tomas generales", 2.5, "TM 1×16 A", [
             ("toma baño (IP44)", 1.73, 0.60, 1.10), ("toma cabecera", 0.17, 3.25, 0.60),
-            ("toma TV doble", 3.25, Y1 - 0.02, 0.30), ("toma comedor", X1 - 0.02, 1.95, 0.30)]),
+            ("toma pie de cama", 2.25, Y1 + 0.02 - 0.04, 0.30), ("toma TV doble", 3.25, Y1 - 0.02, 0.30),
+            ("toma sofá", X1 - 0.02, 2.80, 0.30), ("toma comedor", X1 - 0.02, 1.95, 0.30)]),
         "C3": ("Cocina y lavarropas", 2.5, "TM 1×20 A", [
             ("toma heladera", 3.30, 0.17, 0.60), ("toma lavarropas", 4.00, 0.17, 0.60),
             ("toma mesada doble", 5.38, 0.17, 1.10), ("toma campana", 5.78, 0.17, 2.00)]),
-        "C4": ("Ducha eléctrica", 6.0, "TM 1×32 A", [("ducha eléctrica", 0.17, 1.60, 2.10)]),
+        "C4": ("Termocalefón", 2.5, "TM 1×16 A", [("termocalefón", 0.30, 0.25, 1.95)]),
         "C5": ("Aire acondicionado", 4.0, "TM 1×20 A", [("split 12.000 BTU", 2.45, 0.20, 2.40)]),
     }
-    reservas = [("caño vacío p/ datos-TV (débiles)", 3.25, Y1 - 0.02, 0.30)]
+    reservas = [("caño vacío 3/4\" p/ 2.º split", 3.20, Y1 - 0.02, 2.30),
+                ("caño vacío p/ datos-TV (débiles)", 3.25, Y1 - 0.02, 0.30)]
     # sanitaria: polilíneas en planta (z solo informativo)
     san = {
         "AF": ("Agua fría PPR Ø20", "#1f77d4", [
             [(1.55, 0.40), (1.55, 0.55), (1.10, 0.55), (1.10, 0.30)],             # S1 → WC
             [(1.55, 0.55), (1.55, 0.95)],                                       # → lavatorio
-            [(1.10, 0.55), (0.25, 0.55), (0.25, 1.60), (0.55, 1.60)],           # → ducha eléctrica
+            [(1.10, 0.55), (0.35, 0.55), (0.35, 0.30)],                         # → termo
             [(6.25, 0.40), (6.25, 0.55), (4.00, 0.55), (4.00, 0.30)],           # S2 → pileta, lavarropas
+        ]),
+        "AC": ("Agua caliente PPR Ø20", "#d62728", [
+            [(0.35, 0.30), (0.25, 0.30), (0.25, 1.60), (0.55, 1.60)],           # termo → ducha
+            [(0.35, 0.30), (0.35, 0.70), (1.55, 0.70), (1.55, 0.95)],           # termo → lavatorio
         ]),
         "D100": ("Desagüe primario PVC Ø100", "#7b3f00", [
             [(1.10, 0.35), (1.10, 0.40), (1.40, 0.40)],                         # WC → S1
@@ -254,9 +261,9 @@ def dibujar_unidad(cfg, g):
             fontsize=7, color=GRIS)
     ax.text(W / 2, D + 0.70, "MEDIANERA (fondo)", ha="center", fontsize=7, color=GRIS)
     ax.set_title(f"PLANTA TIPO — {u['nombre']} (igual en planta baja y planta alta)\n"
-                 f"interior {(X1 - X0) * (Y1 - Y0):.1f} m² · se entrega SIN AMOBLAR: baño, ducha eléctrica, "
-                 "mesada con bacha, ventiladores, luces y conexiones", fontsize=9)
-    leyenda = [(dict(fc="#eef3f7", ec="#555", lw=0.8), "incluido: artefactos sanitarios, ducha eléctrica, mesada con bacha, ventiladores, luces"),
+                 f"interior {(X1 - X0) * (Y1 - Y0):.1f} m² · se entrega SIN AMOBLAR: solo baño completo, "
+                 "mesada con pileta y conexiones", fontsize=9)
+    leyenda = [(dict(fc="#eef3f7", ec="#555", lw=0.8), "incluido: artefactos sanitarios, termocalefón, mesada con pileta"),
                (dict(fc="none", ec=GRIS, lw=0.6, ls=(0, (4, 2))), "espacio con toma y conexión (heladera, lavarropas)"),
                (dict(fc="none", ec="#c8c8c8", lw=0.5, ls=(0, (2, 2))), "amoblamiento posible del inquilino (NO incluido)")]
     for k, (st, txt) in enumerate(leyenda):
@@ -320,11 +327,10 @@ def dibujar_electrica(cfg, g):
         filas.append(f"{c}  {desc:<20} {sec:>3} mm²  {prot:<10} {len(pts):>2} bocas  {tend[c][1]:5.1f} m caño")
     texto = ("CUADRO DE CIRCUITOS (cable unipolar F + N + PE verde-amarillo)\n" + "\n".join(filas) +
              "\nGeneral: disyuntor diferencial 2×40 A 30 mA + termomagnética 2×40 A"
-             "\nC4: ducha eléctrica de hasta 5.500 W, sin agua caliente por cañería"
              "\nAcometida medidor → tablero: 6 mm² (> 20 m) en caño Ø32 enterrado/por S1"
              "\nTomas a 0.30 m · llaves a 1.10 m · mesada a 1.10 m · baño IP44"
              "\nCaños corrugados Ø20 por losa, bajadas verticales, cajas de paso cada ≤ 10 m"
-             "\n×  = caño vacío de reserva (datos/TV)")
+             "\n×  = caño vacío de reserva (2.º aire, datos/TV)")
     ax.text(g["W"] + 1.2, g["D"] - 0.1, texto, fontsize=6.2, family="monospace", va="top")
     for k, c in enumerate(COL_CIRC):
         ax.plot([g["W"] + 1.2, g["W"] + 1.6], [1.4 - 0.25 * k] * 2, color=COL_CIRC[c], lw=2)
@@ -786,12 +792,12 @@ def scad_unidad(cfg, g):
           "  intersection() {",
           f"    color(\"#555555\") translate([-1,-1,-1]) cube([{W + 2},{D + 2},hc + 1]);",
           "    union() {",
-          "      color(\"#b5643c\") difference() {", "        union() {"]
+          "      color(\"#f3efe6\") difference() {", "        union() {"]
     L += [f"          {c(r, 0, H)}" for r in g["muros"]]
     L += ["        }"]
     for a, b, tipo, sill, alto in g["aberturas"]:
         L.append(f"        {c((a, -0.01, b, t + 0.01), sill, alto)}")
-    L += ["      }", "      color(\"#be6e45\") difference() {", "        union() {"]
+    L += ["      }", "      color(\"#ffffff\") difference() {", "        union() {"]
     L += [f"          {c(r, 0, H)}" for r in g["tabiques"]]
     L += ["        }"]
     for _, (hx, hy), ancho, sentido in g["puertas"]:
@@ -816,12 +822,11 @@ def scad_unidad(cfg, g):
     bx1, by1 = g["bano"][2], g["bano"][3]
     tx, ty, tz = g["tablero"]
     L += ["module equipo(alto, muebles=true) {",
-          "  // --- lo que se entrega: artefactos, ducha eléctrica, mesada con bacha, tablero, ventiladores",
+          "  // --- lo que se entrega: artefactos, mesada con pileta, termocalefón, tablero",
           f"  ducha({X0},{by1 - 0.90:.2f}); inodoro_f(0.90,{Y0}); lavatorio_o({bx1},0.78);",
           f"  mesada(4.30,{S2[0] - 0.05:.2f},{Y0},false); pileta(4.30,{Y0});",
           f"  tablero({tx - 0.05:.2f},{ty},{tz});",
-          f"  caja([{X0},1.52,1.95],[0.12,0.16,0.22],\"white\");   // ducha eléctrica",
-          f"  if (alto) {{ ventilador(4.6,3.3,{H}); ventilador(1.1,3.9,{H}); }}",
+          f"  if (alto) termo_v({X0 + 0.20},{Y0 + 0.25});",
           "  // --- lo que pone el inquilino",
           "  if (muebles) {",
           f"  heladera(3.00,{Y0}); lavarropas(3.67,{Y0}); anafe(5.40,{Y0});",
@@ -829,12 +834,12 @@ def scad_unidad(cfg, g):
           f"  alfombra(3.45,3.05,2.0,1.65); sofa_der({X1 - 0.85},2.95,1.80); ratona(4.35,3.45); planta(5.10,4.55);",
           f"  biblioteca(2.80,3.15,0.35,{Y1 - 3.15:.2f},1.80); tv_pared(3.15,3.50);",
           f"  ropero({X0},2.15,1.70,0.60); cama_izq({X0},{Y1 - 1.40}); repisa(0.40,{Y1 - 0.20},1.40);",
-          f"  if (alto) split(2.00,{Y0},2.22);",
+          f"  if (alto) {{ split(2.00,{Y0},2.22); ventilador(4.6,3.1,{H}); ventilador(1.1,4.1,{H}); }}",
           "  }",
           "}",
           "module unidad_tipo(corte=false, equipo=true, techo=true, muebles=true) {",
           f"  color(\"#9e9e9e\") translate([0,0,-0.10]) cube([{W},{D},0.10]);",
-          f"  color(\"#a3a19b\") translate([{t},{t},0]) cube([{X1 - X0},{Y1 - Y0},0.01]);",
+          f"  color(\"#d8c6a3\") translate([{t},{t},0]) cube([{X1 - X0},{Y1 - Y0},0.01]);",
           f"  muros(corte ? 1.50 : {H});",
           "  if (equipo) intersection() { equipo(!corte, muebles); "
           f"color(\"#555555\") translate([-1,-1,-1]) cube([{W + 2},{D + 2},(corte ? 1.85 : 9) + 1]); }}",

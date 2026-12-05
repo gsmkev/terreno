@@ -87,7 +87,7 @@ module muros(hc) {
   intersection() {
     color("#555555") translate([-1,-1,-1]) cube([8.55,7.0,hc + 1]);
     union() {
-      color("#b5643c") difference() {
+      color("#f3efe6") difference() {
         union() {
           translate([0.000,0.000,0.000]) cube([0.550,0.150,2.600]);
           translate([1.150,0.000,0.000]) cube([0.230,0.150,2.600]);
@@ -105,7 +105,7 @@ module muros(hc) {
         translate([3.800,-0.010,1.100]) cube([1.500,0.170,1.000]);
         translate([6.130,-0.010,0.100]) cube([0.240,0.170,2.300]);
       }
-      color("#be6e45") difference() {
+      color("#ffffff") difference() {
         union() {
           translate([1.750,0.150,0.000]) cube([0.100,1.100,2.600]);
           translate([1.750,1.950,0.000]) cube([0.100,0.200,2.600]);
@@ -129,12 +129,11 @@ module muros(hc) {
   }
 }
 module equipo(alto, muebles=true) {
-  // --- lo que se entrega: artefactos, ducha eléctrica, mesada con bacha, tablero, ventiladores
+  // --- lo que se entrega: artefactos, mesada con pileta, termocalefón, tablero
   ducha(0.15,1.15); inodoro_f(0.90,0.15); lavatorio_o(1.75,0.78);
   mesada(4.30,6.05,0.15,false); pileta(4.30,0.15);
   tablero(1.85,0.5,1.65);
-  caja([0.15,1.52,1.95],[0.12,0.16,0.22],"white");   // ducha eléctrica
-  if (alto) { ventilador(4.6,3.3,2.6); ventilador(1.1,3.9,2.6); }
+  if (alto) termo_v(0.35,0.4);
   // --- lo que pone el inquilino
   if (muebles) {
   heladera(3.00,0.15); lavarropas(3.67,0.15); anafe(5.40,0.15);
@@ -142,12 +141,12 @@ module equipo(alto, muebles=true) {
   alfombra(3.45,3.05,2.0,1.65); sofa_der(5.55,2.95,1.80); ratona(4.35,3.45); planta(5.10,4.55);
   biblioteca(2.80,3.15,0.35,1.70,1.80); tv_pared(3.15,3.50);
   ropero(0.15,2.15,1.70,0.60); cama_izq(0.15,3.4499999999999997); repisa(0.40,4.6499999999999995,1.40);
-  if (alto) split(2.00,0.15,2.22);
+  if (alto) { split(2.00,0.15,2.22); ventilador(4.6,3.1,2.6); ventilador(1.1,4.1,2.6); }
   }
 }
 module unidad_tipo(corte=false, equipo=true, techo=true, muebles=true) {
   color("#9e9e9e") translate([0,0,-0.10]) cube([6.55,5.0,0.10]);
-  color("#a3a19b") translate([0.15,0.15,0]) cube([6.249999999999999,4.699999999999999,0.01]);
+  color("#d8c6a3") translate([0.15,0.15,0]) cube([6.249999999999999,4.699999999999999,0.01]);
   muros(corte ? 1.50 : 2.6);
   if (equipo) intersection() { equipo(!corte, muebles); color("#555555") translate([-1,-1,-1]) cube([8.55,7.0,(corte ? 1.85 : 9) + 1]); }
   if (techo) color("#a9a9a9") translate([0,0,2.6]) cube([6.55,5.0,0.2]);
