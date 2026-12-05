@@ -1,30 +1,41 @@
-# Terreno: planos de casas monoambiente económicas
+# Terreno: conjunto de monoambientes económicos (calle Ayoreos, Lambaré)
 
-Generador paramétrico de planos. Edita las medidas en `casas.json` y ejecuta:
+Generador paramétrico de planos. Los datos del lote, de la normativa y de la unidad están en
+`lambare.json`. Para regenerar todo:
 
 ```bash
-pip install ezdxf matplotlib          # una vez
-sudo apt-get install openscad xvfb    # opcional, para el modelo 3D
-python3 planos.py
+pip install ezdxf matplotlib shapely
+sudo apt-get install openscad xvfb      # para las vistas 3D
+python3 planos.py lambare.json
 ```
 
-Archivos que se generan en `salida/`:
+## Propuesta
+- **Etapa 1:** 11 monoambientes de 32 m² en planta baja, en dos filas enfrentadas sobre un pasillo común
+  de 3,54 m. Se construyen con losa de hormigón y una losa volada de 1 m que hoy funciona como alero.
+- **Etapa 2:** sobre cada uno se construye **otro monoambiente independiente**, con la misma planta y los
+  baños y cocinas alineados. Se accede por 2 escaleras comunes y pasarelas. **Total: 22 monoambientes.**
 
-| Archivo | Para qué |
+## Archivos en `salida/`
+| Archivo | Contenido |
 |---|---|
-| `planta.pdf` / `.png` | Planta acotada de una casa, para imprimir |
-| `planta.dxf` | La misma planta en CAD (LibreCAD, AutoCAD, QCAD, FreeCAD) |
-| `implantacion.pdf` / `.png` / `.dxf` | Ubicación de N casas en el lote, con retiros |
-| `casa.scad` / `conjunto.scad` | Modelo 3D en OpenSCAD |
-| `resumen.md` | Superficies y cómputo aproximado (muros, ladrillos, techo) |
+| `unidad.pdf` / `.png` / `.dxf` | Planta tipo amoblada y acotada |
+| `implantacion.pdf` / `.png` / `.dxf` | Conjunto en el lote: nivel planta baja y nivel planta alta |
+| `corte.pdf` / `.png` | Corte transversal por el pasillo |
+| `unidad_3d_a.png`, `unidad_3d_b.png` | Unidad amoblada en 3D (muros cortados a 1,20 m) |
+| `conjunto_etapa1_3d.png`, `conjunto_etapa2_3d.png`, `conjunto_pasillo_3d.png` | Vistas del conjunto |
+| `unidad.scad`, `conjunto.scad` | Modelos para abrir y girar en OpenSCAD |
+| `resumen.md` | Verificación normativa, superficies y cómputo aproximado |
 
-Para generar las vistas 3D en PNG:
+Los `.dxf` se abren en LibreCAD, QCAD, AutoCAD o FreeCAD.
 
-```bash
-cd salida
-xvfb-run -a openscad -o casa_3d.png --imgsize=1200,900 --camera=2.5,3,1,55,0,35,22 casa.scad
-xvfb-run -a openscad -o conjunto_3d.png --imgsize=1200,900 --autocenter --viewall conjunto.scad
-```
-
-Es un anteproyecto. Hay que verificar los retiros y el FOS con la municipalidad, y la
-estructura con un profesional matriculado.
+## Supuestos que hay que verificar
+- **Forma del lote:** las medidas del aviso (15,50 / 45,90 / 14,75 / 48,60) con 648 m² no cierran como
+  rectángulo (darían unos 714 m²). Se modeló un lote sesgado. Hay que cargar las coordenadas del
+  **plano de mensura** en `lote.vertices`.
+- **Normativa:** el 25 % de área libre y el 50 % de ese mínimo como área recreativa salen de la
+  Ley 3966/10, art. 261. El mínimo de 32 m² por unidad, el retiro frontal de 3 m y lo demás son
+  supuestos: Lambaré los regula en la Ord. 10/2011 (modificada por 6/2016 y 17/2016), que no se pudo leer.
+  Antes de diseñar en firme hay que pedir a la Municipalidad el **certificado de parámetros urbanísticos**
+  del lote, que indica retiros, FOS, FOT, altura, estacionamiento y superficie mínima.
+- La estructura (fundaciones y columnas para dos plantas, losa con voladizo) debe calcularla un
+  ingeniero o arquitecto matriculado.

@@ -1,0 +1,43 @@
+{
+  "_nota": "Medidas en metros. Editar y ejecutar: python3 planos.py lambare.json",
+  "proyecto": "Conjunto de monoambientes — calle Ayoreos, Lambaré",
+  "lote": {
+    "_nota_geometria": "Reconstruido con los 4 lados del aviso (15,50 / 45,90 / 14,75 / 48,60) y 648 m². Con esos datos el lote NO es rectangular (un rectángulo daría ~714 m²): se modela como paralelogramo sesgado. Reemplazar por las coordenadas del plano de mensura.",
+    "vertices": [[0.0, 0.0], [48.606, 0.0], [53.436, 13.941], [7.539, 13.543]],
+    "lado_calle": [3, 0],
+    "nombre_calle": "Calle Ayoreos",
+    "superficie_titulo": 648.0
+  },
+  "normas": {
+    "_fuente": "Ley 3966/10 Orgánica Municipal art. 261 (área libre). Ord. Lambaré 10/2011 y modif. 6/2016 y 17/2016: valores NO verificados, confirmar en la Dirección de Obras.",
+    "retiro_frente": 3.0,
+    "retiro_fondo": 0.0,
+    "area_libre_min": 0.25,
+    "area_recreativa_min_de_libre": 0.50,
+    "superficie_min_unidad": 32.0
+  },
+  "conjunto": {
+    "_nota": "unidades_por_fila: null = el máximo que entra cumpliendo el área recreativa",
+    "unidades_por_fila": null,
+    "pasarela_ancho": 1.0,
+    "escalera_ancho": 1.0,
+    "escalera_huella": 0.27,
+    "escalera_contrahuella": 0.175,
+    "descanso_puente": 1.2
+  },
+  "unidad": {
+    "nombre": "Monoambiente 32 m²",
+    "frente": 6.55,
+    "fondo": 5.00,
+    "paso_entre_ejes": 6.40,
+    "espesor_muro": 0.15,
+    "espesor_tabique": 0.10,
+    "altura_libre": 2.60,
+    "espesor_losa": 0.20
+  },
+  "estimacion": {
+    "_nota": "Factores aproximados: verificar con proveedor / constructor",
+    "ladrillos_por_m2_muro": 60,
+    "desperdicio": 0.05
+  }
+}

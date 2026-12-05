@@ -1,0 +1,109 @@
+// Generado por planos.py — unidades en metros. Frente en y=0 (pasillo/pasarela), medianera en y=D.
+$fn = 36;
+// unidad_tipo(corte, equipo, techo): corte = muros cortados a 1.20 m para ver el interior
+
+// ------------------------------------------------------------ equipamiento (m)
+module caja(p, s, col) { color(col) translate(p) cube(s); }
+module ducha(x,y)   { caja([x,y,0],[0.80,0.90,0.04],"#dddddd");
+                      color("#bfe3ff",0.4) translate([x+0.80,y,0.04]) cube([0.01,0.90,1.90]);
+                      caja([x+0.35,y+0.02,1.90],[0.10,0.10,0.02],"#999"); }
+module inodoro(x,y) { color("white") { translate([x+0.42,y+0.20,0]) cylinder(h=0.42,r=0.19);
+                      translate([x,y,0]) cube([0.20,0.40,0.80]); } }
+module lavatorio(x,y){ color("white") { translate([x+0.25,y+0.25,0]) cylinder(h=0.80,r=0.07);
+                      translate([x,y,0.78]) cube([0.50,0.42,0.10]); } }
+module termo(x,y)   { color("white") translate([x,y,1.75]) rotate([0,90,0]) cylinder(h=0.60,r=0.20); }
+module lavarropas(x,y){ caja([x,y,0],[0.60,0.58,0.85],"#f4f4f4");
+                      color("#444") translate([x+0.30,y+0.585,0.45]) rotate([-90,0,0]) cylinder(h=0.01,r=0.19); }
+module mesada(x0,x1,y,alta){ caja([x0,y,0],[x1-x0,0.60,0.86],"#c7b299");
+                      caja([x0,y,0.86],[x1-x0,0.62,0.04],"#3d3d3d");
+                      if (alta) caja([x0,y,1.55],[x1-x0,0.35,0.60],"#c7b299"); }
+module pileta(x,y)  { color("#d0d0d0") translate([x+0.12,y+0.10,0.87]) cube([0.50,0.40,0.04]);
+                      color("#888") translate([x+0.37,y+0.06,0.90]) cylinder(h=0.30,r=0.015); }
+module anafe(x,y)   { caja([x+0.08,y+0.06,0.90],[0.62,0.48,0.02],"#111");
+                      for (dx=[0.24,0.54]) color("#777") translate([x+dx,y+0.30,0.92]) cylinder(h=0.01,r=0.09); }
+module heladera(x,y){ caja([x,y,0],[0.65,0.67,1.75],"#e8e8e8");
+                      caja([x+0.56,y+0.675,0.9],[0.02,0.02,0.40],"#777"); }
+module mesa(x,y)    { color("#a0703c") { translate([x,y,0.73]) cylinder(h=0.03,r=0.40);
+                      translate([x,y,0]) cylinder(h=0.73,r=0.04); } }
+module silla(x,y)   { caja([x-0.20,y-0.20,0.44],[0.40,0.40,0.04],"#5b3a1e");
+                      for (dx=[-0.18,0.15], dy=[-0.18,0.15]) caja([x+dx,y+dy,0],[0.03,0.03,0.44],"#5b3a1e"); }
+module sofa(x,y)    { caja([x,y,0],[0.80,1.60,0.42],"#4a6670");
+                      caja([x,y,0.42],[0.22,1.60,0.40],"#3c565f");
+                      caja([x,y,0.42],[0.80,0.15,0.22],"#3c565f");
+                      caja([x,y+1.45,0.42],[0.80,0.15,0.22],"#3c565f"); }
+module ratona(x,y)  { caja([x,y,0.38],[0.50,0.60,0.04],"#a0703c"); caja([x+0.05,y+0.05,0],[0.40,0.50,0.38],"#7a5230"); }
+module tv(x,y)      { caja([x,y,0],[0.40,1.20,0.50],"#3b2a1a");
+                      caja([x+0.15,y+0.10,0.55],[0.04,1.00,0.58],"#111");
+                      caja([x+0.12,y+0.50,0.50],[0.10,0.20,0.05],"#222"); }
+module cama(x,y)    { caja([x,y,0],[1.40,1.90,0.30],"#6d4c33");
+                      caja([x+0.02,y+0.02,0.30],[1.36,1.86,0.22],"#f5f5f0");
+                      caja([x,y+1.86,0],[1.40,0.06,1.00],"#5a3d28");
+                      for (dx=[0.15,0.75]) caja([x+dx,y+1.45,0.52],[0.50,0.35,0.10],"white");
+                      caja([x+0.02,y+0.02,0.52],[1.36,1.15,0.03],"#c96f4a"); }
+module mesaluz(x,y) { caja([x,y,0],[0.40,0.40,0.50],"#7a5230");
+                      color("#ffe9a8") translate([x+0.2,y+0.2,0.5]) cylinder(h=0.25,r1=0.08,r2=0.05); }
+module ropero(x,y,l,p) { caja([x,y,0],[l,p,2.10],"#c9a97a");
+                      for (k=[1:2]) caja([x+k*l/3-0.005,y-0.005,0.05],[0.01,0.01,2.0],"#8a6d45"); }
+module escritorio(x,y,l){ caja([x,y,0.72],[l,0.50,0.04],"#d9c7a7");
+                      caja([x,y,0],[0.04,0.50,0.72],"#999"); caja([x+l-0.04,y,0],[0.04,0.50,0.72],"#999");
+                      caja([x+l/2-0.25,y+0.30,0.76],[0.50,0.02,0.32],"#111"); }
+module split(x,y,z) { caja([x,y,z],[0.22,0.90,0.30],"white"); }
+module ventilador(x,y,h){ color("#eeeeee") { translate([x,y,h-0.35]) cylinder(h=0.35,r=0.02);
+                      translate([x,y,h-0.40]) cylinder(h=0.10,r=0.10);
+                      for (a=[0,120,240]) translate([x,y,h-0.36]) rotate([0,0,a]) cube([0.55,0.12,0.01]); } }
+
+module muros(hc) {
+  intersection() {
+    color("#555555") translate([-1,-1,-1]) cube([8.55,7.0,hc + 1]);
+    union() {
+      color("#f3efe6") difference() {
+        union() {
+          translate([0.000,0.000,0.000]) cube([0.550,0.150,2.600]);
+          translate([1.150,0.000,0.000]) cube([0.850,0.150,2.600]);
+          translate([2.900,0.000,0.000]) cube([0.500,0.150,2.600]);
+          translate([5.400,0.000,0.000]) cube([1.150,0.150,2.600]);
+          translate([0.000,4.850,0.000]) cube([6.550,0.150,2.600]);
+          translate([0.000,0.150,0.000]) cube([0.150,4.700,2.600]);
+          translate([6.400,0.150,0.000]) cube([0.150,4.700,2.600]);
+        }
+        translate([0.550,-0.010,1.600]) cube([0.600,0.170,0.500]);
+        translate([2.000,-0.010,0.000]) cube([0.900,0.170,2.100]);
+        translate([3.400,-0.010,1.000]) cube([2.000,0.170,1.100]);
+      }
+      color("#ffffff") difference() {
+        union() {
+          translate([1.750,0.150,0.000]) cube([0.100,1.100,2.600]);
+          translate([1.750,1.950,0.000]) cube([0.100,0.200,2.600]);
+          translate([0.150,2.050,0.000]) cube([1.700,0.100,2.600]);
+        }
+        translate([1.650,1.250,0.000]) cube([0.210,0.700,2.050]);
+      }
+      color("#8fc1ec", 0.5) translate([0.550,0.065,1.600]) cube([0.600,0.020,0.500]);
+      color("#444444") translate([0.550,-0.020,1.560]) cube([0.600,0.190,0.040]);
+      color("#8fc1ec", 0.5) translate([3.400,0.065,1.000]) cube([2.000,0.020,1.100]);
+      color("#444444") translate([3.400,-0.020,0.960]) cube([2.000,0.190,0.040]);
+      color("#d9c7a7") translate([1.850,1.910,0.000]) cube([0.700,0.040,2.000]);
+      color("#8b5a2b") translate([2.000,0.150,0.000]) cube([0.040,0.900,2.050]);
+    }
+  }
+}
+module equipo(alto) {
+  ducha(0.15,0.15); inodoro(0.15,1.4); lavatorio(1.0999999999999999,1.63);
+  mesada(3.10,5.749999999999999,0.15,alto); lavarropas(3.10,0.15); pileta(3.70,0.15); anafe(4.45,0.15);
+  heladera(5.749999999999999,0.15);
+  mesa(4.60,1.75); silla(3.92,1.75); silla(5.28,1.75);
+  sofa(0.15,2.40); ratona(1.20,2.90); tv(2.90,2.60);
+  cama(4.9799999999999995,2.9499999999999997); mesaluz(4.529999999999999,4.449999999999999);
+  ropero(0.15,4.25,1.50,0.60); escritorio(1.80,4.35,1.20); silla(2.40,4.05);
+  if (alto) { termo(0.2,1.6); split(0.15,2.75,2.20); ventilador(3.3,2.4,2.6); }
+}
+module unidad_tipo(corte=false, equipo=true, techo=true) {
+  color("#9e9e9e") translate([0,0,-0.10]) cube([6.55,5.0,0.10]);
+  color("#d8c6a3") translate([0.15,0.15,0]) cube([6.249999999999999,4.699999999999999,0.01]);
+  muros(corte ? 1.20 : 2.6);
+  if (equipo) intersection() { equipo(!corte); color("#555555") translate([-1,-1,-1]) cube([8.55,7.0,(corte ? 1.25 : 9) + 1]); }
+  if (techo) color("#a9a9a9") translate([0,0,2.6]) cube([6.55,5.0,0.2]);
+}
+
+corte = true; equipo = true; techo = false;
+unidad_tipo(corte, equipo, techo);

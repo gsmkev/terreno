@@ -1,16 +1,24 @@
 #!/usr/bin/env python3
-"""Generador paramétrico de planos para casas monoambiente económicas.
+"""Generador paramétrico: conjunto de monoambientes económicos en dos etapas.
 
-Lee casas.json y genera en salida/:
-  planta.pdf / planta.png / planta.dxf            planta acotada de un módulo
-  implantacion.pdf / implantacion.png / .dxf      ubicación de N casas en el lote
-  casa.scad / conjunto.scad                       modelos 3D para OpenSCAD
-  resumen.md                                      superficies y cómputo aproximado
+Etapa 1: una fila de monoambientes a cada lado de un pasillo común, con losa de hormigón.
+Etapa 2: sobre cada unidad se construye OTRO monoambiente independiente (misma planta tipo),
+         al que se llega por dos escaleras comunes y pasarelas sobre el pasillo.
 
-Uso: python3 planos.py [config.json]
+Uso:  python3 planos.py [lambare.json]
+
+Genera en salida/:
+  unidad.pdf/.png/.dxf          planta tipo amoblada y acotada (igual en planta baja y alta)
+  implantacion.pdf/.png/.dxf    conjunto en el lote: nivel planta baja y nivel planta alta
+  corte.pdf/.png                corte transversal por el pasillo
+  unidad.scad, conjunto.scad    modelos 3D para OpenSCAD
+  *_3d.png                      vistas 3D (si están instalados openscad y xvfb-run)
+  resumen.md                    verificación normativa, superficies y cómputo aproximado
 """
 import json
 import math
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -19,353 +27,737 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
-from matplotlib.patches import Arc, Rectangle  # noqa: E402
+from matplotlib.patches import Arc, Circle, Polygon as MplPolygon, Rectangle  # noqa: E402
+from shapely.geometry import LineString, Point, Polygon, box  # noqa: E402
+from shapely.ops import unary_union  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parent
 SALIDA = RAIZ / "salida"
+AZUL = "#1f4e79"
+GRIS = "#6b6b6b"
 
 
-# ----------------------------------------------------------------- geometría
+# =================================================================== planta tipo
 def recortar(rect, eje, huecos):
-    """Divide un muro rectangular quitando los huecos [(inicio, fin), ...] sobre el eje 'x' o 'y'."""
+    """Divide un muro rectangular quitando huecos [(a, b)] sobre el eje 'x' o 'y'."""
     x0, y0, x1, y1 = rect
-    a, b = (x0, x1) if eje == "x" else (y0, y1)
-    piezas, cur = [], a
-    for h0, h1 in sorted(huecos):
-        h0, h1 = max(h0, a), min(h1, b)
-        if h1 <= h0:
+    lo, hi = (x0, x1) if eje == "x" else (y0, y1)
+    piezas, cur = [], lo
+    for a, b in sorted(huecos):
+        a, b = max(a, lo), min(b, hi)
+        if b <= a:
             continue
-        if h0 > cur:
-            piezas.append((cur, h0))
-        cur = max(cur, h1)
-    if cur < b:
-        piezas.append((cur, b))
-    if eje == "x":
-        return [(p0, y0, p1, y1) for p0, p1 in piezas]
-    return [(x0, p0, x1, p1) for p0, p1 in piezas]
+        if a > cur:
+            piezas.append((cur, a))
+        cur = max(cur, b)
+    if cur < hi:
+        piezas.append((cur, hi))
+    return [(p, y0, q, y1) if eje == "x" else (x0, p, x1, q) for p, q in piezas]
 
 
-def geometria(m):
-    W, D = m["ancho_exterior"], m["fondo_exterior"]
-    t, ti = m["espesor_muro_exterior"], m["espesor_muro_interior"]
-    bano, coc, pp = m["bano"], m["cocina"], m["puerta_principal"]
-
-    # aberturas sobre muros exteriores: (muro, inicio, fin, datos)
-    aberturas = [("frente", pp["desde_izquierda"], pp["desde_izquierda"] + pp["ancho"],
-                  {"tipo": "puerta", "alto": pp["alto"], "antepecho": 0.0})]
-    for v in m["ventanas"]:
-        ini = v.get("desde_izquierda", v.get("desde_frente"))
-        aberturas.append((v["muro"], ini, ini + v["ancho"],
-                          {"tipo": "ventana", "alto": v["alto"], "antepecho": v["antepecho"]}))
-
-    def huecos(nombre):
-        return [(a, b) for mu, a, b, _ in aberturas if mu == nombre]
-
-    muros = []
-    muros += recortar((0, 0, W, t), "x", huecos("frente"))
-    muros += recortar((0, D - t, W, D), "x", huecos("fondo"))
-    muros += recortar((0, t, t, D - t), "y", huecos("izquierda"))
-    muros += recortar((W - t, t, W, D - t), "y", huecos("derecha"))
-
-    # baño en la esquina trasera derecha
-    bx1, by1 = W - t, D - t
-    bx0, by0 = bx1 - bano["ancho_interior"], by1 - bano["fondo_interior"]
-    pb0 = bx0 + 0.10
-    pb1 = pb0 + bano["ancho_puerta"]
-    muros_int = [(bx0 - ti, by0 - ti, bx0, by1)]
-    muros_int += recortar((bx0 - ti, by0 - ti, bx1, by0), "x", [(pb0, pb1)])
-
-    return {
-        "W": W, "D": D, "t": t, "ti": ti, "aberturas": aberturas,
-        "muros": muros, "muros_int": muros_int,
-        "bano": (bx0, by0, bx1, by1), "puerta_bano": (pb0, pb1, by0 - ti, by0),
-        "mesada": (t, D - t - coc["fondo_mesada"], t + coc["largo_mesada"], D - t),
-    }
-
-
-def pos_abertura(g, muro, a, b):
-    """Rectángulo del vano en planta."""
-    W, D, t = g["W"], g["D"], g["t"]
-    return {"frente": (a, 0, b, t), "fondo": (a, D - t, b, D),
-            "izquierda": (0, a, t, b), "derecha": (W - t, a, W, b)}[muro]
+def unidad(u):
+    """Planta tipo. Frente (pasillo o pasarela) en y=0, medianera de fondo en y=D."""
+    W, D, t, ti = u["frente"], u["fondo"], u["espesor_muro"], u["espesor_tabique"]
+    X0, X1, Y0, Y1 = t, W - t, t, D - t
+    bx1, by1 = X0 + 1.60, Y0 + 1.90                       # baño 1.60 × 1.90 en la esquina frente-izq.
+    ab = [(0.55, 1.15, "ventiluz", 1.60, 0.50),           # (inicio, fin, tipo, antepecho, alto)
+          (2.00, 2.90, "puerta", 0.00, 2.10),
+          (3.40, 5.40, "ventana", 1.00, 1.10)]
+    muros = recortar((0, 0, W, t), "x", [(a, b) for a, b, *_ in ab])
+    muros += [(0, D - t, W, D), (0, t, t, D - t), (W - t, t, W, D - t)]
+    pb_ = (by1 - 0.80, by1 - 0.10)
+    tabiques = recortar((bx1, Y0, bx1 + ti, by1 + ti), "y", [pb_]) + [(X0, by1, bx1 + ti, by1 + ti)]
+    puertas = [("bano", (bx1 + ti, pb_[1]), 0.70, "derecha"), ("entrada", (2.00, t), 0.90, "adentro")]
+    eq = [  # (tipo, geometría, rótulo)
+        ("rect", (X0, Y0, X0 + 0.80, Y0 + 0.90), "ducha"),
+        ("rect", (X0, by1 - 0.65, X0 + 0.70, by1 - 0.25), "WC"),
+        ("rect", (X0 + 0.95, by1 - 0.42, X0 + 1.45, by1), "lav."),
+        ("rect", (3.10, Y0, 3.70, Y0 + 0.60), "lava-\nrropas"),
+        ("rect", (3.70, Y0, 4.45, Y0 + 0.60), "pileta"),
+        ("rect", (4.45, Y0, 5.25, Y0 + 0.60), "anafe"),
+        ("rect", (5.25, Y0, X1 - 0.65, Y0 + 0.60), ""),
+        ("rect", (X1 - 0.65, Y0, X1, Y0 + 0.67), "heladera"),
+        ("circle", (4.60, 1.75, 0.40), "mesa"),
+        ("circle", (3.92, 1.75, 0.20), ""), ("circle", (5.28, 1.75, 0.20), ""),
+        ("rect", (X0, 2.40, X0 + 0.80, 4.00), "sofá"),
+        ("rect", (1.20, 2.90, 1.70, 3.50), ""),
+        ("rect", (2.90, 2.60, 3.30, 3.80), "TV"),
+        ("rect", (X1 - 1.42, Y1 - 1.90, X1 - 0.02, Y1), "cama\n1.40×1.90"),
+        ("rect", (X1 - 1.87, Y1 - 0.40, X1 - 1.47, Y1), ""),
+        ("rect", (X0, Y1 - 0.60, X0 + 1.50, Y1), "ropero"),
+        ("rect", (1.80, Y1 - 0.50, 3.00, Y1), "escritorio"),
+        ("circle", (2.40, Y1 - 0.80, 0.20), ""),
+    ]
+    locales = [("BAÑO", (X0 + 1.00, Y0 + 1.20)), ("ESTAR · COCINA · DORMIR", (3.30, 2.25))]
+    return {"W": W, "D": D, "t": t, "ti": ti, "int": (X0, Y0, X1, Y1), "bano": (X0, Y0, bx1, by1),
+            "aberturas": ab, "muros": muros, "tabiques": tabiques, "puertas": puertas,
+            "equipamiento": eq, "locales": locales}
 
 
-# ----------------------------------------------------------------- planta 2D
-def cota(ax, p1, p2, off, texto=None, color="#1f4e79"):
-    (x1, y1), (x2, y2) = p1, p2
-    horiz = abs(y1 - y2) < 1e-9
-    if horiz:
-        y = y1 + off
-        ax.plot([x1, x1], [y1, y + math.copysign(0.08, off)], lw=0.4, color=color)
-        ax.plot([x2, x2], [y2, y + math.copysign(0.08, off)], lw=0.4, color=color)
-        ax.annotate("", (x1, y), (x2, y), arrowprops=dict(arrowstyle="<->", lw=0.6, color=color))
-        ax.text((x1 + x2) / 2, y + math.copysign(0.06, off), texto or f"{abs(x2 - x1):.2f}",
-                ha="center", va="bottom" if off > 0 else "top", fontsize=7, color=color)
-    else:
-        x = x1 + off
-        ax.plot([x1, x + math.copysign(0.08, off)], [y1, y1], lw=0.4, color=color)
-        ax.plot([x2, x + math.copysign(0.08, off)], [y2, y2], lw=0.4, color=color)
-        ax.annotate("", (x, y1), (x, y2), arrowprops=dict(arrowstyle="<->", lw=0.6, color=color))
-        ax.text(x + math.copysign(0.06, off), (y1 + y2) / 2, texto or f"{abs(y2 - y1):.2f}",
-                ha="left" if off > 0 else "right", va="center", rotation=90, fontsize=7, color=color)
-
-
+# =================================================================== dibujo 2D
 def rect(ax, r, **kw):
     x0, y0, x1, y1 = r
     ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, **kw))
 
 
-def dibujar_planta(cfg, g):
-    m = cfg["modelo"]
+def cota(ax, p1, p2, off, texto=None, fs=6.5):
+    (x1, y1), (x2, y2) = p1, p2
+    s = math.copysign(1, off)
+    if abs(y1 - y2) < 1e-9:
+        y = y1 + off
+        for x in (x1, x2):
+            ax.plot([x, x], [y1, y + 0.08 * s], lw=0.4, color=AZUL)
+        ax.annotate("", (x1, y), (x2, y), arrowprops=dict(arrowstyle="<->", lw=0.6, color=AZUL))
+        ax.text((x1 + x2) / 2, y + 0.05 * s, texto or f"{abs(x2 - x1):.2f}", ha="center",
+                va="bottom" if s > 0 else "top", fontsize=fs, color=AZUL)
+    else:
+        x = x1 + off
+        for y in (y1, y2):
+            ax.plot([x1, x + 0.08 * s], [y, y], lw=0.4, color=AZUL)
+        ax.annotate("", (x, y1), (x, y2), arrowprops=dict(arrowstyle="<->", lw=0.6, color=AZUL))
+        ax.text(x + 0.05 * s, (y1 + y2) / 2, texto or f"{abs(y2 - y1):.2f}", rotation=90,
+                ha="left" if s > 0 else "right", va="center", fontsize=fs, color=AZUL)
+
+
+def guardar(fig, nombre):
+    for ext in ("pdf", "png"):
+        fig.savefig(SALIDA / f"{nombre}.{ext}", dpi=200, bbox_inches="tight")
+    plt.close(fig)
+
+
+def dibujar_unidad(cfg, g):
+    u = cfg["unidad"]
     W, D, t = g["W"], g["D"], g["t"]
-    fig, ax = plt.subplots(figsize=(8.27, 11.69))  # A4 vertical
-    for r in g["muros"] + g["muros_int"]:
-        rect(ax, r, fc="#333", ec="#000", lw=0.5)
-
-    for muro, a, b, d in g["aberturas"]:
-        x0, y0, x1, y1 = pos_abertura(g, muro, a, b)
-        if d["tipo"] == "ventana":
-            rect(ax, (x0, y0, x1, y1), fc="white", ec="#000", lw=0.5)
-            if muro in ("frente", "fondo"):
-                ax.plot([x0, x1], [(y0 + y1) / 2] * 2, color="#000", lw=0.5)
-            else:
-                ax.plot([(x0 + x1) / 2] * 2, [y0, y1], color="#000", lw=0.5)
-        else:  # puerta principal abre hacia adentro
-            ax.plot([x0, x0], [y1, y1 + (x1 - x0)], color="#000", lw=0.8)
-            ax.add_patch(Arc((x0, y1), 2 * (x1 - x0), 2 * (x1 - x0), theta1=0, theta2=90, lw=0.5, ls="--"))
-
-    # puerta del baño (abre hacia el ambiente)
-    pb0, pb1, py0, _ = g["puerta_bano"]
-    ax.plot([pb0, pb0], [py0, py0 - (pb1 - pb0)], color="#000", lw=0.8)
-    ax.add_patch(Arc((pb0, py0), 2 * (pb1 - pb0), 2 * (pb1 - pb0), theta1=270, theta2=360, lw=0.5, ls="--"))
-
-    # equipamiento orientativo
-    gris = dict(fc="none", ec="#777", lw=0.6)
+    fig, ax = plt.subplots(figsize=(8.27, 8.27))
+    for r in g["muros"]:
+        rect(ax, r, fc="#2b2b2b", ec="#000", lw=0.5)
+    for r in g["tabiques"]:
+        rect(ax, r, fc="#7a7a7a", ec="#000", lw=0.4)
+    for a, b, tipo, *_ in g["aberturas"]:
+        if tipo != "puerta":
+            rect(ax, (a, 0, b, t), fc="white", ec="#000", lw=0.5)
+            ax.plot([a, b], [t / 2, t / 2], color="#3a7bd5", lw=0.8)
+    for _, (hx, hy), ancho, sentido in g["puertas"]:
+        if sentido == "adentro":
+            ax.plot([hx, hx], [hy, hy + ancho], color="#000", lw=0.9)
+            ax.add_patch(Arc((hx, hy), 2 * ancho, 2 * ancho, theta1=0, theta2=90, lw=0.5, ls="--"))
+        else:
+            ax.plot([hx, hx + ancho], [hy, hy], color="#000", lw=0.9)
+            ax.add_patch(Arc((hx, hy), 2 * ancho, 2 * ancho, theta1=270, theta2=360, lw=0.5, ls="--"))
+    for tipo, geo, rot in g["equipamiento"]:
+        if tipo == "rect":
+            rect(ax, geo, fc="none", ec=GRIS, lw=0.6)
+            cx, cy = (geo[0] + geo[2]) / 2, (geo[1] + geo[3]) / 2
+        else:
+            ax.add_patch(Circle(geo[:2], geo[2], fc="none", ec=GRIS, lw=0.6))
+            cx, cy = geo[:2]
+        if rot:
+            ax.text(cx, cy, rot, ha="center", va="center", fontsize=5.5, color=GRIS)
+    X0, Y0, X1, Y1 = g["int"]
     bx0, by0, bx1, by1 = g["bano"]
-    rect(ax, (bx1 - 0.90, by1 - 0.90, bx1, by1), **gris)                        # ducha
-    ax.text(bx1 - 0.45, by1 - 0.45, "ducha", ha="center", va="center", fontsize=6, color="#777")
-    rect(ax, (bx0 + 0.05, by1 - 0.70, bx0 + 0.45, by1 - 0.05), **gris)          # inodoro
-    ax.text(bx0 + 0.25, by1 - 0.375, "WC", ha="center", va="center", fontsize=5, color="#777")
-    rect(ax, (bx0 + 0.05, by0 + 0.75, bx0 + 0.45, by0 + 1.20), **gris)          # lavatorio
-    ax.text(bx0 + 0.25, by0 + 0.975, "lav.", ha="center", va="center", fontsize=5, color="#777")
-    rect(ax, g["mesada"], **gris)
-    mx0, my0, mx1, my1 = g["mesada"]
-    ax.text((mx0 + mx1) / 2, (my0 + my1) / 2, "mesada / anafe", ha="center", va="center", fontsize=6, color="#777")
-    rect(ax, (W - t - 1.40, t + 0.30, W - t, t + 2.20), **gris)                  # cama 2 plazas
-    ax.text(W - t - 0.70, t + 1.25, "cama\n1.40x1.90", ha="center", va="center", fontsize=6, color="#777")
-    rect(ax, (t + 0.40, 2.6, t + 1.20, 3.4), **gris)                              # mesa
-    ax.text(t + 0.80, 3.0, "mesa", ha="center", va="center", fontsize=6, color="#777")
+    for nombre, (x, y) in g["locales"]:
+        extra = f"\n{(bx1 - bx0) * (by1 - by0):.2f} m²" if nombre == "BAÑO" else \
+            f"\n{(X1 - X0) * (Y1 - Y0) - (bx1 - bx0 + g['ti']) * (by1 - by0 + g['ti']):.1f} m²"
+        ax.text(x, y, nombre + extra, ha="center", va="center", fontsize=7, weight="bold")
 
-    # rótulos de ambientes
-    ai = (W - 2 * t) * (D - 2 * t)
-    ab = (bx1 - bx0) * (by1 - by0)
-    ax.text(W * 0.40, D * 0.45, f"ESTAR / DORMIR / COCINA\n{ai - ab - (bx1 - bx0 + g['ti']) * g['ti'] - (by1 - by0 + g['ti']) * g['ti']:.1f} m²",
-            ha="center", va="center", fontsize=8, weight="bold")
-    ax.text((bx0 + bx1) / 2, by0 + 0.35, f"BAÑO\n{ab:.1f} m²", ha="center", va="center", fontsize=7, weight="bold")
-
-    # cotas
-    cota(ax, (0, 0), (W, 0), -0.55)
-    cota(ax, (0, 0), (0, D), -0.55)
-    cota(ax, (t, D), (W - t, D), 0.35)
-    cota(ax, (W, t), (W, D - t), 0.35)
-    cota(ax, (bx0, D), (bx1, D), 0.75)
-    cota(ax, (W, by0), (W, by1), 0.75)
-    pp = m["puerta_principal"]
-    cota(ax, (0, 0), (pp["desde_izquierda"], 0), -0.25)
-    cota(ax, (pp["desde_izquierda"], 0), (pp["desde_izquierda"] + pp["ancho"], 0), -0.25)
-
-    ax.set_xlim(-1.2, W + 1.4)
+    cota(ax, (0, 0), (W, 0), -0.75)
+    cuts = sorted({0.0, W} | {p for a, b, *_ in g["aberturas"] for p in (a, b)})
+    for a, b in zip(cuts, cuts[1:]):
+        cota(ax, (a, 0), (b, 0), -0.35)
+    cota(ax, (0, 0), (0, D), -0.75)
+    cota(ax, (0, by0), (0, by1), -0.35)
+    cota(ax, (X0, D), (X1, D), 0.35)
+    cota(ax, (W, Y0), (W, Y1), 0.35)
+    ax.text(W / 2, -1.30, "PASILLO COMÚN (planta baja)  ·  PASARELA (planta alta)", ha="center",
+            fontsize=7, color=GRIS)
+    ax.text(W / 2, D + 1.05, "MEDIANERA (fondo)", ha="center", fontsize=7, color=GRIS)
+    ax.set_xlim(-1.3, W + 1.0)
     ax.set_ylim(-1.6, D + 1.4)
     ax.set_aspect("equal")
     ax.axis("off")
-    ax.set_title(f"{m['nombre']} — PLANTA  ({W:.2f} x {D:.2f} m = {W * D:.1f} m² cubiertos)", fontsize=10)
-    fig.text(0.5, 0.04, f"Muro ext. {t * 100:.0f} cm · muro int. {g['ti'] * 100:.0f} cm · altura {m['altura_muros']:.2f} m · "
-             "cotas en metros · equipamiento orientativo", ha="center", fontsize=7)
-    for ext in ("pdf", "png"):
-        fig.savefig(SALIDA / f"planta.{ext}", dpi=200, bbox_inches="tight")
-    plt.close(fig)
+    ax.set_title(f"PLANTA TIPO — {u['nombre']} (igual en planta baja y planta alta)", fontsize=10)
+    fig.text(0.5, 0.06, f"{u['paso_entre_ejes']:.2f} × {D:.2f} m a ejes de medianeras = "
+             f"{u['paso_entre_ejes'] * D:.1f} m² · muros {t * 100:.0f} cm · tabiques {g['ti'] * 100:.0f} cm · "
+             f"altura libre {u['altura_libre']:.2f} m · cotas en metros · equipamiento orientativo",
+             ha="center", fontsize=6.5)
+    guardar(fig, "unidad")
 
 
-def dxf_planta(cfg, g):
-    doc = ezdxf.new("R2010", setup=True, units=6)  # 6 = metros
-    for capa, color in (("MUROS", 7), ("ABERTURAS", 4), ("EQUIPAMIENTO", 8), ("COTAS", 5), ("TEXTO", 2)):
-        doc.layers.add(capa, color=color)
-    msp = doc.modelspace()
-
-    def poly(r, capa):
-        x0, y0, x1, y1 = r
-        msp.add_lwpolyline([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], close=True, dxfattribs={"layer": capa})
-
-    for r in g["muros"] + g["muros_int"]:
-        poly(r, "MUROS")
-    for muro, a, b, d in g["aberturas"]:
-        poly(pos_abertura(g, muro, a, b), "ABERTURAS")
-    poly(g["mesada"], "EQUIPAMIENTO")
-    W, D, t = g["W"], g["D"], g["t"]
-    for p1, p2, base in (((0, 0), (W, 0), (0, -0.6)), ((t, D), (W - t, D), (0, D + 0.4))):
-        msp.add_linear_dim(base=base, p1=p1, p2=p2, dimstyle="EZDXF", dxfattribs={"layer": "COTAS"}).render()
-    for p1, p2, base in (((0, 0), (0, D), (-0.6, 0)), ((W, t), (W, D - t), (W + 0.4, 0))):
-        msp.add_linear_dim(base=base, p1=p1, p2=p2, angle=90, dimstyle="EZDXF", dxfattribs={"layer": "COTAS"}).render()
-    msp.add_text(cfg["modelo"]["nombre"], height=0.2, dxfattribs={"layer": "TEXTO"}).set_placement((0, D + 1.0))
-    doc.saveas(SALIDA / "planta.dxf")
+def nuevo_dxf(capas):
+    doc = ezdxf.new("R2010", setup=True, units=6)
+    for nombre, color in capas:
+        doc.layers.add(nombre, color=color)
+    return doc, doc.modelspace()
 
 
-# ----------------------------------------------------------------- implantación
+def dxf_rect(msp, r, capa):
+    x0, y0, x1, y1 = r
+    msp.add_lwpolyline([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], close=True, dxfattribs={"layer": capa})
+
+
+def dxf_unidad(g):
+    doc, msp = nuevo_dxf([("MUROS", 7), ("TABIQUES", 8), ("ABERTURAS", 4), ("EQUIPAMIENTO", 9),
+                          ("COTAS", 5), ("TEXTO", 2)])
+    for r in g["muros"]:
+        dxf_rect(msp, r, "MUROS")
+    for r in g["tabiques"]:
+        dxf_rect(msp, r, "TABIQUES")
+    for a, b, *_ in g["aberturas"]:
+        dxf_rect(msp, (a, 0, b, g["t"]), "ABERTURAS")
+    for tipo, geo, _ in g["equipamiento"]:
+        if tipo == "circle":
+            msp.add_circle(geo[:2], geo[2], dxfattribs={"layer": "EQUIPAMIENTO"})
+        else:
+            dxf_rect(msp, geo, "EQUIPAMIENTO")
+    W, D = g["W"], g["D"]
+    msp.add_linear_dim(base=(0, -0.8), p1=(0, 0), p2=(W, 0), dimstyle="EZDXF", dxfattribs={"layer": "COTAS"}).render()
+    msp.add_linear_dim(base=(-0.8, 0), p1=(0, 0), p2=(0, D), angle=90, dimstyle="EZDXF",
+                       dxfattribs={"layer": "COTAS"}).render()
+    for nombre, (x, y) in g["locales"]:
+        msp.add_text(nombre, height=0.12, dxfattribs={"layer": "TEXTO"}).set_placement((x, y))
+    doc.saveas(SALIDA / "unidad.dxf")
+
+
+# =================================================================== implantación
 def implantar(cfg):
-    L, m = cfg["lote"], cfg["modelo"]
-    W, D, n = m["ancho_exterior"], m["fondo_exterior"], cfg["cantidad_casas"]
-    sep, lat = L["separacion_entre_casas"], L["retiro_lateral"]
-    util = L["ancho"] - 2 * lat
-    cols = max(1, int((util + sep) // (W + sep)))
-    pos = []
-    for i in range(n):
-        f, c = divmod(i, cols)
-        x = lat + c * (W + sep)
-        y = L["retiro_frente"] + f * (D + L["pasillo_acceso"])
-        pos.append((x, y))
-    filas = math.ceil(n / cols)
-    fondo_usado = L["retiro_frente"] + filas * D + (filas - 1) * L["pasillo_acceso"]
-    entra = fondo_usado <= L["fondo"] - lat and (cols * W + (cols - 1) * sep) <= util
-    return pos, cols, filas, fondo_usado, entra
+    L, N, C, u = cfg["lote"], cfg["normas"], cfg["conjunto"], cfg["unidad"]
+    lote = Polygon(L["vertices"])
+    lote_b = lote.buffer(1e-6)
+    i, j = L["lado_calle"]
+    calle = LineString([L["vertices"][i], L["vertices"][j]])
+    W, D, P, t = u["frente"], u["fondo"], u["paso_entre_ejes"], u["espesor_muro"]
+    pw, ew, ld = C["pasarela_ancho"], C["escalera_ancho"], C["descanso_puente"]
+    nivel = u["altura_libre"] + u["espesor_losa"]
+    escalones = math.ceil(nivel / C["escalera_contrahuella"] - 1e-9)
+    largo_esc = (escalones - 1) * C["escalera_huella"]
+    minx, miny, maxx, maxy = lote.bounds
+    techo = min(y for x, y in L["vertices"] if y > (miny + maxy) / 2)   # borde del lado superior
+    pasillo = techo - miny - 2 * D
+    if pasillo - 2 * pw < ew + 0.2:
+        raise SystemExit(f"Pasillo de {pasillo:.2f} m: no entran 2 pasarelas de {pw} m y la escalera.")
+    filas = [("S", miny, miny + D), ("N", techo - D, techo)]
+    yc = (miny + D + techo - D) / 2
+
+    def ok(x, ys):
+        return all(lote_b.contains(Point(x, y)) and Point(x, y).distance(calle) >= N["retiro_frente"] - 1e-6
+                   for y in ys)
+
+    lim = {}
+    for nombre, ya, yb in filas:
+        xs = minx
+        while not ok(xs, (ya, yb)):
+            xs += 0.01
+        xe = maxx
+        while not (lote_b.contains(Point(xe, ya)) and lote_b.contains(Point(xe, yb))):
+            xe -= 0.01
+        lim[nombre] = (xs, xe - N["retiro_fondo"], int((xe - N["retiro_fondo"] - xs - (W - P)) // P))
+
+    def armar(n_s, n_n):
+        unidades = []
+        for (nombre, ya, _), n in zip(filas, (n_s, n_n)):
+            for m in range(n):
+                unidades.append({"fila": nombre, "x": lim[nombre][0] + m * P, "y": ya, "espejo": nombre == "S"})
+        ext = {f: (lim[f][0], lim[f][0] + n * P + (W - P)) for f, n in (("S", n_s), ("N", n_n))}
+        huellas = [box(q["x"], q["y"], q["x"] + W, q["y"] + D) for q in unidades]
+        ocupado = unary_union(huellas)
+        # pasarelas (nivel +2.80) delante de cada fila
+        pasarelas = [(ext["S"][0], miny + D, ext["S"][1], miny + D + pw),
+                     (ext["N"][0], techo - D - pw, ext["N"][1], techo - D)]
+        # escalera delantera: sube hacia el fondo y llega a un puente que une ambas pasarelas
+        xb = max(ext["S"][0], ext["N"][0])
+        while not ok(xb - largo_esc, (yc - ew / 2, yc + ew / 2)):
+            xb += 0.05
+        esc_f = {"x0": xb - largo_esc, "x1": xb, "sube": +1, "puente": (xb, xb + ld)}
+        xf = min(ext["S"][1], ext["N"][1])
+        esc_b = {"x0": xf, "x1": xf + largo_esc, "sube": -1, "puente": (xf - ld, xf)}
+        dentro = lote_b.contains(box(esc_b["x0"], yc - ew / 2, esc_b["x1"], yc + ew / 2))
+        franja = box(minx - 10, miny + D, maxx + 10, techo - D).intersection(lote)
+        corte_fondo = box(esc_b["x1"], miny - 1, maxx + 10, maxy + 1)
+        circulacion = franja.difference(corte_fondo)
+        resto = lote.difference(ocupado).difference(franja)
+        resto = resto.buffer(-0.4, join_style=2).buffer(0.4, join_style=2).intersection(lote)  # sin franjas finas
+        partes = list(getattr(resto, "geoms", [resto]))
+        xc = (xb + xf) / 2
+        frente = unary_union([p for p in partes if p.centroid.x < xc])
+        fondo = unary_union([p for p in partes if p.centroid.x >= xc] + [franja.intersection(corte_fondo)])
+        return {"unidades": unidades, "huellas": huellas, "ocupado": ocupado, "pasarelas": pasarelas,
+                "escaleras": [esc_f, esc_b], "esc_dentro": dentro, "circulacion": circulacion,
+                "frente": frente, "fondo": fondo, "ext": ext}
+
+    rec_min = N["area_recreativa_min_de_libre"] * N["area_libre_min"] * lote.area
+    if C.get("unidades_por_fila"):
+        n_s, n_n = C["unidades_por_fila"]
+        R = armar(n_s, n_n)
+    else:
+        n_s, n_n = lim["S"][2], lim["N"][2]
+        while True:
+            R = armar(n_s, n_n)
+            if (R["fondo"].area >= rec_min and R["esc_dentro"]) or n_s + n_n <= 2:
+                break
+            if n_s >= n_n:
+                n_s -= 1
+            else:
+                n_n -= 1
+    R.update({"lote": lote, "calle": calle, "pasillo": pasillo, "techo": techo, "miny": miny, "yc": yc,
+              "nivel": nivel, "escalones": escalones, "largo_esc": largo_esc, "lim": lim,
+              "n_fila": {"S": n_s, "N": n_n}, "rec_min": rec_min})
+    return R
 
 
-def dibujar_implantacion(cfg, pos, entra):
-    L, m = cfg["lote"], cfg["modelo"]
-    W, D = m["ancho_exterior"], m["fondo_exterior"]
-    fig, ax = plt.subplots(figsize=(8.27, 11.69))
-    rect(ax, (0, 0, L["ancho"], L["fondo"]), fc="#eef5e9", ec="#2d6a2d", lw=1.2, ls="--")
-    for i, (x, y) in enumerate(pos, 1):
-        rect(ax, (x, y, x + W, y + D), fc="#d9d9d9", ec="#000", lw=1)
-        ax.text(x + W / 2, y + D / 2, f"C{i}\n{W * D:.0f} m²", ha="center", va="center", fontsize=8, weight="bold")
-    ax.annotate("CALLE / FRENTE", (L["ancho"] / 2, -0.8), ha="center", fontsize=9)
-    cota(ax, (0, 0), (L["ancho"], 0), -1.6)
-    cota(ax, (0, 0), (0, L["fondo"]), -1.0)
-    x0, y0 = pos[0]
-    cota(ax, (0, y0), (x0, y0), -0.5, f"{x0:.2f}")
-    cota(ax, (x0, 0), (x0, y0), -0.4, f"{y0:.2f}")
-    if len(pos) > 1 and pos[1][1] == y0:
-        cota(ax, (x0 + W, y0 + D), (pos[1][0], y0 + D), 0.3, f"{pos[1][0] - x0 - W:.2f}")
-    ax.set_xlim(-2.5, L["ancho"] + 1.5)
-    ax.set_ylim(-2.8, L["fondo"] + 1.5)
+def poly_patch(ax, geom, **kw):
+    for g in getattr(geom, "geoms", [geom]):
+        if not g.is_empty and g.geom_type == "Polygon":
+            ax.add_patch(MplPolygon(list(g.exterior.coords), closed=True, **kw))
+
+
+def dibujar_escalera(ax, e, yc, ew, huella, rotulo=True):
+    rect(ax, (e["x0"], yc - ew / 2, e["x1"], yc + ew / 2), fc="#f7e2c4", ec="#8a5a20", lw=0.7)
+    x = e["x0"]
+    while x < e["x1"] - 1e-6:
+        ax.plot([x, x], [yc - ew / 2, yc + ew / 2], color="#8a5a20", lw=0.3)
+        x += huella
+    xa, xb = (e["x0"], e["x1"]) if e["sube"] > 0 else (e["x1"], e["x0"])
+    ax.annotate("", (xb - 0.3 * e["sube"], yc), (xa + 0.2 * e["sube"], yc),
+                arrowprops=dict(arrowstyle="->", lw=0.8, color="#8a5a20"))
+    if rotulo:
+        ax.text((e["x0"] + e["x1"]) / 2, yc + ew / 2 + 0.15, "escalera común", ha="center", va="bottom",
+                fontsize=5.5, color="#8a5a20")
+
+
+def dibujar_lote(ax, cfg, I):
+    L = cfg["lote"]
+    poly_patch(ax, I["lote"], fc="#eef5e9", ec="#2d6a2d", lw=1.4, ls="--")
+    V = L["vertices"]
+    for k in range(len(V)):
+        a, b = V[k], V[(k + 1) % len(V)]
+        mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+        ang = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
+        ang = ang + 180 if (ang > 90 or ang < -90) else ang
+        dy = (0.8 if my > 7 else -0.8) if abs(math.sin(math.radians(ang))) < 0.5 else 0
+        dx = 0 if dy else (0.8 if mx > 25 else -0.8)
+        ax.text(mx + dx, my + dy, f"{math.dist(a, b):.2f}", rotation=ang, ha="center", va="center",
+                fontsize=7, color="#2d6a2d")
+    i, j = L["lado_calle"]
+    (x1, y1), (x2, y2) = V[i], V[j]
+    ax.text((x1 + x2) / 2 - 2.2, (y1 + y2) / 2, L["nombre_calle"].upper(),
+            rotation=math.degrees(math.atan2(y2 - y1, x2 - x1)) - 180, ha="center", va="center",
+            fontsize=9, weight="bold")
+    ax.set_xlim(-4, max(v[0] for v in V) + 2)
+    ax.set_ylim(-1.8, max(v[1] for v in V) + 1.8)
     ax.set_aspect("equal")
     ax.axis("off")
-    estado = "ENTRA en el lote" if entra else "NO ENTRA en el lote: ajustar cantidad o medidas"
-    ax.set_title(f"IMPLANTACIÓN — {len(pos)} x {m['nombre']} en lote {L['ancho']:.1f} x {L['fondo']:.1f} m\n{estado}", fontsize=10,
-                 color="black" if entra else "red")
-    for ext in ("pdf", "png"):
-        fig.savefig(SALIDA / f"implantacion.{ext}", dpi=200, bbox_inches="tight")
-    plt.close(fig)
 
-    doc = ezdxf.new("R2010", setup=True, units=6)
-    doc.layers.add("LOTE", color=3)
-    doc.layers.add("CASAS", color=7)
-    msp = doc.modelspace()
-    msp.add_lwpolyline([(0, 0), (L["ancho"], 0), (L["ancho"], L["fondo"]), (0, L["fondo"])], close=True,
-                       dxfattribs={"layer": "LOTE"})
-    for i, (x, y) in enumerate(pos, 1):
-        msp.add_lwpolyline([(x, y), (x + W, y), (x + W, y + D), (x, y + D)], close=True, dxfattribs={"layer": "CASAS"})
-        msp.add_text(f"C{i}", height=0.4, dxfattribs={"layer": "CASAS"}).set_placement((x + W / 2, y + D / 2))
+
+def dibujar_implantacion(cfg, I, chk):
+    u, C = cfg["unidad"], cfg["conjunto"]
+    W, D, P = u["frente"], u["fondo"], u["paso_entre_ejes"]
+    n = len(I["unidades"])
+    fig, (a1, a2) = plt.subplots(2, 1, figsize=(11.69, 10.5))
+    # ---------------- nivel planta baja
+    dibujar_lote(a1, cfg, I)
+    poly_patch(a1, I["circulacion"], fc="#e3e3e3", ec="none")
+    poly_patch(a1, I["frente"], fc="#fdf1d6", ec="none")
+    poly_patch(a1, I["fondo"], fc="#cfe8c3", ec="none")
+    for k, q in enumerate(I["unidades"], 1):
+        rect(a1, (q["x"], q["y"], q["x"] + W, q["y"] + D), fc="#d0d0d0", ec="#000", lw=0.9)
+        yp = q["y"] + D if q["espejo"] else q["y"]
+        a1.plot([q["x"] + 2.0, q["x"] + 2.9], [yp, yp], color="#c0392b", lw=2.2)
+        a1.text(q["x"] + W / 2, q["y"] + D / 2, f"PB-{k}", ha="center", va="center", fontsize=7, weight="bold")
+    for e in I["escaleras"]:
+        dibujar_escalera(a1, e, I["yc"], C["escalera_ancho"], C["escalera_huella"])
+    x_ini = max(I["ext"]["S"][0], I["ext"]["N"][0])
+    a1.text(x_ini + 12, I["yc"], f"PASILLO COMÚN {I['pasillo']:.2f} m", ha="center", va="center",
+            fontsize=8, color="#444")
+    for zona, txt, col in ((I["frente"], "ACCESO\nmotos · bicis", "#8a6d1f"),
+                           (I["fondo"], "ÁREA COMÚN\nRECREATIVA", "#2d6a2d")):
+        if zona.is_empty:
+            continue
+        c = max(getattr(zona, "geoms", [zona]), key=lambda g: g.area).representative_point()
+        a1.text(c.x, c.y, f"{txt}\n{zona.area:.0f} m²", ha="center", va="center", fontsize=6.5, color=col)
+    calle = I["calle"]
+    for lado in ("left", "right"):
+        off = calle.parallel_offset(cfg["normas"]["retiro_frente"], lado)
+        if not off.is_empty and off.intersects(I["lote"]):
+            xs, ys = off.xy
+            a1.plot(xs, ys, color="#c0392b", lw=0.7, ls=":")
+            a1.text(sum(xs) / 2 + 0.5, sum(ys) / 2 - 3, f"retiro {cfg['normas']['retiro_frente']:.0f} m",
+                    rotation=61, fontsize=6, color="#c0392b")
+            break
+    a1.set_title(f"NIVEL PLANTA BAJA (etapa 1) — {n} monoambientes", fontsize=9, loc="left")
+    # ---------------- nivel planta alta
+    dibujar_lote(a2, cfg, I)
+    for q in I["unidades"]:
+        rect(a2, (q["x"], q["y"], q["x"] + W, q["y"] + D), fc="#e9d9c4", ec="#000", lw=0.9)
+    for k, q in enumerate(I["unidades"], 1):
+        yp = q["y"] + D if q["espejo"] else q["y"]
+        a2.plot([q["x"] + 2.0, q["x"] + 2.9], [yp, yp], color="#c0392b", lw=2.2)
+        a2.text(q["x"] + W / 2, q["y"] + D / 2, f"PA-{k}", ha="center", va="center", fontsize=7, weight="bold")
+    for r in I["pasarelas"]:
+        rect(a2, r, fc="#b9c7d6", ec="#34495e", lw=0.6)
+    yg0, yg1 = I["miny"] + D + C["pasarela_ancho"], I["techo"] - D - C["pasarela_ancho"]
+    for e in I["escaleras"]:
+        rect(a2, (e["puente"][0], yg0, e["puente"][1], yg1), fc="#b9c7d6", ec="#34495e", lw=0.6)
+        dibujar_escalera(a2, e, I["yc"], C["escalera_ancho"], C["escalera_huella"], rotulo=False)
+    a2.text(x_ini + 12, I["yc"], f"vacío sobre el pasillo  ·  pasarelas de {C['pasarela_ancho']:.2f} m",
+            ha="center", va="center", fontsize=7, color="#34495e")
+    a2.set_title(f"NIVEL PLANTA ALTA +{I['nivel']:.2f} (etapa 2) — {n} monoambientes más, "
+                 "independientes", fontsize=9, loc="left")
+    ok = all(v for _, v, _ in chk)
+    fig.suptitle(f"{cfg['proyecto']}\n{2 * n} monoambientes de {P * D:.1f} m² "
+                 f"({n} en etapa 1 + {n} en etapa 2)  —  "
+                 + ("cumple los parámetros cargados" if ok else "NO cumple algún parámetro: ver resumen.md"),
+                 fontsize=11, color="black" if ok else "red")
+    fig.text(0.5, 0.02, "Geometría del lote reconstruida con las medidas del aviso: verificar con el plano de "
+             "mensura. Línea roja = puerta de cada unidad. Flecha de escalera = sentido de subida.",
+             ha="center", fontsize=7)
+    guardar(fig, "implantacion")
+
+    doc, msp = nuevo_dxf([("LOTE", 3), ("UNIDADES", 7), ("PASILLO", 8), ("PASARELAS", 5),
+                          ("ESCALERAS", 30), ("TEXTO", 2)])
+    msp.add_lwpolyline(cfg["lote"]["vertices"], close=True, dxfattribs={"layer": "LOTE"})
+    for k, q in enumerate(I["unidades"], 1):
+        dxf_rect(msp, (q["x"], q["y"], q["x"] + W, q["y"] + D), "UNIDADES")
+        msp.add_text(f"U{k}", height=0.4, dxfattribs={"layer": "TEXTO"}).set_placement((q["x"] + 2.5, q["y"] + 2.3))
+    for g in getattr(I["circulacion"], "geoms", [I["circulacion"]]):
+        msp.add_lwpolyline(list(g.exterior.coords), close=True, dxfattribs={"layer": "PASILLO"})
+    for r in I["pasarelas"]:
+        dxf_rect(msp, r, "PASARELAS")
+    for e in I["escaleras"]:
+        dxf_rect(msp, (e["x0"], I["yc"] - 0.5, e["x1"], I["yc"] + 0.5), "ESCALERAS")
+        dxf_rect(msp, (e["puente"][0], yg0, e["puente"][1], yg1), "PASARELAS")
     doc.saveas(SALIDA / "implantacion.dxf")
 
 
-# ----------------------------------------------------------------- 3D OpenSCAD
-def scad(cfg, g, pos):
-    m = cfg["modelo"]
-    H, a = m["altura_muros"], m["alero_techo"]
-    W, D = g["W"], g["D"]
+def dibujar_corte(cfg, I):
+    """Corte transversal esquemático por el pasillo (mirando hacia el fondo)."""
+    u, C = cfg["unidad"], cfg["conjunto"]
+    D, H, e, t = u["fondo"], u["altura_libre"], u["espesor_losa"], u["espesor_muro"]
+    pw, pas = C["pasarela_ancho"], I["pasillo"]
+    fig, ax = plt.subplots(figsize=(11.69, 5.2))
+    total = 2 * D + pas
+    ax.add_patch(Rectangle((-1.5, -0.6), total + 3, 0.6, fc="#d9cbb3", ec="none"))
+    for x0 in (0, D + pas):
+        frente = D if x0 == 0 else x0           # lado que mira al pasillo
+        for nivel_ in (0, H + e):
+            ax.add_patch(Rectangle((x0, nivel_), D, H, fc="#fbfaf7", ec="none"))
+            for xm in (x0, x0 + D - t):
+                ax.add_patch(Rectangle((xm, nivel_), t, H, fc="#555", ec="none"))
+            xv = frente - t if x0 == 0 else frente
+            ax.add_patch(Rectangle((xv, nivel_ + 1.0), t, 1.1, fc="#9cc9f0", ec="#555", lw=0.5))
+            ax.text(x0 + D / 2, nivel_ + H / 2, "monoambiente\n32 m²", ha="center", va="center", fontsize=8)
+        ax.add_patch(Rectangle((x0, H), D, e, fc="#999", ec="none"))          # losa / entrepiso
+        ax.add_patch(Rectangle((x0 - 0.3, 2 * H + e), D + 0.6, 0.08, fc="#7f8c99", ec="none"))  # techo
+    # pasarelas voladas
+    for xp in (D, D + pas - pw):
+        ax.add_patch(Rectangle((xp, H), pw, e, fc="#7d93a8", ec="none"))
+        xb = xp + pw if xp == D else xp
+        ax.plot([xb, xb], [H + e, H + e + 1.0], color="#34495e", lw=1.5)
+        ax.plot([xb - 0.05, xb + 0.05], [H + e + 1.0] * 2, color="#34495e", lw=1.5)
+    cota(ax, (0, -0.6), (D, -0.6), -0.5, fs=8)
+    cota(ax, (D, -0.6), (D + pas, -0.6), -0.5, fs=8)
+    cota(ax, (D + pas, -0.6), (total, -0.6), -0.5, fs=8)
+    cota(ax, (D, 2 * H + e), (D + pw, 2 * H + e), 0.4, fs=8)
+    cota(ax, (D + pw, 2 * H + e), (D + pas - pw, 2 * H + e), 0.4, f"{pas - 2 * pw:.2f} vacío", fs=8)
+    cota(ax, (D + pas - pw, 2 * H + e), (D + pas, 2 * H + e), 0.4, fs=8)
+    cota(ax, (total, 0), (total, H), 0.5, fs=8)
+    cota(ax, (total, H + e), (total, 2 * H + e), 0.5, fs=8)
+    ax.text(D + pas / 2, 0.9, "PASILLO\nCOMÚN", ha="center", fontsize=8, color="#444")
+    ax.text(D + pas / 2, H + e + 0.3, "pasarela · vacío · pasarela", ha="center", fontsize=7, color="#34495e")
+    for xm, txt in ((-0.2, "medianera"), (total + 0.2, "medianera")):
+        ax.text(xm, 2.5, txt, rotation=90, ha="center", va="center", fontsize=7, color=GRIS)
+    ax.text(-1.2, 0.2, "±0.00", fontsize=7)
+    ax.text(-1.2, H + e + 0.05, f"+{H + e:.2f}", fontsize=7)
+    ax.set_xlim(-1.6, total + 1.8)
+    ax.set_ylim(-1.8, 2 * H + e + 1.2)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    ax.set_title("CORTE TRANSVERSAL — etapa 2 (planta baja + planta alta independientes)", fontsize=10)
+    guardar(fig, "corte")
 
-    def cubo(r, z0, h):
-        x0, y0, x1, y1 = r
-        return f"translate([{x0:.3f},{y0:.3f},{z0:.3f}]) cube([{x1 - x0:.3f},{y1 - y0:.3f},{h:.3f}]);"
 
-    lineas = ["// Generado por planos.py — unidades en metros", "module casa() {",
-              f"  color(\"#bbbbbb\") translate([0,0,-0.10]) cube([{W},{D},0.10]); // contrapiso",
-              "  color(\"#c96f4a\") difference() {", "    union() {"]
-    t = g["t"]
-    ext = [(0, 0, W, t), (0, D - t, W, D), (0, t, t, D - t), (W - t, t, W, D - t)]
-    lineas += [f"      {cubo(r, 0, H)}" for r in ext]
-    lineas += ["    }"]
-    for muro, a0, b0, d in g["aberturas"]:
-        x0, y0, x1, y1 = pos_abertura(g, muro, a0, b0)
-        r = (x0 - 0.01, y0 - 0.01, x1 + 0.01, y1 + 0.01)
-        lineas.append(f"    {cubo(r, d['antepecho'], d['alto'])}")
-    lineas += ["  }", "  color(\"#e0d6c8\") difference() {", "    union() {"]
-    lineas += [f"      {cubo(r, 0, H)}" for r in g["muros_int"]]
-    pb0, pb1, py0, py1 = g["puerta_bano"]
-    lineas += ["    }", f"    {cubo((pb0, py0 - 0.01, pb1, py1 + 0.01), 0, 2.0)}", "  }",
-               f"  // techo de chapa a un agua (pendiente hacia el fondo), alero {a} m",
-               f"  color(\"#7a8a99\", 0.85) translate([{-a},{-a},{H + 0.25}]) rotate([-atan(0.25/{D}),0,0]) cube([{W + 2 * a},{D + 2 * a},0.05]);",
-               "}", ""]
-    (SALIDA / "casa.scad").write_text("\n".join(lineas + ["casa();", ""]))
-    L = cfg["lote"]
-    conj = ["use <casa.scad>", "// Conjunto en el lote",
-            f"color(\"#9fcf8f\") translate([0,0,-0.12]) cube([{L['ancho']},{L['fondo']},0.01]);"]
-    conj += [f"translate([{x:.2f},{y:.2f},0]) casa();" for x, y in pos]
-    (SALIDA / "conjunto.scad").write_text("\n".join(conj) + "\n")
+# =================================================================== OpenSCAD
+def c(r, z0, h):
+    x0, y0, x1, y1 = r
+    return f"translate([{x0:.3f},{y0:.3f},{z0:.3f}]) cube([{x1 - x0:.3f},{y1 - y0:.3f},{h:.3f}]);"
 
 
-# ----------------------------------------------------------------- resumen
-def resumen(cfg, g, cols, filas, fondo_usado, entra):
-    m, L, e, n = cfg["modelo"], cfg["lote"], cfg["estimacion"], cfg["cantidad_casas"]
-    W, D, t, ti, H = g["W"], g["D"], g["t"], g["ti"], m["altura_muros"]
-    perim_eje = 2 * ((W - t) + (D - t))
-    bx0, by0, bx1, by1 = g["bano"]
-    largo_int = (by1 - by0 + ti) + (bx1 - bx0 + ti)
-    vanos = sum((b - a) * d["alto"] for _, a, b, d in g["aberturas"])
-    vano_pb = (g["puerta_bano"][1] - g["puerta_bano"][0]) * 2.0
-    muro_ext = perim_eje * H - vanos
-    muro_int = largo_int * H - vano_pb
-    ladr = (muro_ext + muro_int) * e["ladrillos_por_m2_muro"] * (1 + e["desperdicio"])
-    techo = (W + 2 * m["alero_techo"]) * (D + 2 * m["alero_techo"])
-    cub = W * D
-    util = (W - 2 * t) * (D - 2 * t)
-    nv = sum(1 for _, _, _, d in g["aberturas"] if d["tipo"] == "ventana")
-    txt = f"""# Resumen — {m['nombre']}
+EQUIPO_SCAD = r"""
+// ------------------------------------------------------------ equipamiento (m)
+module caja(p, s, col) { color(col) translate(p) cube(s); }
+module ducha(x,y)   { caja([x,y,0],[0.80,0.90,0.04],"#dddddd");
+                      color("#bfe3ff",0.4) translate([x+0.80,y,0.04]) cube([0.01,0.90,1.90]);
+                      caja([x+0.35,y+0.02,1.90],[0.10,0.10,0.02],"#999"); }
+module inodoro(x,y) { color("white") { translate([x+0.42,y+0.20,0]) cylinder(h=0.42,r=0.19);
+                      translate([x,y,0]) cube([0.20,0.40,0.80]); } }
+module lavatorio(x,y){ color("white") { translate([x+0.25,y+0.25,0]) cylinder(h=0.80,r=0.07);
+                      translate([x,y,0.78]) cube([0.50,0.42,0.10]); } }
+module termo(x,y)   { color("white") translate([x,y,1.75]) rotate([0,90,0]) cylinder(h=0.60,r=0.20); }
+module lavarropas(x,y){ caja([x,y,0],[0.60,0.58,0.85],"#f4f4f4");
+                      color("#444") translate([x+0.30,y+0.585,0.45]) rotate([-90,0,0]) cylinder(h=0.01,r=0.19); }
+module mesada(x0,x1,y,alta){ caja([x0,y,0],[x1-x0,0.60,0.86],"#c7b299");
+                      caja([x0,y,0.86],[x1-x0,0.62,0.04],"#3d3d3d");
+                      if (alta) caja([x0,y,1.55],[x1-x0,0.35,0.60],"#c7b299"); }
+module pileta(x,y)  { color("#d0d0d0") translate([x+0.12,y+0.10,0.87]) cube([0.50,0.40,0.04]);
+                      color("#888") translate([x+0.37,y+0.06,0.90]) cylinder(h=0.30,r=0.015); }
+module anafe(x,y)   { caja([x+0.08,y+0.06,0.90],[0.62,0.48,0.02],"#111");
+                      for (dx=[0.24,0.54]) color("#777") translate([x+dx,y+0.30,0.92]) cylinder(h=0.01,r=0.09); }
+module heladera(x,y){ caja([x,y,0],[0.65,0.67,1.75],"#e8e8e8");
+                      caja([x+0.56,y+0.675,0.9],[0.02,0.02,0.40],"#777"); }
+module mesa(x,y)    { color("#a0703c") { translate([x,y,0.73]) cylinder(h=0.03,r=0.40);
+                      translate([x,y,0]) cylinder(h=0.73,r=0.04); } }
+module silla(x,y)   { caja([x-0.20,y-0.20,0.44],[0.40,0.40,0.04],"#5b3a1e");
+                      for (dx=[-0.18,0.15], dy=[-0.18,0.15]) caja([x+dx,y+dy,0],[0.03,0.03,0.44],"#5b3a1e"); }
+module sofa(x,y)    { caja([x,y,0],[0.80,1.60,0.42],"#4a6670");
+                      caja([x,y,0.42],[0.22,1.60,0.40],"#3c565f");
+                      caja([x,y,0.42],[0.80,0.15,0.22],"#3c565f");
+                      caja([x,y+1.45,0.42],[0.80,0.15,0.22],"#3c565f"); }
+module ratona(x,y)  { caja([x,y,0.38],[0.50,0.60,0.04],"#a0703c"); caja([x+0.05,y+0.05,0],[0.40,0.50,0.38],"#7a5230"); }
+module tv(x,y)      { caja([x,y,0],[0.40,1.20,0.50],"#3b2a1a");
+                      caja([x+0.15,y+0.10,0.55],[0.04,1.00,0.58],"#111");
+                      caja([x+0.12,y+0.50,0.50],[0.10,0.20,0.05],"#222"); }
+module cama(x,y)    { caja([x,y,0],[1.40,1.90,0.30],"#6d4c33");
+                      caja([x+0.02,y+0.02,0.30],[1.36,1.86,0.22],"#f5f5f0");
+                      caja([x,y+1.86,0],[1.40,0.06,1.00],"#5a3d28");
+                      for (dx=[0.15,0.75]) caja([x+dx,y+1.45,0.52],[0.50,0.35,0.10],"white");
+                      caja([x+0.02,y+0.02,0.52],[1.36,1.15,0.03],"#c96f4a"); }
+module mesaluz(x,y) { caja([x,y,0],[0.40,0.40,0.50],"#7a5230");
+                      color("#ffe9a8") translate([x+0.2,y+0.2,0.5]) cylinder(h=0.25,r1=0.08,r2=0.05); }
+module ropero(x,y,l,p) { caja([x,y,0],[l,p,2.10],"#c9a97a");
+                      for (k=[1:2]) caja([x+k*l/3-0.005,y-0.005,0.05],[0.01,0.01,2.0],"#8a6d45"); }
+module escritorio(x,y,l){ caja([x,y,0.72],[l,0.50,0.04],"#d9c7a7");
+                      caja([x,y,0],[0.04,0.50,0.72],"#999"); caja([x+l-0.04,y,0],[0.04,0.50,0.72],"#999");
+                      caja([x+l/2-0.25,y+0.30,0.76],[0.50,0.02,0.32],"#111"); }
+module split(x,y,z) { caja([x,y,z],[0.22,0.90,0.30],"white"); }
+module ventilador(x,y,h){ color("#eeeeee") { translate([x,y,h-0.35]) cylinder(h=0.35,r=0.02);
+                      translate([x,y,h-0.40]) cylinder(h=0.10,r=0.10);
+                      for (a=[0,120,240]) translate([x,y,h-0.36]) rotate([0,0,a]) cube([0.55,0.12,0.01]); } }
+"""
 
-## Por casa
+
+def scad_unidad(cfg, g):
+    u = cfg["unidad"]
+    W, D, t = g["W"], g["D"], g["t"]
+    H, e = u["altura_libre"], u["espesor_losa"]
+    X0, Y0, X1, Y1 = g["int"]
+    L = ["// Generado por planos.py — unidades en metros. Frente en y=0 (pasillo/pasarela), medianera en y=D.",
+         "$fn = 36;",
+         "// unidad_tipo(corte, equipo, techo): corte = muros cortados a 1.20 m para ver el interior"]
+    L.append(EQUIPO_SCAD)
+    L += ["module muros(hc) {",
+          "  intersection() {",
+          f"    color(\"#555555\") translate([-1,-1,-1]) cube([{W + 2},{D + 2},hc + 1]);",
+          "    union() {",
+          "      color(\"#f3efe6\") difference() {", "        union() {"]
+    L += [f"          {c(r, 0, H)}" for r in g["muros"]]
+    L += ["        }"]
+    for a, b, tipo, sill, alto in g["aberturas"]:
+        L.append(f"        {c((a, -0.01, b, t + 0.01), sill, alto)}")
+    L += ["      }", "      color(\"#ffffff\") difference() {", "        union() {"]
+    L += [f"          {c(r, 0, H)}" for r in g["tabiques"]]
+    L += ["        }"]
+    for _, (hx, hy), ancho, sentido in g["puertas"]:
+        if sentido == "derecha":
+            L.append(f"        {c((hx - 0.2, hy - ancho, hx + 0.01, hy), 0, 2.05)}")
+    L += ["      }"]
+    for a, b, tipo, sill, alto in g["aberturas"]:
+        if tipo != "puerta":
+            L.append(f"      color(\"#8fc1ec\", 0.5) {c((a, t / 2 - 0.01, b, t / 2 + 0.01), sill, alto)}")
+            L.append(f"      color(\"#444444\") {c((a, -0.02, b, t + 0.02), sill - 0.04, 0.04)}")
+    for nom, (hx, hy), ancho, sentido in g["puertas"]:
+        if sentido == "adentro":   # puerta de entrada abierta 90°
+            L.append(f"      color(\"#8b5a2b\") {c((hx, hy, hx + 0.04, hy + ancho), 0, 2.05)}")
+        else:                      # puerta del baño abierta 90° hacia el ambiente
+            L.append(f"      color(\"#d9c7a7\") {c((hx, hy - 0.04, hx + ancho, hy), 0, 2.0)}")
+    L += ["    }", "  }", "}"]
+    L += ["module equipo(alto) {",
+          f"  ducha({X0},{Y0}); inodoro({X0},{1.40}); lavatorio({X0 + 0.95},{1.63});",
+          f"  mesada(3.10,{X1 - 0.65},{Y0},alto); lavarropas(3.10,{Y0}); pileta(3.70,{Y0}); anafe(4.45,{Y0});",
+          f"  heladera({X1 - 0.65},{Y0});",
+          "  mesa(4.60,1.75); silla(3.92,1.75); silla(5.28,1.75);",
+          f"  sofa({X0},2.40); ratona(1.20,2.90); tv(2.90,2.60);",
+          f"  cama({X1 - 1.42},{Y1 - 1.90}); mesaluz({X1 - 1.87},{Y1 - 0.40});",
+          f"  ropero({X0},{Y1 - 0.60},1.50,0.60); escritorio(1.80,{Y1 - 0.50},1.20); silla(2.40,{Y1 - 0.80});",
+          f"  if (alto) {{ termo({X0 + 0.05},{1.60}); split({X0},2.75,2.20); ventilador(3.3,2.4,{H}); }}",
+          "}",
+          "module unidad_tipo(corte=false, equipo=true, techo=true) {",
+          f"  color(\"#9e9e9e\") translate([0,0,-0.10]) cube([{W},{D},0.10]);",
+          f"  color(\"#d8c6a3\") translate([{t},{t},0]) cube([{X1 - X0},{Y1 - Y0},0.01]);",
+          f"  muros(corte ? 1.20 : {H});",
+          "  if (equipo) intersection() { equipo(!corte); "
+          f"color(\"#555555\") translate([-1,-1,-1]) cube([{W + 2},{D + 2},(corte ? 1.25 : 9) + 1]); }}",
+          f"  if (techo) color(\"#a9a9a9\") translate([0,0,{H}]) cube([{W},{D},{e}]);",
+          "}",
+          "",
+          "corte = true; equipo = true; techo = false;",
+          "unidad_tipo(corte, equipo, techo);", ""]
+    (SALIDA / "unidad.scad").write_text("\n".join(L))
+
+
+def scad_conjunto(cfg, I):
+    u, C = cfg["unidad"], cfg["conjunto"]
+    W, D, H, e = u["frente"], u["fondo"], u["altura_libre"], u["espesor_losa"]
+    niv = I["nivel"]
+    pw, ew = C["pasarela_ancho"], C["escalera_ancho"]
+    yg0, yg1 = I["miny"] + D + pw, I["techo"] - D - pw
+    yc = I["yc"]
+    V = [[round(a, 3), round(b, 3)] for a, b in I["lote"].exterior.coords]
+    L = ["// Generado por planos.py — conjunto en el lote. etapa = 1 (solo planta baja) o 2 (con planta alta)",
+         "use <unidad.scad>", "$fn = 24;", "etapa = 2;",
+         f"color(\"#a9d18e\") translate([0,0,-0.16]) linear_extrude(0.02) polygon({V});"]
+    for g in getattr(I["circulacion"], "geoms", [I["circulacion"]]):
+        L.append(f"color(\"#cfcfcf\") translate([0,0,-0.14]) linear_extrude(0.03) "
+                 f"polygon({[[round(a, 3), round(b, 3)] for a, b in g.exterior.coords]});")
+
+    def colocar(q, z, extra=""):
+        if q["espejo"]:
+            return f"translate([{q['x']:.3f},{q['y'] + D:.3f},{z:.2f}]) mirror([0,1,0]) {extra}"
+        return f"translate([{q['x']:.3f},{q['y']:.3f},{z:.2f}]) {extra}"
+
+    for q in I["unidades"]:
+        L.append(colocar(q, 0, "unidad_tipo(false, false, true);"))
+        L.append("if (etapa == 2) " + colocar(q, niv, "{ unidad_tipo(false, false, false); "
+                 f"color(\"#7f8c99\") translate([-0.05,-0.30,{H}]) cube([{W + 0.1},{D + 0.30},0.06]); }}"))
+    # pasarelas (losa volada construida en etapa 1: hoy funciona como alero)
+    for r in I["pasarelas"]:
+        L.append(f"color(\"#9aa5b1\") {c(r, H, e)}")
+    L.append("if (etapa == 2) {")
+    for (x0, y0, x1, y1), borde in zip(I["pasarelas"], (I["pasarelas"][0][3], I["pasarelas"][1][1])):
+        L.append(f"  color(\"#2c3e50\") {c((x0, borde - 0.02, x1, borde + 0.02), niv + 0.95, 0.05)}")
+        n_p = int((x1 - x0) // 1.5) + 1
+        for k in range(n_p + 1):
+            xp = min(x0 + k * 1.5, x1 - 0.04)
+            L.append(f"  color(\"#2c3e50\") {c((xp, borde - 0.02, xp + 0.04, borde + 0.02), niv, 0.95)}")
+    nesc = I["escalones"]
+    h_esc = niv / nesc
+    for esc in I["escaleras"]:
+        x0, x1 = esc["x0"], esc["x1"]
+        hu = (x1 - x0) / (nesc - 1)
+        for k in range(nesc - 1):
+            z = (k + 1) * h_esc if esc["sube"] > 0 else (nesc - 1 - k) * h_esc
+            L.append(f"  color(\"#c8a27a\") {c((x0 + k * hu, yc - ew / 2, x0 + (k + 1) * hu, yc + ew / 2), z - 0.05, 0.05)}")
+        # zanca
+        ang = math.degrees(math.atan2(niv, x1 - x0)) * (1 if esc["sube"] > 0 else -1)
+        for ys in (yc - ew / 2, yc + ew / 2 - 0.05):
+            z0 = 0 if esc["sube"] > 0 else niv
+            L.append(f"  color(\"#2c3e50\") translate([{x0:.3f},{ys:.3f},{z0:.3f}]) rotate([0,{-ang:.3f},0]) "
+                     f"cube([{math.hypot(x1 - x0, niv):.3f},0.05,0.12]);")
+        p0, p1 = esc["puente"]
+        L.append(f"  color(\"#9aa5b1\") {c((p0, yg0, p1, yg1), H, e)}")
+    L.append("}")
+    (SALIDA / "conjunto.scad").write_text("\n".join(L) + "\n")
+
+
+def render_3d(I):
+    if not (shutil.which("openscad") and shutil.which("xvfb-run")):
+        print("openscad/xvfb-run no disponibles: se omiten las vistas 3D")
+        return
+    cx = (I["lote"].bounds[0] + I["lote"].bounds[2]) / 2
+    cam_aerea = f"--camera=-36,{I['yc'] - 30:.1f},44,{cx + 4:.1f},{I['yc']:.1f},0"
+    vistas = [
+        # (archivo, fuente, definiciones, cámara ojo_x,y,z,centro_x,y,z)
+        ("unidad_3d_a.png", "unidad.scad", [], "--camera=9.5,-6.0,9.0,3.2,2.5,0.4"),
+        ("unidad_3d_b.png", "unidad.scad", [], "--camera=-3.5,10.5,9.0,3.4,2.2,0.4"),
+        ("conjunto_etapa1_3d.png", "conjunto.scad", ["-D", "etapa=1"], cam_aerea),
+        ("conjunto_etapa2_3d.png", "conjunto.scad", ["-D", "etapa=2"], cam_aerea),
+        ("conjunto_pasillo_3d.png", "conjunto.scad", ["-D", "etapa=2"],
+         f"--camera={I['ext']['N'][0] - 7:.2f},{I['yc'] - 0.6:.2f},4.2,{I['ext']['N'][0] + 12:.2f},{I['yc']:.2f},2.2"),
+    ]
+    for salida, fuente, defs, cam in vistas:
+        cmd = ["xvfb-run", "-a", "openscad", "-o", salida, "--imgsize=1600,1100", "--colorscheme=Tomorrow",
+               "--projection=p", cam, *defs, fuente]
+        r = subprocess.run(cmd, cwd=SALIDA, capture_output=True, text=True)
+        if r.returncode:
+            print(f"Error renderizando {salida}:\n{r.stderr[-800:]}")
+
+
+# =================================================================== resumen
+def resumen(cfg, I, g):
+    u, N, L, e, C = cfg["unidad"], cfg["normas"], cfg["lote"], cfg["estimacion"], cfg["conjunto"]
+    W, D, t, H, P = u["frente"], u["fondo"], u["espesor_muro"], u["altura_libre"], u["paso_entre_ejes"]
+    n = len(I["unidades"])
+    A_lote = I["lote"].area
+    A_u = P * D
+    huella = I["ocupado"].area
+    libre = A_lote - huella
+    rec = I["fondo"].area
+    chk = [
+        ("Superficie por unidad ≥ mínimo", A_u >= N["superficie_min_unidad"] - 1e-6,
+         f"{A_u:.2f} m² ≥ {N['superficie_min_unidad']:.0f} m²"),
+        ("Área libre ≥ 25 % del terreno (Ley 3966 art. 261)", libre >= N["area_libre_min"] * A_lote,
+         f"{libre:.1f} m² = {libre / A_lote * 100:.1f} % (mín. {N['area_libre_min'] * A_lote:.0f} m²)"),
+        ("Área recreativa ≥ 50 % del área libre mínima (art. 261)", rec >= I["rec_min"],
+         f"{rec:.1f} m² (mín. {I['rec_min']:.0f} m²)"),
+        (f"Retiro frontal ≥ {N['retiro_frente']:.1f} m", True, "aplicado a unidades y escaleras"),
+        ("Escaleras dentro del lote", I["esc_dentro"], f"{I['escalones']} escalones de "
+         f"{I['nivel'] / I['escalones'] * 100:.1f} cm, largo {I['largo_esc']:.2f} m"),
+    ]
+    perim = 2 * (W + D)
+    vanos = sum((b - a) * h for a, b, _, _, h in g["aberturas"])
+    muro = perim * H - vanos
+    tab = (1.60 + 0.10 + 1.90 + 0.10) * H - 0.70 * 2.0
+    ladr = (muro + tab) * e["ladrillos_por_m2_muro"] * (1 + e["desperdicio"])
+    ahorro = (n - 2) * D * H * e["ladrillos_por_m2_muro"]
+    filas = "\n".join(f"| {nom} | {'✅' if ok else '❌'} | {det} |" for nom, ok, det in chk)
+    txt = f"""# {cfg['proyecto']}
+
+## Resultado
+- **Etapa 1:** {n} monoambientes de **{A_u:.1f} m²** en planta baja ({I['n_fila']['S']} + {I['n_fila']['N']}),
+  en dos filas enfrentadas sobre un pasillo común de **{I['pasillo']:.2f} m**.
+- **Etapa 2:** {n} monoambientes **independientes** más en planta alta, con la misma planta tipo,
+  apilados para que coincidan los baños y las cocinas. Se llega por **2 escaleras comunes**, una adelante
+  y otra al fondo, y **pasarelas de {C['pasarela_ancho']:.2f} m**.
+- **Total: {2 * n} monoambientes.**
+- Superficie del lote (polígono modelado): {A_lote:.1f} m² (título: {L['superficie_titulo']:.0f} m²).
+
+## Verificación con los parámetros cargados
+| Requisito | | Detalle |
+|---|---|---|
+{filas}
+| FOS (ocupación del suelo) | ℹ️ | {huella / A_lote * 100:.1f} % |
+| FOT etapa 1 / etapa 2 | ℹ️ | {huella / A_lote:.2f} / {2 * huella / A_lote:.2f} |
+
+## Por unidad
 | Concepto | Cantidad |
 |---|---|
-| Superficie cubierta | {cub:.2f} m² |
-| Superficie interior útil (bruta) | {util:.2f} m² |
-| Baño | {(bx1 - bx0) * (by1 - by0):.2f} m² |
-| Muro exterior (descontando vanos) | {muro_ext:.2f} m² |
-| Muro interior | {muro_int:.2f} m² |
-| Ladrillos aprox. ({e['ladrillos_por_m2_muro']}/m² + {e['desperdicio'] * 100:.0f}% desperdicio) | {ladr:,.0f} u |
-| Contrapiso / piso | {cub:.2f} m² |
-| Techo (con alero {m['alero_techo']} m) | {techo:.2f} m² |
-| Revoque interior + exterior (ambas caras aprox.) | {2 * muro_ext + 2 * muro_int:.2f} m² |
-| Puertas | 1 exterior {m['puerta_principal']['ancho']:.2f} m + 1 baño {m['bano']['ancho_puerta']:.2f} m |
-| Ventanas | {nv} |
+| Superficie (a ejes de medianeras) | {A_u:.2f} m² |
+| Superficie interior | {(W - 2 * t) * (D - 2 * t):.2f} m² |
+| Baño | {1.60 * 1.90:.2f} m² |
+| Muros (descontando vanos) | {muro:.1f} m² |
+| Tabiques | {tab:.1f} m² |
+| Ladrillos aprox. ({e['ladrillos_por_m2_muro']}/m² + {e['desperdicio'] * 100:.0f} %) | {ladr:,.0f} u |
 
-## Conjunto ({n} casas)
-| Concepto | Cantidad |
-|---|---|
-| Superficie cubierta total | {n * cub:.2f} m² |
-| Ladrillos aprox. | {n * ladr:,.0f} u |
-| Techo total | {n * techo:.2f} m² |
-| Lote | {L['ancho']:.2f} x {L['fondo']:.2f} m = {L['ancho'] * L['fondo']:.2f} m² |
-| Ocupación del suelo (FOS) | {n * cub / (L['ancho'] * L['fondo']) * 100:.1f} % |
-| Distribución | {cols} por fila, {filas} fila(s); fondo usado {fondo_usado:.2f} m |
-| ¿Entra en el lote? | {'Sí' if entra else '**NO** — ajustar'} |
+## Conjunto
+| Concepto | Etapa 1 | Etapa 2 (acumulado) |
+|---|---|---|
+| Unidades | {n} | {2 * n} |
+| Superficie cubierta | {n * A_u:.0f} m² | {2 * n * A_u:.0f} m² |
+| Ladrillos aprox. (medianeras compartidas) | {n * ladr - ahorro:,.0f} u | {2 * (n * ladr - ahorro):,.0f} u |
+| Pasarelas | losa volada {C['pasarela_ancho']:.2f} m (alero) | + barandas, 2 escaleras y 2 puentes |
 
-> Cómputo orientativo para anteproyecto. Verificar retiros, FOS y normativa con la municipalidad,
-> y estructura (vigas, pilares, fundación) con un profesional matriculado.
+Áreas en planta baja: acceso {I['frente'].area:.0f} m² · área común recreativa {rec:.0f} m² ·
+pasillo {I['circulacion'].area:.0f} m².
 """
     (SALIDA / "resumen.md").write_text(txt)
-    return txt
+    return chk, txt
 
 
 def main():
-    cfg = json.loads(Path(sys.argv[1] if len(sys.argv) > 1 else RAIZ / "casas.json").read_text())
-    SALIDA.mkdir(exist_ok=True)
-    g = geometria(cfg["modelo"])
-    dibujar_planta(cfg, g)
-    dxf_planta(cfg, g)
-    pos, cols, filas, fondo_usado, entra = implantar(cfg)
-    dibujar_implantacion(cfg, pos, entra)
-    scad(cfg, g, pos)
-    print(resumen(cfg, g, cols, filas, fondo_usado, entra))
-    print(f"Archivos generados en {SALIDA}")
+    cfg = json.loads(Path(sys.argv[1] if len(sys.argv) > 1 else RAIZ / "lambare.json").read_text())
+    if SALIDA.exists():
+        shutil.rmtree(SALIDA)
+    SALIDA.mkdir()
+    g = unidad(cfg["unidad"])
+    dibujar_unidad(cfg, g)
+    dxf_unidad(g)
+    I = implantar(cfg)
+    chk, txt = resumen(cfg, I, g)
+    dibujar_implantacion(cfg, I, chk)
+    dibujar_corte(cfg, I)
+    scad_unidad(cfg, g)
+    scad_conjunto(cfg, I)
+    render_3d(I)
+    print(txt)
+    print(f"Archivos en {SALIDA}")
 
 
 if __name__ == "__main__":
