@@ -286,6 +286,67 @@ def computo_comun(cfg, I, P, etapa):
     return C
 
 
+def plan_lotes(cfg, I, U, K, P, tam=5):
+    """Expansión de a `tam` unidades. Orden: planta baja fila S, planta baja fila N, planta alta fila S,
+    planta alta fila N; lo que sobra de cada grupo (< tam) se junta en el último lote.
+    Las obras comunes se asignan al lote que las necesita primero."""
+    n_s, n_n = I["n_fila"]["S"], I["n_fila"]["N"]
+    filas = {"S": list(range(n_s)), "N": list(range(n_s, n_s + n_n))}
+    lotes, resto = [], []
+    for pl in ("PB", "PA"):
+        for f in ("S", "N"):
+            ids = filas[f]
+            for k in range(0, len(ids) - len(ids) % tam, tam):
+                lotes.append({"unid": [(pl, i) for i in ids[k:k + tam]]})
+            resto += [(pl, i) for i in ids[len(ids) - len(ids) % tam:]]
+    if resto:
+        lotes.append({"unid": resto})
+    C = Computo(P)
+    con_u = C.p("conexion_ande") + C.p("conexion_essap")
+    pb_tot = n_s + n_n
+    pa_lotes = [k for k, l in enumerate(lotes) if any(pl == "PA" for pl, _ in l["unid"])]
+    for l in lotes:
+        l["comunes"] = []
+    it1 = {d.split()[0]: m + mo for _, d, _, _, m, mo in K[1].items}
+    esc = [m + mo for _, d, _, _, m, mo in K[2].items if d.startswith("Escalera")]
+    it2 = {d.split()[0]: m + mo for _, d, _, _, m, mo in K[2].items}
+    lotes[0]["comunes"] += [("Pavimento de pasillo y acceso", it1["Pavimento"]),
+                            ("Pilar de medición ANDE/ESSAP", it1["Pilar"]),
+                            ("Muro de frente con reja y portón", it1["Muro"])]
+    lotes[min(1, len(lotes) - 1)]["comunes"].append(("Área recreativa", it1["Área"]))
+    for k, l in enumerate(lotes):
+        n_pb = sum(1 for pl, _ in l["unid"] if pl == "PB")
+        n_pa = len(l["unid"]) - n_pb
+        if n_pb:
+            l["comunes"].append((f"Colector cloacal (tramo de {n_pb} unidad{'es' if n_pb > 1 else ''})", it1["Colectores"] * n_pb / pb_tot))
+        if n_pa:
+            l["comunes"].append((f"Barandas de pasarela ({n_pa} unidad{'es' if n_pa > 1 else ''})", it2["Barandas"] * n_pa / pb_tot))
+        if k in pa_lotes[:2] and esc:
+            j = pa_lotes.index(k)
+            l["comunes"].append(("Escalera común " + ("delantera" if j == 0 else "del fondo") + " y puente", esc[j]))
+            if j == 0:
+                l["comunes"].append(("Ampliación del pilar de medición", it2["Pilar"]))
+        l["comunes"].append((f"Conexiones ANDE + ESSAP ({len(l['unid'])})", len(l["unid"]) * con_u))
+        l["n_pb"], l["n_pa"] = n_pb, n_pa
+        l["unidades"] = n_pb * U["PB"].total() + n_pa * U["PA"].total()
+        l["comun"] = sum(v for _, v in l["comunes"])
+        sub = l["unidades"] + l["comun"]
+        l["hon"] = sub * P["honorarios_permisos"]["precio"]
+        l["imp"] = (sub + l["hon"]) * P["imprevistos"]["precio"]
+        l["total"] = sub + l["hon"] + l["imp"]
+        dias = sum(it[5] for it in U["PB"].items) / U["PB"].cuadrilla * n_pb + \
+            sum(it[5] for it in U["PA"].items) / U["PA"].cuadrilla * n_pa
+        l["meses"] = max(2.0, math.ceil(dias / (3 * 22) * 2) / 2 + 0.5)     # 3 cuadrillas + gremios en paralelo
+        partes = []
+        for pl, nom in (("PB", "planta baja"), ("PA", "planta alta")):
+            fs = sorted({{"S": "A", "N": "B"}[I["unidades"][i]["fila"]] for q, i in l["unid"] if q == pl})
+            cant = sum(1 for q, _ in l["unid"] if q == pl)
+            if cant:
+                partes.append(f"{cant} en {nom} (fila {'/'.join(fs)})")
+        l["desc"] = " + ".join(partes)
+    return lotes
+
+
 def gs(x):
     return f"{x:,.0f}".replace(",", ".")
 
@@ -307,6 +368,12 @@ def generar(cfg, I, g):
         i = (sub + h) * imp
         res[pl] = {"directo": directo, "comun": comun, "hon": h, "imp": i, "total": sub + h + i}
     area = cfg["unidad"]["paso_entre_ejes"] * cfg["unidad"]["fondo"]
+    tam = cfg["conjunto"].get("unidades_por_lote", 5)
+    lotes = plan_lotes(cfg, I, U, K, P, tam)
+    res["lotes"] = lotes
+    total = sum(l["total"] for l in lotes)
+    res["total"] = total
+    res["rubros"] = (U["PB"].por_rubro(), U["PA"].por_rubro())
 
     # ------------------------------------------------------------- markdown
     L = [f"# Presupuesto estimado — {cfg['proyecto']}", "",
@@ -323,14 +390,14 @@ def generar(cfg, I, g):
     L.append(f"| **Total por unidad (US$)** | **{res['PB']['total'] / usd:,.0f}** | **{res['PA']['total'] / usd:,.0f}** |")
     L.append(f"| Por m² ({area:.0f} m²) | Gs {gs(res['PB']['total'] / area)} · US$ {res['PB']['total'] / area / usd:,.0f} "
              f"| Gs {gs(res['PA']['total'] / area)} · US$ {res['PA']['total'] / area / usd:,.0f} |")
-    L += ["", "## Total del conjunto", "",
-          f"- **Etapa 1** ({n} unidades en planta baja + obras comunes): **Gs {gs(n * res['PB']['total'])}** "
-          f"(≈ US$ {n * res['PB']['total'] / usd:,.0f})",
-          f"- **Etapa 2** ({n} unidades en planta alta + escaleras y barandas): **Gs {gs(n * res['PA']['total'])}** "
-          f"(≈ US$ {n * res['PA']['total'] / usd:,.0f})",
-          f"- **Total {2 * n} unidades: Gs {gs(n * (res['PB']['total'] + res['PA']['total']))}** "
-          f"(≈ US$ {n * (res['PB']['total'] + res['PA']['total']) / usd:,.0f})",
-          "", "## Qué se entrega (unidad sin amoblar)", "",
+    L += ["", f"## Plan de expansión por lotes de {tam} unidades", "",
+          "Cada lote se habilita completo (unidades terminadas, conexiones y accesos) antes de empezar el siguiente.", "",
+          "| Lote | Unidades | Obras comunes del lote | Total (Gs) | US$ | Plazo est. |", "|---|---|---|---:|---:|---:|"]
+    for k, l in enumerate(lotes, 1):
+        com = "; ".join(d for d, _ in l["comunes"] if not d.startswith("Conexiones")) or "—"
+        L.append(f"| {k} | {l['desc']} | {com} | {gs(l['total'])} | {l['total'] / usd:,.0f} | {l['meses']:.1f} meses |")
+    L.append(f"| **Total** | **{2 * n} unidades** | | **{gs(total)}** | **{total / usd:,.0f}** | |")
+    L += ["", "## Qué se entrega (unidad sin amoblar)", "",
           "- **Incluido:** baño completo (inodoro, lavatorio, ducha, termocalefón 30 l), mesada de 1,75 m con pileta, "
           "pisos, revestimientos, pintura, puertas, ventanas, tablero, luces LED, tomas, tanque y medidores propios.",
           "- **Solo la conexión:** heladera, lavarropas y anafe (toma y canilla/desagüe), aire acondicionado "
@@ -418,6 +485,12 @@ def excel(cfg, U, K, res, P, n):
         for _, d, q, un, m, mo in K[e].items:
             w.append([d, round(q, 1), un, round(m + mo)])
         w.column_dimensions["A"].width = 80
+    w = wb.create_sheet("Lotes")
+    w.append(["Lote", "Unidades", "Costo unidades", "Obras comunes", "Honorarios", "Imprevistos", "Total Gs", "Total US$", "Plazo (meses)"])
+    for k, l in enumerate(res["lotes"], 1):
+        w.append([k, l["desc"], round(l["unidades"]), round(l["comun"]), round(l["hon"]), round(l["imp"]),
+                  round(l["total"]), round(l["total"] / usd), l["meses"]])
+    w.column_dimensions["B"].width = 50
     w = wb.create_sheet("Precios")
     w.append(["Clave", "Precio", "Unidad", "Fuente", "Estimado"])
     for k, v in P.items():

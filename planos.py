@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generador paramétrico: conjunto de monoambientes económicos en dos etapas.
+"""Generador paramétrico: conjunto de monoambientes económicos en dos niveles, construido por lotes.
 
 Etapa 1: una fila de monoambientes a cada lado de un pasillo común, con losa de hormigón.
 Etapa 2: sobre cada unidad se construye OTRO monoambiente independiente (misma planta tipo),
@@ -597,7 +597,7 @@ def dibujar_implantacion(cfg, I, chk):
             a1.text(sum(xs) / 2 + 0.5, sum(ys) / 2 - 3, f"retiro {cfg['normas']['retiro_frente']:.0f} m",
                     rotation=61, fontsize=6, color="#c0392b")
             break
-    a1.set_title(f"NIVEL PLANTA BAJA (etapa 1) — {n} monoambientes", fontsize=9, loc="left")
+    a1.set_title(f"NIVEL PLANTA BAJA — {n} monoambientes", fontsize=9, loc="left")
     # ---------------- nivel planta alta
     dibujar_lote(a2, cfg, I)
     for q in I["unidades"]:
@@ -614,11 +614,11 @@ def dibujar_implantacion(cfg, I, chk):
         dibujar_escalera(a2, e, I["yc"], C["escalera_ancho"], C["escalera_huella"], rotulo=False)
     a2.text(x_ini + 12, I["yc"], f"vacío sobre el pasillo  ·  pasarelas de {C['pasarela_ancho']:.2f} m",
             ha="center", va="center", fontsize=7, color="#34495e")
-    a2.set_title(f"NIVEL PLANTA ALTA +{I['nivel']:.2f} (etapa 2) — {n} monoambientes más, "
+    a2.set_title(f"NIVEL PLANTA ALTA +{I['nivel']:.2f} — {n} monoambientes más, "
                  "independientes", fontsize=9, loc="left")
     ok = all(v for _, v, _ in chk)
     fig.suptitle(f"{cfg['proyecto']}\n{2 * n} monoambientes de {P * D:.1f} m² "
-                 f"({n} en etapa 1 + {n} en etapa 2)  —  "
+                 f"({n} en planta baja + {n} en planta alta)  —  "
                  + ("cumple los parámetros cargados" if ok else "NO cumple algún parámetro: ver resumen.md"),
                  fontsize=11, color="black" if ok else "red")
     fig.text(0.5, 0.02, "Geometría del lote reconstruida con las medidas del aviso: verificar con el plano de "
@@ -685,7 +685,7 @@ def dibujar_corte(cfg, I):
     ax.set_ylim(-1.8, 2 * H + e + 1.2)
     ax.set_aspect("equal")
     ax.axis("off")
-    ax.set_title("CORTE TRANSVERSAL — etapa 2 (planta baja + planta alta independientes)", fontsize=10)
+    ax.set_title("CORTE TRANSVERSAL (planta baja + planta alta independientes)", fontsize=10)
     guardar(fig, "corte")
 
 
@@ -1019,6 +1019,8 @@ def main():
     render_3d(I)
     import presupuesto
     pres = presupuesto.generar(cfg, I, g)
+    import propuesta
+    propuesta.generar(cfg, I, g, pres, chk)
     print(txt)
     print("Presupuesto por unidad: PB Gs {:,.0f} · PA Gs {:,.0f}".format(pres["PB"]["total"], pres["PA"]["total"]))
     print(f"Archivos en {SALIDA}")

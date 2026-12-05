@@ -14,11 +14,18 @@ Precios de referencia de Paraguay (2026-12), IVA incluido, en guaraníes. US$ 1 
 | **Total por unidad (US$)** | **12,058** | **10,190** |
 | Por m² (32 m²) | Gs 2.449.300 · US$ 377 | Gs 2.069.863 · US$ 318 |
 
-## Total del conjunto
+## Plan de expansión por lotes de 5 unidades
 
-- **Etapa 1** (11 unidades en planta baja + obras comunes): **Gs 862.153.607** (≈ US$ 132,639)
-- **Etapa 2** (11 unidades en planta alta + escaleras y barandas): **Gs 728.591.654** (≈ US$ 112,091)
-- **Total 22 unidades: Gs 1.590.745.261** (≈ US$ 244,730)
+Cada lote se habilita completo (unidades terminadas, conexiones y accesos) antes de empezar el siguiente.
+
+| Lote | Unidades | Obras comunes del lote | Total (Gs) | US$ | Plazo est. |
+|---|---|---|---:|---:|---:|
+| 1 | 5 en planta baja (fila A) | Pavimento de pasillo y acceso; Pilar de medición ANDE/ESSAP; Muro de frente con reja y portón; Colector cloacal (tramo de 5 unidades) | 418.157.875 | 64,332 | 5.5 meses |
+| 2 | 5 en planta baja (fila B) | Área recreativa; Colector cloacal (tramo de 5 unidades) | 370.603.172 | 57,016 | 5.5 meses |
+| 3 | 5 en planta alta (fila A) | Barandas de pasarela (5 unidades); Escalera común delantera y puente; Ampliación del pilar de medición | 333.018.374 | 51,234 | 4.5 meses |
+| 4 | 5 en planta alta (fila B) | Barandas de pasarela (5 unidades); Escalera común del fondo y puente | 330.219.974 | 50,803 | 4.5 meses |
+| 5 | 1 en planta baja (fila B) + 1 en planta alta (fila B) | Colector cloacal (tramo de 1 unidad); Barandas de pasarela (1 unidad) | 138.745.867 | 21,346 | 2.5 meses |
+| **Total** | **22 unidades** | | **1.590.745.261** | **244,730** | |
 
 ## Qué se entrega (unidad sin amoblar)
 

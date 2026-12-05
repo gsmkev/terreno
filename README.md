@@ -10,10 +10,12 @@ python3 planos.py lambare.json
 ```
 
 ## Propuesta
-- **Etapa 1:** 11 monoambientes de 32 m² en planta baja, en dos filas enfrentadas sobre un pasillo común
-  de 3,54 m. Se construyen con losa de hormigón y una losa volada de 1 m que hoy funciona como alero.
-- **Etapa 2:** sobre cada uno se construye **otro monoambiente independiente**, con la misma planta y los
-  baños y cocinas alineados. Se accede por 2 escaleras comunes y pasarelas. **Total: 22 monoambientes.**
+- **22 monoambientes de 32 m²:** 11 en planta baja, en dos filas enfrentadas (A y B) sobre un pasillo común
+  de 3,54 m, y 11 independientes en planta alta, con los baños y cocinas alineados. A la planta alta se llega
+  por 2 escaleras comunes y pasarelas (la losa volada de 1 m hace de alero hasta que se usa como pasarela).
+- **Se construye por lotes de 5 unidades** (`conjunto.unidades_por_lote` en `lambare.json`): planta baja de la
+  fila A, planta baja de la fila B, planta alta de la fila A, planta alta de la fila B y un último lote con las
+  2 unidades restantes. Cada lote incluye las obras comunes que necesita.
 
 ## Archivos en `salida/`
 | Archivo | Contenido |
@@ -27,6 +29,8 @@ python3 planos.py lambare.json
 | `unidad.scad`, `conjunto.scad` | Modelos para abrir y girar en OpenSCAD |
 | `instalacion_electrica.pdf` / `.png` | Circuitos C1–C5, tablero, bocas, caños de reserva y aire acondicionado |
 | `instalacion_sanitaria.pdf` / `.png` | Agua fría y caliente, desagües, ductos S1/S2, cámaras exteriores |
+| `propuesta_comercial.pdf` | **Propuesta comercial completa en un solo PDF** (planos, 3D, entrega, lotes, inversión) |
+| `lotes.png` | Plan de expansión: cada unidad con el color de su lote |
 | `presupuesto.md` / `.xlsx` | Cómputo y presupuesto por unidad (PB y PA), por rubros, y obras comunes |
 | `resumen.md` | Verificación normativa, superficies y cómputo aproximado |
 
@@ -34,7 +38,7 @@ python3 planos.py lambare.json
 - **Dos ductos técnicos en la fachada** (S1 del baño y S2 de la cocina), con puertas de chapa que se
   abren desde el pasillo o la pasarela. Pasan por ellos la columna cloacal, la ventilación, el agua,
   la acometida eléctrica y la cañería del aire acondicionado. Se repara sin romper ni entrar a la unidad.
-- Los ductos están alineados de la fundación al techo. Así, en la etapa 2 los caños de la planta alta se
+- Los ductos están alineados de la fundación al techo. Así, cuando se construye la planta alta los caños de la planta alta se
   conectan a lo que ya se dejó preparado (pases en la losa).
 - **Cinco circuitos separados** con su protección, diferencial, puesta a tierra, y caños vacíos de reserva
   para un 2.º aire acondicionado y para datos/TV.
