@@ -21,7 +21,8 @@ python3 planos.py lambare.json
 | `unidad.pdf` / `.png` / `.dxf` | Planta tipo amoblada y acotada |
 | `implantacion.pdf` / `.png` / `.dxf` | Conjunto en el lote: nivel planta baja y nivel planta alta |
 | `corte.pdf` / `.png` | Corte transversal por el pasillo |
-| `unidad_3d_a.png`, `unidad_3d_b.png` | Unidad amoblada en 3D (muros cortados a 1,20 m) |
+| `unidad_3d_entrega.png` | Unidad como se entrega (sin amoblar), en 3D |
+| `unidad_3d_a.png`, `unidad_3d_b.png` | Ejemplo de amoblamiento del inquilino (no incluido), en 3D |
 | `conjunto_etapa1_3d.png`, `conjunto_etapa2_3d.png`, `conjunto_pasillo_3d.png` | Vistas del conjunto |
 | `unidad.scad`, `conjunto.scad` | Modelos para abrir y girar en OpenSCAD |
 | `instalacion_electrica.pdf` / `.png` | Circuitos C1–C5, tablero, bocas, caños de reserva y aire acondicionado |

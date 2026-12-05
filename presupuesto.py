@@ -156,15 +156,15 @@ def computo_unidad(cfg, g, I, P, planta):
         C.obra("7 Pisos", "Relleno de losa rebajada del baño (15 cm, alivianado)", (bx1 - bx0) * (by1 - by0),
                "m²", "contrapiso")
     C.obra("7 Pisos", "Carpeta niveladora 3 cm", a_int, "m²", "carpeta")
-    a_rv = 2 * ((bx1 - bx0) + (by1 - by0)) * 1.80 - 0.7 * 1.8 + 2.45 * 0.60
+    a_rv = 2 * ((bx1 - bx0) + (by1 - by0)) * 1.80 - 0.7 * 1.8 + 1.75 * 0.60
     C.add("7 Pisos", "Piso cerámico (con 10 % de corte) + zócalo", a_int * 1.10, "m²",
           a_int * 1.10 * C.p("ceramica_piso_m2") + a_int / 4 * C.p("pegamento_25kg"),
           REND["piso"] * a_int * C.cuadrilla)
     C.add("7 Pisos", "Revestimiento baño h 1,80 y frente de mesada", a_rv, "m²",
           a_rv * 1.10 * C.p("revestimiento_m2") + a_rv / 4 * C.p("pegamento_25kg"),
           REND["revestimiento"] * a_rv * C.cuadrilla)
-    C.add("7 Pisos", "Mesada de cocina (granito económico, 2,45 m) con bajo mesada de mampostería", 1, "gl",
-          950000, 1.5 * C.cuadrilla)
+    C.add("7 Pisos", "Mesada de cocina 1,75 m (granito económico) sobre bajo mesada de mampostería, sin puertas",
+          1, "gl", 700000, 1.2 * C.cuadrilla)
 
     # 8. Aberturas
     vent = sum((b - a) * h for a, b, tipo, _, h in g["aberturas"] if tipo in ("ventana", "ventiluz"))
@@ -330,7 +330,13 @@ def generar(cfg, I, g):
           f"(≈ US$ {n * res['PA']['total'] / usd:,.0f})",
           f"- **Total {2 * n} unidades: Gs {gs(n * (res['PB']['total'] + res['PA']['total']))}** "
           f"(≈ US$ {n * (res['PB']['total'] + res['PA']['total']) / usd:,.0f})",
-          "- No incluye: terreno, aire acondicionado (equipo), muebles, electrodomésticos ni financiación.",
+          "", "## Qué se entrega (unidad sin amoblar)", "",
+          "- **Incluido:** baño completo (inodoro, lavatorio, ducha, termocalefón 30 l), mesada de 1,75 m con pileta, "
+          "pisos, revestimientos, pintura, puertas, ventanas, tablero, luces LED, tomas, tanque y medidores propios.",
+          "- **Solo la conexión:** heladera, lavarropas y anafe (toma y canilla/desagüe), aire acondicionado "
+          "(preinstalación completa).",
+          "- **No incluido:** muebles, ropero, electrodomésticos, equipo de aire acondicionado, ventiladores, "
+          "cortinas, terreno y financiación.",
           f"- Opcional por unidad: split 12.000 BTU Gs {gs(P['split_12000']['precio'])} + instalación "
           f"Gs {gs(P['instalacion_split']['precio'])} (con la preinstalación hecha, se cuelga en medio día).", ""]
     L += ["## Por rubros (costo directo por unidad)", "", "| Rubro | PB materiales | PB mano de obra | PA materiales | PA mano de obra |",

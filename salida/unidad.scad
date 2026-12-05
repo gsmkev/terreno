@@ -128,26 +128,29 @@ module muros(hc) {
     }
   }
 }
-module equipo(alto) {
+module equipo(alto, muebles=true) {
+  // --- lo que se entrega: artefactos, mesada con pileta, termocalefón, tablero
   ducha(0.15,1.15); inodoro_f(0.90,0.15); lavatorio_o(1.75,0.78);
-  heladera(3.00,0.15); mesada(3.65,6.05,0.15,false); lavarropas(3.67,0.15);
-  pileta(4.30,0.15); anafe(5.40,0.15);
+  mesada(4.30,6.05,0.15,false); pileta(4.30,0.15);
+  tablero(1.85,0.5,1.65);
+  if (alto) termo_v(0.35,0.4);
+  // --- lo que pone el inquilino
+  if (muebles) {
+  heladera(3.00,0.15); lavarropas(3.67,0.15); anafe(5.40,0.15);
   mesa(4.55,1.95); silla(3.85,1.95); silla(5.25,1.95);
   alfombra(3.45,3.05,2.0,1.65); sofa_der(5.55,2.95,1.80); ratona(4.35,3.45); planta(5.10,4.55);
   biblioteca(2.80,3.15,0.35,1.70,1.80); tv_pared(3.15,3.50);
   ropero(0.15,2.15,1.70,0.60); cama_izq(0.15,3.4499999999999997); repisa(0.40,4.6499999999999995,1.40);
-  tablero(1.85,0.5,1.65);
-  if (alto) { termo_v(0.35,0.4); split(2.00,0.15,2.22);
-    caja([5.45,0.15,1.60],[0.60,0.45,0.12],"#999"); caja([3.00,0.15,1.85],[2.40,0.35,0.55],"#c7b299");
-    ventilador(4.6,3.1,2.6); ventilador(1.1,4.1,2.6); }
+  if (alto) { split(2.00,0.15,2.22); ventilador(4.6,3.1,2.6); ventilador(1.1,4.1,2.6); }
+  }
 }
-module unidad_tipo(corte=false, equipo=true, techo=true) {
+module unidad_tipo(corte=false, equipo=true, techo=true, muebles=true) {
   color("#9e9e9e") translate([0,0,-0.10]) cube([6.55,5.0,0.10]);
   color("#d8c6a3") translate([0.15,0.15,0]) cube([6.249999999999999,4.699999999999999,0.01]);
   muros(corte ? 1.50 : 2.6);
-  if (equipo) intersection() { equipo(!corte); color("#555555") translate([-1,-1,-1]) cube([8.55,7.0,(corte ? 1.85 : 9) + 1]); }
+  if (equipo) intersection() { equipo(!corte, muebles); color("#555555") translate([-1,-1,-1]) cube([8.55,7.0,(corte ? 1.85 : 9) + 1]); }
   if (techo) color("#a9a9a9") translate([0,0,2.6]) cube([6.55,5.0,0.2]);
 }
 
-corte = true; equipo = true; techo = false;
-unidad_tipo(corte, equipo, techo);
+corte = true; equipo = true; techo = false; muebles = true;  // muebles=false: como se entrega
+unidad_tipo(corte, equipo, techo, muebles);

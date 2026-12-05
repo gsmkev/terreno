@@ -83,25 +83,26 @@ def unidad(u):
                     (S2[0] - e_d, Y0, S2[0], S2[3] + e_d), (S2[0] - e_d, S2[3], S2[2], S2[3] + e_d)]
     tabiques += ductos_muros
     puertas = [("bano", (bx1 + ti, pb_[1]), 0.70, "derecha"), ("entrada", (2.90, t), 0.90, "adentro_der")]
-    eq = [  # (tipo, geometría, rótulo)
-        ("rect", (0.90, Y0, 1.30, Y0 + 0.70), "WC"),
-        ("rect", (bx1 - 0.42, 0.78, bx1, 1.22), "lav."),
-        ("rect", (X0, by1 - 0.90, X0 + 0.80, by1), "ducha"),
-        ("circle", (X0 + 0.20, Y0 + 0.25, 0.17), "termo"),
+    # (tipo, geometría, rótulo, categoría). Se ENTREGA solo lo "fijo" (artefactos y mesada) y las conexiones
+    # de los "espacio" (toma y canilla para heladera y lavarropas). Los "mueble" son referencia de uso.
+    eq = [
+        ("rect", (0.90, Y0, 1.30, Y0 + 0.70), "WC", "fijo"),
+        ("rect", (bx1 - 0.42, 0.78, bx1, 1.22), "lav.", "fijo"),
+        ("rect", (X0, by1 - 0.90, X0 + 0.80, by1), "ducha", "fijo"),
+        ("circle", (X0 + 0.20, Y0 + 0.25, 0.17), "termo", "fijo"),
         # cocina lineal: heladera → lavarropas → pileta → mesada → anafe → ducto S2
-        ("rect", (3.00, Y0, 3.65, Y0 + 0.67), "heladera"),
-        ("rect", (3.65, Y0, 4.30, Y0 + 0.60), "lava-\nrropas"),
-        ("rect", (4.30, Y0, 5.05, Y0 + 0.60), "pileta"),
-        ("rect", (5.05, Y0, 5.45, Y0 + 0.60), ""),
-        ("rect", (5.45, Y0, S2[0] - e_d, Y0 + 0.60), "anafe"),
-        ("circle", (4.55, 1.95, 0.40), "mesa"),
-        ("circle", (3.85, 1.95, 0.20), ""), ("circle", (5.25, 1.95, 0.20), ""),
-        ("rect", (X1 - 0.85, 2.95, X1, 4.75), "sofá\n1.80"),
-        ("rect", (4.35, 3.45, 4.95, 4.25), "ratona"),
-        ("rect", (2.80, 3.15, 3.15, Y1), "biblio-\nteca"),
-        ("rect", (3.15, 3.50, 3.19, 4.50), ""),
-        ("rect", (X0, 2.15, 1.85, 2.75), "ropero 1.70"),
-        ("rect", (X0, Y1 - 1.40, X0 + 1.90, Y1), "cama 1.40×1.90"),
+        ("rect", (3.00, Y0, 3.65, Y0 + 0.67), "espacio\nheladera", "espacio"),
+        ("rect", (3.65, Y0, 4.30, Y0 + 0.60), "espacio\nlava-\nrropas", "espacio"),
+        ("rect", (4.30, Y0, 5.05, Y0 + 0.60), "pileta", "fijo"),
+        ("rect", (5.05, Y0, S2[0] - e_d, Y0 + 0.60), "mesada\n(anafe)", "fijo"),
+        ("circle", (4.55, 1.95, 0.40), "mesa", "mueble"),
+        ("circle", (3.85, 1.95, 0.20), "", "mueble"), ("circle", (5.25, 1.95, 0.20), "", "mueble"),
+        ("rect", (X1 - 0.85, 2.95, X1, 4.75), "sofá\n1.80", "mueble"),
+        ("rect", (4.35, 3.45, 4.95, 4.25), "ratona", "mueble"),
+        ("rect", (2.80, 3.15, 3.15, Y1), "biblio-\nteca", "mueble"),
+        ("rect", (3.15, 3.50, 3.19, 4.50), "", "mueble"),
+        ("rect", (X0, 2.15, 1.85, 2.75), "ropero 1.70", "mueble"),
+        ("rect", (X0, Y1 - 1.40, X0 + 1.90, Y1), "cama 1.40×1.90", "mueble"),
     ]
     locales = [("BAÑO", (0.55, 0.75)), ("COCINA", (4.55, 1.10)), ("COMEDOR", (4.55, 2.60)),
                ("ESTAR", (4.65, 4.55)), ("DORMIR", (1.00, 3.10))]
@@ -114,8 +115,7 @@ def unidad(u):
             ("luz hall", 2.40, 1.60, 2.60), ("luz cocina", 4.70, 0.80, 2.60),
             ("luz+vent. comedor", 4.55, 1.95, 2.60), ("luz+vent. estar", 4.60, 3.30, 2.60),
             ("llave estar", 3.20, 3.10, 1.10), ("llave doble baño/dorm.", 1.90, 2.08, 1.10),
-            ("luz baño", 0.95, 1.10, 2.60), ("luz+vent. dormitorio", 1.10, 3.90, 2.60),
-            ("llave cabecera", 0.17, 3.35, 0.90)]),
+            ("luz baño", 0.95, 1.10, 2.60), ("luz+vent. dormitorio", 1.10, 3.90, 2.60)]),
         "C2": ("Tomas generales", 2.5, "TM 1×16 A", [
             ("toma baño (IP44)", 1.73, 0.60, 1.10), ("toma cabecera", 0.17, 3.25, 0.60),
             ("toma pie de cama", 2.25, Y1 + 0.02 - 0.04, 0.30), ("toma TV doble", 3.25, Y1 - 0.02, 0.30),
@@ -216,15 +216,21 @@ def base_planta(ax, g, tenue=False):
         else:
             ax.plot([hx, hx + ancho], [hy, hy], color="#000", lw=0.9)
             ax.add_patch(Arc((hx, hy), 2 * ancho, 2 * ancho, theta1=270, theta2=360, lw=0.5, ls="--"))
-    for tipo, geo, rot in g["equipamiento"]:
+    for tipo, geo, rot, cat in g["equipamiento"]:
+        if tenue and cat == "mueble":
+            continue
+        estilo = {"fijo": dict(fc="#eef3f7", ec="#555" if not tenue else cm, lw=0.8, ls="-"),
+                  "espacio": dict(fc="none", ec=cm, lw=0.6, ls=(0, (4, 2))),
+                  "mueble": dict(fc="none", ec="#c8c8c8", lw=0.5, ls=(0, (2, 2)))}[cat]
         if tipo == "rect":
-            rect(ax, geo, fc="none", ec=cm, lw=0.6)
+            rect(ax, geo, **estilo)
             cx, cy = (geo[0] + geo[2]) / 2, (geo[1] + geo[3]) / 2
         else:
-            ax.add_patch(Circle(geo[:2], geo[2], fc="none", ec=cm, lw=0.6))
+            ax.add_patch(Circle(geo[:2], geo[2], **estilo))
             cx, cy = geo[:2]
         if rot and not tenue:
-            ax.text(cx, cy, rot, ha="center", va="center", fontsize=5.5, color=GRIS)
+            ax.text(cx, cy, rot, ha="center", va="center", fontsize=5.5,
+                    color="#aaaaaa" if cat == "mueble" else "#333")
     if not tenue:
         bx0, by0, bx1, by1 = g["bano"]
         for nombre, (x, y) in g["locales"]:
@@ -253,10 +259,16 @@ def dibujar_unidad(cfg, g):
     cota(ax, (W, Y0), (W, Y1), 0.35)
     ax.text(W / 2, -1.30, "PASILLO COMÚN (planta baja)  ·  PASARELA (planta alta)", ha="center",
             fontsize=7, color=GRIS)
-    ax.text(W / 2, D + 1.05, "MEDIANERA (fondo)", ha="center", fontsize=7, color=GRIS)
+    ax.text(W / 2, D + 0.70, "MEDIANERA (fondo)", ha="center", fontsize=7, color=GRIS)
     ax.set_title(f"PLANTA TIPO — {u['nombre']} (igual en planta baja y planta alta)\n"
-                 f"interior {(X1 - X0) * (Y1 - Y0):.1f} m²: cocina-comedor al frente con luz natural, "
-                 "estar y dormitorio al fondo separados por una biblioteca", fontsize=9)
+                 f"interior {(X1 - X0) * (Y1 - Y0):.1f} m² · se entrega SIN AMOBLAR: solo baño completo, "
+                 "mesada con pileta y conexiones", fontsize=9)
+    leyenda = [(dict(fc="#eef3f7", ec="#555", lw=0.8), "incluido: artefactos sanitarios, termocalefón, mesada con pileta"),
+               (dict(fc="none", ec=GRIS, lw=0.6, ls=(0, (4, 2))), "espacio con toma y conexión (heladera, lavarropas)"),
+               (dict(fc="none", ec="#c8c8c8", lw=0.5, ls=(0, (2, 2))), "amoblamiento posible del inquilino (NO incluido)")]
+    for k, (st, txt) in enumerate(leyenda):
+        rect(ax, (-1.2, D + 1.30 - 0.22 * k, -0.9, D + 1.42 - 0.22 * k), **st)
+        ax.text(-0.82, D + 1.36 - 0.22 * k, txt, fontsize=6, va="center")
     fig.text(0.5, 0.06, f"{u['paso_entre_ejes']:.2f} × {D:.2f} m a ejes de medianeras = "
              f"{u['paso_entre_ejes'] * D:.1f} m² · muros {t * 100:.0f} cm · tabiques {g['ti'] * 100:.0f} cm · "
              f"altura libre {u['altura_libre']:.2f} m · S1/S2 = ductos técnicos registrables desde afuera · "
@@ -406,7 +418,7 @@ def dxf_unidad(g):
         dxf_rect(msp, r, "TABIQUES")
     for a, b, *_ in g["aberturas"]:
         dxf_rect(msp, (a, 0, b, g["t"]), "ABERTURAS")
-    for tipo, geo, _ in g["equipamiento"]:
+    for tipo, geo, _, _ in g["equipamiento"]:
         if tipo == "circle":
             msp.add_circle(geo[:2], geo[2], dxfattribs={"layer": "EQUIPAMIENTO"})
         else:
@@ -809,30 +821,33 @@ def scad_unidad(cfg, g):
     S2 = g["ductos"]["S2"]
     bx1, by1 = g["bano"][2], g["bano"][3]
     tx, ty, tz = g["tablero"]
-    L += ["module equipo(alto) {",
+    L += ["module equipo(alto, muebles=true) {",
+          "  // --- lo que se entrega: artefactos, mesada con pileta, termocalefón, tablero",
           f"  ducha({X0},{by1 - 0.90:.2f}); inodoro_f(0.90,{Y0}); lavatorio_o({bx1},0.78);",
-          f"  heladera(3.00,{Y0}); mesada(3.65,{S2[0] - 0.05:.2f},{Y0},false); lavarropas(3.67,{Y0});",
-          f"  pileta(4.30,{Y0}); anafe(5.40,{Y0});",
+          f"  mesada(4.30,{S2[0] - 0.05:.2f},{Y0},false); pileta(4.30,{Y0});",
+          f"  tablero({tx - 0.05:.2f},{ty},{tz});",
+          f"  if (alto) termo_v({X0 + 0.20},{Y0 + 0.25});",
+          "  // --- lo que pone el inquilino",
+          "  if (muebles) {",
+          f"  heladera(3.00,{Y0}); lavarropas(3.67,{Y0}); anafe(5.40,{Y0});",
           "  mesa(4.55,1.95); silla(3.85,1.95); silla(5.25,1.95);",
           f"  alfombra(3.45,3.05,2.0,1.65); sofa_der({X1 - 0.85},2.95,1.80); ratona(4.35,3.45); planta(5.10,4.55);",
           f"  biblioteca(2.80,3.15,0.35,{Y1 - 3.15:.2f},1.80); tv_pared(3.15,3.50);",
           f"  ropero({X0},2.15,1.70,0.60); cama_izq({X0},{Y1 - 1.40}); repisa(0.40,{Y1 - 0.20},1.40);",
-          f"  tablero({tx - 0.05:.2f},{ty},{tz});",
-          f"  if (alto) {{ termo_v({X0 + 0.20},{Y0 + 0.25}); split(2.00,{Y0},2.22);",
-          f"    caja([5.45,{Y0},1.60],[0.60,0.45,0.12],\"#999\"); caja([3.00,{Y0},1.85],[2.40,0.35,0.55],\"#c7b299\");",
-          f"    ventilador(4.6,3.1,{H}); ventilador(1.1,4.1,{H}); }}",
+          f"  if (alto) {{ split(2.00,{Y0},2.22); ventilador(4.6,3.1,{H}); ventilador(1.1,4.1,{H}); }}",
+          "  }",
           "}",
-          "module unidad_tipo(corte=false, equipo=true, techo=true) {",
+          "module unidad_tipo(corte=false, equipo=true, techo=true, muebles=true) {",
           f"  color(\"#9e9e9e\") translate([0,0,-0.10]) cube([{W},{D},0.10]);",
           f"  color(\"#d8c6a3\") translate([{t},{t},0]) cube([{X1 - X0},{Y1 - Y0},0.01]);",
           f"  muros(corte ? 1.50 : {H});",
-          "  if (equipo) intersection() { equipo(!corte); "
+          "  if (equipo) intersection() { equipo(!corte, muebles); "
           f"color(\"#555555\") translate([-1,-1,-1]) cube([{W + 2},{D + 2},(corte ? 1.85 : 9) + 1]); }}",
           f"  if (techo) color(\"#a9a9a9\") translate([0,0,{H}]) cube([{W},{D},{e}]);",
           "}",
           "",
-          "corte = true; equipo = true; techo = false;",
-          "unidad_tipo(corte, equipo, techo);", ""]
+          "corte = true; equipo = true; techo = false; muebles = true;  // muebles=false: como se entrega",
+          "unidad_tipo(corte, equipo, techo, muebles);", ""]
     (SALIDA / "unidad.scad").write_text("\n".join(L))
 
 
@@ -900,6 +915,7 @@ def render_3d(I):
         # (archivo, fuente, definiciones, cámara ojo_x,y,z,centro_x,y,z)
         ("unidad_3d_a.png", "unidad.scad", [], "--camera=9.5,-6.0,9.0,3.2,2.5,0.4"),
         ("unidad_3d_b.png", "unidad.scad", [], "--camera=-3.5,10.5,9.0,3.4,2.2,0.4"),
+        ("unidad_3d_entrega.png", "unidad.scad", ["-D", "muebles=false"], "--camera=-3.5,10.5,9.0,3.4,2.2,0.4"),
         ("conjunto_etapa1_3d.png", "conjunto.scad", ["-D", "etapa=1"], cam_aerea),
         ("conjunto_etapa2_3d.png", "conjunto.scad", ["-D", "etapa=2"], cam_aerea),
         ("conjunto_pasillo_3d.png", "conjunto.scad", ["-D", "etapa=2"],

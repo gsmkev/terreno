@@ -6,20 +6,25 @@ Precios de referencia de Paraguay (2026-12), IVA incluido, en guaraníes. US$ 1 
 
 | | Planta baja (etapa 1) | Planta alta (etapa 2) |
 |---|---:|---:|
-| Costo directo de la unidad | 60.236.004 | 51.911.274 |
+| Costo directo de la unidad | 59.665.695 | 51.340.966 |
 | Obras comunes prorrateadas (÷ 11) | 7.553.516 | 5.464.870 |
-| Honorarios, proyecto y permisos (6 %) | 4.067.371 | 3.442.569 |
-| Imprevistos (10 %) | 7.185.689 | 6.081.871 |
-| **Total por unidad (Gs)** | **79.042.580** | **66.900.584** |
-| **Total por unidad (US$)** | **12,160** | **10,292** |
-| Por m² (32 m²) | Gs 2.470.081 · US$ 380 | Gs 2.090.643 · US$ 322 |
+| Honorarios, proyecto y permisos (6 %) | 4.033.153 | 3.408.350 |
+| Imprevistos (10 %) | 7.125.236 | 6.021.419 |
+| **Total por unidad (Gs)** | **78.377.601** | **66.235.605** |
+| **Total por unidad (US$)** | **12,058** | **10,190** |
+| Por m² (32 m²) | Gs 2.449.300 · US$ 377 | Gs 2.069.863 · US$ 318 |
 
 ## Total del conjunto
 
-- **Etapa 1** (11 unidades en planta baja + obras comunes): **Gs 869.468.381** (≈ US$ 133,764)
-- **Etapa 2** (11 unidades en planta alta + escaleras y barandas): **Gs 735.906.427** (≈ US$ 113,216)
-- **Total 22 unidades: Gs 1.605.374.808** (≈ US$ 246,981)
-- No incluye: terreno, aire acondicionado (equipo), muebles, electrodomésticos ni financiación.
+- **Etapa 1** (11 unidades en planta baja + obras comunes): **Gs 862.153.607** (≈ US$ 132,639)
+- **Etapa 2** (11 unidades en planta alta + escaleras y barandas): **Gs 728.591.654** (≈ US$ 112,091)
+- **Total 22 unidades: Gs 1.590.745.261** (≈ US$ 244,730)
+
+## Qué se entrega (unidad sin amoblar)
+
+- **Incluido:** baño completo (inodoro, lavatorio, ducha, termocalefón 30 l), mesada de 1,75 m con pileta, pisos, revestimientos, pintura, puertas, ventanas, tablero, luces LED, tomas, tanque y medidores propios.
+- **Solo la conexión:** heladera, lavarropas y anafe (toma y canilla/desagüe), aire acondicionado (preinstalación completa).
+- **No incluido:** muebles, ropero, electrodomésticos, equipo de aire acondicionado, ventiladores, cortinas, terreno y financiación.
 - Opcional por unidad: split 12.000 BTU Gs 2.239.000 + instalación Gs 373.000 (con la preinstalación hecha, se cuelga en medio día).
 
 ## Por rubros (costo directo por unidad)
@@ -32,13 +37,13 @@ Precios de referencia de Paraguay (2026-12), IVA incluido, en guaraníes. US$ 1 
 | 4 Mampostería | 3.799.907 | 2.183.815 | 3.799.907 | 2.183.815 |
 | 5 Techo | 0 | 0 | 9.303.675 | 2.391.251 |
 | 6 Revoques | 2.138.740 | 3.199.393 | 1.683.428 | 2.491.043 |
-| 7 Pisos | 5.848.999 | 2.736.427 | 4.601.179 | 2.224.692 |
+| 7 Pisos | 5.569.914 | 2.618.612 | 4.322.094 | 2.106.878 |
 | 8 Aberturas | 3.480.000 | 688.972 | 3.480.000 | 688.972 |
 | 9 Instalación sanitaria | 2.892.026 | 2.700.000 | 1.808.006 | 2.700.000 |
 | 10 Artefactos | 2.935.000 | 0 | 2.935.000 | 0 |
-| 11 Instalación eléctrica | 3.689.506 | 2.860.000 | 3.780.506 | 2.860.000 |
+| 11 Instalación eléctrica | 3.619.644 | 2.750.000 | 3.710.644 | 2.750.000 |
 | 12 Aire acondicionado (preinstalación) | 180.000 | 172.243 | 180.000 | 172.243 |
-| 13 Pintura | 578.816 | 1.188.935 | 431.024 | 885.357 |
+| 13 Pintura | 580.930 | 1.193.276 | 433.137 | 889.697 |
 | 14 Limpieza | 0 | 225.638 | 0 | 225.638 |
 
 ## Cómputo detallado — unidad de planta baja
@@ -63,8 +68,8 @@ Precios de referencia de Paraguay (2026-12), IVA incluido, en guaraníes. US$ 1 
 | 7 Pisos | Contrapiso de H° pobre 10 cm sobre terreno compactado | 32.75 | m² | 1.375.500 | 564.096 |
 | 7 Pisos | Carpeta niveladora 3 cm | 29.37 | m² | 440.625 | 404.771 |
 | 7 Pisos | Piso cerámico (con 10 % de corte) + zócalo | 32.31 | m² | 2.195.781 | 809.543 |
-| 7 Pisos | Revestimiento baño h 1,80 y frente de mesada | 12.81 | m² | 887.093 | 441.287 |
-| 7 Pisos | Mesada de cocina (granito económico, 2,45 m) con bajo mesada de mampostería | 1.00 | gl | 950.000 | 516.729 |
+| 7 Pisos | Revestimiento baño h 1,80 y frente de mesada | 12.39 | m² | 858.008 | 426.818 |
+| 7 Pisos | Mesada de cocina 1,75 m (granito económico) sobre bajo mesada de mampostería, sin puertas | 1.00 | gl | 700.000 | 413.384 |
 | 8 Aberturas | Puerta de entrada 0,90 chapa inyectada con cerradura | 1.00 | u | 1.300.000 | 172.243 |
 | 8 Aberturas | Puerta placa baño 0,70 | 1.00 | u | 450.000 | 172.243 |
 | 8 Aberturas | Ventana + ventiluz de aluminio con vidrio | 1.80 | m² | 1.170.000 | 172.243 |
@@ -80,14 +85,14 @@ Precios de referencia de Paraguay (2026-12), IVA incluido, en guaraníes. US$ 1 
 | 10 Artefactos | Grifería de ducha | 1.00 | u | 250.000 | 0 |
 | 10 Artefactos | Pileta de cocina con grifería | 1.00 | u | 450.000 | 0 |
 | 10 Artefactos | Termocalefón 30 l | 1.00 | u | 800.000 | 0 |
-| 11 Instalación eléctrica | Cables unipolares: C1 119 m de 1.5 mm², C2 137 m de 2.5 mm², C3 60 m de 2.5 mm², C4 13 m de 2.5 mm², C5 8 m de 4.0 mm² | 112.61 | m caño | 1.627.006 | 0 |
+| 11 Instalación eléctrica | Cables unipolares: C1 107 m de 1.5 mm², C2 137 m de 2.5 mm², C3 60 m de 2.5 mm², C4 13 m de 2.5 mm², C5 8 m de 4.0 mm² | 109.43 | m caño | 1.582.144 | 0 |
 | 11 Instalación eléctrica | Acometida 2×6 mm² + PE desde el pilar de medición en caño Ø32 | 25.00 | m | 812.500 | 0 |
 | 11 Instalación eléctrica | Tablero 12 módulos: diferencial 2×40 A + TM general 2P + 5 TM 1P | 1.00 | u | 390.000 | 0 |
 | 11 Instalación eléctrica | Puesta a tierra (jabalina) | 1.00 | u | 90.000 | 0 |
-| 11 Instalación eléctrica | Llaves y tomas (14) + plafones LED (7) | 21.00 | u | 770.000 | 0 |
-| 11 Instalación eléctrica | Mano de obra electricista (23 bocas + tablero) | 26.00 | bocas | 0 | 2.860.000 |
+| 11 Instalación eléctrica | Llaves y tomas (13) + plafones LED (7) | 20.00 | u | 745.000 | 0 |
+| 11 Instalación eléctrica | Mano de obra electricista (22 bocas + tablero) | 25.00 | bocas | 0 | 2.750.000 |
 | 12 Aire acondicionado (preinstalación) | Circuito exclusivo 4 mm² (incluido arriba), camisa Ø75 en S1, condensado Ø20 a S1, base para condensadora en el techo | 1.00 | gl | 180.000 | 172.243 |
-| 13 Pintura | Látex interior 2 manos + exterior acrílico 2 manos | 115.04 | m² | 578.816 | 1.188.935 |
+| 13 Pintura | Látex interior 2 manos + exterior acrílico 2 manos | 115.46 | m² | 580.930 | 1.193.276 |
 | 14 Limpieza | Limpieza final de obra | 32.75 | m² | 0 | 225.638 |
 
 ## Cómputo detallado — unidad de planta alta
@@ -108,8 +113,8 @@ Precios de referencia de Paraguay (2026-12), IVA incluido, en guaraníes. US$ 1 
 | 7 Pisos | Relleno de losa rebajada del baño (15 cm, alivianado) | 3.04 | m² | 127.680 | 52.362 |
 | 7 Pisos | Carpeta niveladora 3 cm | 29.37 | m² | 440.625 | 404.771 |
 | 7 Pisos | Piso cerámico (con 10 % de corte) + zócalo | 32.31 | m² | 2.195.781 | 809.543 |
-| 7 Pisos | Revestimiento baño h 1,80 y frente de mesada | 12.81 | m² | 887.093 | 441.287 |
-| 7 Pisos | Mesada de cocina (granito económico, 2,45 m) con bajo mesada de mampostería | 1.00 | gl | 950.000 | 516.729 |
+| 7 Pisos | Revestimiento baño h 1,80 y frente de mesada | 12.39 | m² | 858.008 | 426.818 |
+| 7 Pisos | Mesada de cocina 1,75 m (granito económico) sobre bajo mesada de mampostería, sin puertas | 1.00 | gl | 700.000 | 413.384 |
 | 8 Aberturas | Puerta de entrada 0,90 chapa inyectada con cerradura | 1.00 | u | 1.300.000 | 172.243 |
 | 8 Aberturas | Puerta placa baño 0,70 | 1.00 | u | 450.000 | 172.243 |
 | 8 Aberturas | Ventana + ventiluz de aluminio con vidrio | 1.80 | m² | 1.170.000 | 172.243 |
@@ -123,14 +128,14 @@ Precios de referencia de Paraguay (2026-12), IVA incluido, en guaraníes. US$ 1 
 | 10 Artefactos | Grifería de ducha | 1.00 | u | 250.000 | 0 |
 | 10 Artefactos | Pileta de cocina con grifería | 1.00 | u | 450.000 | 0 |
 | 10 Artefactos | Termocalefón 30 l | 1.00 | u | 800.000 | 0 |
-| 11 Instalación eléctrica | Cables unipolares: C1 119 m de 1.5 mm², C2 137 m de 2.5 mm², C3 60 m de 2.5 mm², C4 13 m de 2.5 mm², C5 8 m de 4.0 mm² | 112.61 | m caño | 1.627.006 | 0 |
+| 11 Instalación eléctrica | Cables unipolares: C1 107 m de 1.5 mm², C2 137 m de 2.5 mm², C3 60 m de 2.5 mm², C4 13 m de 2.5 mm², C5 8 m de 4.0 mm² | 109.43 | m caño | 1.582.144 | 0 |
 | 11 Instalación eléctrica | Acometida 2×6 mm² + PE desde el pilar de medición en caño Ø32 | 27.80 | m | 903.500 | 0 |
 | 11 Instalación eléctrica | Tablero 12 módulos: diferencial 2×40 A + TM general 2P + 5 TM 1P | 1.00 | u | 390.000 | 0 |
 | 11 Instalación eléctrica | Puesta a tierra (jabalina) | 0.00 | u | 90.000 | 0 |
-| 11 Instalación eléctrica | Llaves y tomas (14) + plafones LED (7) | 21.00 | u | 770.000 | 0 |
-| 11 Instalación eléctrica | Mano de obra electricista (23 bocas + tablero) | 26.00 | bocas | 0 | 2.860.000 |
+| 11 Instalación eléctrica | Llaves y tomas (13) + plafones LED (7) | 20.00 | u | 745.000 | 0 |
+| 11 Instalación eléctrica | Mano de obra electricista (22 bocas + tablero) | 25.00 | bocas | 0 | 2.750.000 |
 | 12 Aire acondicionado (preinstalación) | Circuito exclusivo 4 mm² (incluido arriba), camisa Ø75 en S1, condensado Ø20 a S1, base para condensadora en el techo | 1.00 | gl | 180.000 | 172.243 |
-| 13 Pintura | Látex interior 2 manos + exterior acrílico 2 manos | 85.67 | m² | 431.024 | 885.357 |
+| 13 Pintura | Látex interior 2 manos + exterior acrílico 2 manos | 86.09 | m² | 433.137 | 889.697 |
 | 14 Limpieza | Limpieza final de obra | 32.75 | m² | 0 | 225.638 |
 
 ## Obras comunes — etapa 1
