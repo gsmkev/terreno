@@ -6,32 +6,24 @@ Precios de referencia de Paraguay (2026-12), IVA incluido, en guaraníes. US$ 1 
 
 | | Planta baja (etapa 1) | Planta alta (etapa 2) |
 |---|---:|---:|
-| Costo directo de la unidad | 56.705.611 | 48.380.881 |
+| Costo directo de la unidad | 51.813.165 | 41.905.968 |
 | Obras comunes prorrateadas (÷ 11) | 7.553.516 | 5.464.870 |
-| Honorarios, proyecto y permisos (6 %) | 3.855.548 | 3.230.745 |
-| Imprevistos (10 %) | 6.811.467 | 5.707.650 |
-| **Total por unidad (Gs)** | **74.926.142** | **62.784.146** |
-| **Total por unidad (US$)** | **11,527** | **9,659** |
-| Por m² (32 m²) | Gs 2.341.442 · US$ 360 | Gs 1.962.005 · US$ 302 |
+| Honorarios, proyecto y permisos (6 %) | 3.562.001 | 2.842.250 |
+| Imprevistos (10 %) | 6.292.868 | 5.021.309 |
+| **Total por unidad (Gs)** | **69.221.551** | **55.234.397** |
+| **Total por unidad (US$)** | **10,649** | **8,498** |
+| Por m² (32 m²) | Gs 2.163.173 · US$ 333 | Gs 1.726.075 · US$ 266 |
 
 ## Total del conjunto
 
-- **Etapa 1** (11 unidades en planta baja + obras comunes): **Gs 824.187.562** (≈ US$ 126,798)
-- **Etapa 2** (11 unidades en planta alta + escaleras y barandas): **Gs 690.625.608** (≈ US$ 106,250)
-- **Total 22 unidades: Gs 1.514.813.171** (≈ US$ 233,048)
-
-## Alternativa: una sola planta (sin segunda etapa)
-
-Mismas 11 unidades en planta baja, pero con techo de chapa aislada y cielorraso en vez de losa, cimientos y pilares para una sola planta, sin voladizo, sin pases ni escaleras.
-
-- **Por unidad: Gs 73.579.657** (≈ US$ 11,320; US$ 354/m²)
-- **Total 11 unidades: Gs 809.376.223** (≈ US$ 124,519)
-- Contra la etapa 1 preparada para crecer: Gs 14.811.339 menos, pero después no se puede construir arriba sin reforzar y cambiar el techo.
+- **Etapa 1** (11 unidades en planta baja + obras comunes): **Gs 761.437.057** (≈ US$ 117,144)
+- **Etapa 2** (11 unidades en planta alta + escaleras y barandas): **Gs 607.578.369** (≈ US$ 93,474)
+- **Total 22 unidades: Gs 1.369.015.426** (≈ US$ 210,618)
 
 ## Qué se entrega (unidad sin amoblar)
 
-- **Incluido (lo básico):** inodoro, lavatorio con canilla, ducha eléctrica, mesada de 1,75 m con bacha y canilla, 2 ventiladores de techo con luz, luces LED, tomas, tablero, piso cerámico, pintura, puertas, ventanas, tanque y medidores propios.
-- **Recortado para ahorrar:** sin termocalefón ni cañería de agua caliente, revestimiento solo en la ducha, mesada de hormigón revestida (no granito), lavatorio sin pedestal, portalámparas en vez de plafones, menos tomas, sin caño de reserva para un 2.º aire.
+- **Incluido (lo básico):** inodoro, lavatorio con canilla, ducha eléctrica, mesada de 1,75 m con bacha y canilla, 2 ventiladores de techo con luz, luces LED, tomas, tablero, piso de cemento alisado, muros de ladrillo visto sellados, techo de panel termoacústico (planta alta), puertas, ventanas, tanque y medidores propios.
+- **Recortado para ahorrar:** sin termocalefón ni cañería de agua caliente, revestimiento solo en la ducha, mesada de hormigón revestida (no granito), ladrillo visto (sin revoque ni pintura), piso alisado (sin cerámica), techo de panel sin cielorraso aparte, lavatorio sin pedestal, portalámparas en vez de plafones, menos tomas, sin caño de reserva para un 2.º aire.
 - **Solo la conexión:** heladera, lavarropas y anafe (toma y canilla/desagüe), aire acondicionado (preinstalación completa).
 - **No incluido:** muebles, ropero, electrodomésticos, equipo de aire acondicionado, ventiladores, cortinas, terreno y financiación.
 - Opcional por unidad: split 12.000 BTU Gs 2.239.000 + instalación Gs 373.000 (con la preinstalación hecha, se cuelga en medio día).
@@ -44,15 +36,15 @@ Mismas 11 unidades en planta baja, pero con techo de chapa aislada y cielorraso 
 | 2 Fundación | 3.247.234 | 2.518.717 | 0 | 0 |
 | 3 Estructura | 9.959.494 | 2.786.502 | 2.097.254 | 988.284 |
 | 4 Mampostería | 3.799.907 | 2.183.815 | 3.799.907 | 2.183.815 |
-| 5 Techo | 0 | 0 | 9.303.675 | 2.391.251 |
-| 6 Revoques | 2.138.740 | 3.199.393 | 1.683.428 | 2.491.043 |
-| 7 Pisos | 4.646.524 | 2.333.378 | 3.398.704 | 1.821.643 |
+| 5 Techo | 0 | 0 | 9.009.000 | 1.103.458 |
+| 6 Terminación de muros | 1.933.098 | 2.107.815 | 1.477.785 | 1.399.465 |
+| 7 Pisos | 2.906.132 | 1.928.606 | 1.658.312 | 1.416.872 |
 | 8 Aberturas | 3.480.000 | 688.972 | 3.480.000 | 688.972 |
 | 9 Instalación sanitaria | 2.859.190 | 2.100.000 | 1.775.170 | 2.100.000 |
 | 10 Artefactos | 1.645.000 | 0 | 1.645.000 | 0 |
 | 11 Instalación eléctrica | 3.883.790 | 2.530.000 | 3.974.790 | 2.530.000 |
 | 12 Aire acondicionado (preinstalación) | 180.000 | 172.243 | 180.000 | 172.243 |
-| 13 Pintura | 622.588 | 1.278.846 | 474.795 | 975.268 |
+| 13 Pintura | 147.793 | 303.579 | 0 | 0 |
 | 14 Limpieza | 0 | 225.638 | 0 | 225.638 |
 
 ## Cómputo detallado — unidad de planta baja
@@ -72,11 +64,13 @@ Mismas 11 unidades en planta baja, pero con techo de chapa aislada y cielorraso 
 | 4 Mampostería | Medianeras 15 cm (compartidas, 1.18 por unidad) | 14.44 | m² | 1.062.918 | 597.001 |
 | 4 Mampostería | Tabiques 10 cm (baño, ropero) | 6.40 | m² | 341.760 | 198.424 |
 | 4 Mampostería | Paredes de ductos S1/S2 (ladrillo de canto) | 7.80 | m² | 258.180 | 188.089 |
-| 6 Revoques | Revoque interior a 2 capas (paredes y cielorraso) | 94.09 | m² | 1.458.410 | 2.268.914 |
-| 6 Revoques | Revoque exterior hidrófugo (frente, fondo y medianeras extremas) | 33.76 | m² | 680.330 | 930.479 |
+| 6 Terminación de muros | Ladrillo visto: sobreprecio por selección de ladrillo parejo | 2896.67 | u | 463.467 | 0 |
+| 6 Terminación de muros | Junta tomada, limpieza con ácido diluido y sellador acrílico (interior) | 60.61 | m² | 545.454 | 835.117 |
+| 6 Terminación de muros | Junta tomada e hidrorrepelente siliconado (exterior) | 33.76 | m² | 405.159 | 465.239 |
+| 6 Terminación de muros | Revoque solo bajo revestimientos y en el cielorraso (losa) | 33.48 | m² | 519.017 | 807.459 |
 | 7 Pisos | Contrapiso de H° pobre 10 cm sobre terreno compactado | 32.75 | m² | 1.375.500 | 564.096 |
-| 7 Pisos | Carpeta niveladora 3 cm | 29.37 | m² | 440.625 | 404.771 |
-| 7 Pisos | Piso cerámico (con 10 % de corte) + zócalo | 32.31 | m² | 2.195.781 | 809.543 |
+| 7 Pisos | Piso de cemento alisado 3 cm con endurecedor y color, sellado; zócalo cementicio | 28.65 | m² | 830.995 | 789.700 |
+| 7 Pisos | Piso cerámico antideslizante solo en el box de ducha | 0.72 | m² | 65.020 | 19.842 |
 | 7 Pisos | Revestimiento solo en el box de ducha (h 1,80) y frente de mesada | 4.11 | m² | 284.618 | 141.584 |
 | 7 Pisos | Mesada de cocina 1,75 m de H°A° revestida en cerámica, sin bajo mesada cerrado | 1.00 | gl | 350.000 | 413.384 |
 | 8 Aberturas | Puerta de entrada 0,90 chapa inyectada con cerradura | 1.00 | u | 1.300.000 | 172.243 |
@@ -101,7 +95,7 @@ Mismas 11 unidades en planta baja, pero con techo de chapa aislada y cielorraso 
 | 11 Instalación eléctrica | Ventiladores de techo con luz (estar y dormitorio) | 2.00 | u | 700.000 | 0 |
 | 11 Instalación eléctrica | Mano de obra electricista (20 bocas + tablero) | 23.00 | bocas | 0 | 2.530.000 |
 | 12 Aire acondicionado (preinstalación) | Circuito exclusivo 4 mm² (incluido arriba), camisa Ø75 en S1, condensado Ø20 a S1, base para condensadora en el techo | 1.00 | gl | 180.000 | 172.243 |
-| 13 Pintura | Látex interior 2 manos + exterior acrílico 2 manos | 123.74 | m² | 622.588 | 1.278.846 |
+| 13 Pintura | Látex en cielorraso 2 manos | 29.37 | m² | 147.793 | 303.579 |
 | 14 Limpieza | Limpieza final de obra | 32.75 | m² | 0 | 225.638 |
 
 ## Cómputo detallado — unidad de planta alta
@@ -114,14 +108,14 @@ Mismas 11 unidades en planta baja, pero con techo de chapa aislada y cielorraso 
 | 4 Mampostería | Medianeras 15 cm (compartidas, 1.18 por unidad) | 14.44 | m² | 1.062.918 | 597.001 |
 | 4 Mampostería | Tabiques 10 cm (baño, ropero) | 6.40 | m² | 341.760 | 198.424 |
 | 4 Mampostería | Paredes de ductos S1/S2 (ladrillo de canto) | 7.80 | m² | 258.180 | 188.089 |
-| 5 Techo | Estructura metálica + chapa trapezoidal galvanizada (pendiente al fondo) + canaleta | 40.04 | m² | 5.405.400 | 1.103.458 |
-| 5 Techo | Aislación térmica (membrana aluminizada + lana de vidrio) | 40.04 | m² | 1.401.400 | 275.865 |
-| 5 Techo | Cielorraso suspendido (registrable sobre baño y S1) | 29.37 | m² | 2.496.875 | 1.011.928 |
-| 6 Revoques | Revoque interior a 2 capas (paredes) | 64.72 | m² | 1.003.098 | 1.560.564 |
-| 6 Revoques | Revoque exterior hidrófugo (frente, fondo y medianeras extremas) | 33.76 | m² | 680.330 | 930.479 |
+| 5 Techo | Panel termoacústico 50 mm (sin cielorraso aparte) + correas metálicas + canaleta | 40.04 | m² | 9.009.000 | 1.103.458 |
+| 6 Terminación de muros | Ladrillo visto: sobreprecio por selección de ladrillo parejo | 2896.67 | u | 463.467 | 0 |
+| 6 Terminación de muros | Junta tomada, limpieza con ácido diluido y sellador acrílico (interior) | 60.61 | m² | 545.454 | 835.117 |
+| 6 Terminación de muros | Junta tomada e hidrorrepelente siliconado (exterior) | 33.76 | m² | 405.159 | 465.239 |
+| 6 Terminación de muros | Revoque solo bajo revestimientos | 4.11 | m² | 63.705 | 99.109 |
 | 7 Pisos | Relleno de losa rebajada del baño (15 cm, alivianado) | 3.04 | m² | 127.680 | 52.362 |
-| 7 Pisos | Carpeta niveladora 3 cm | 29.37 | m² | 440.625 | 404.771 |
-| 7 Pisos | Piso cerámico (con 10 % de corte) + zócalo | 32.31 | m² | 2.195.781 | 809.543 |
+| 7 Pisos | Piso de cemento alisado 3 cm con endurecedor y color, sellado; zócalo cementicio | 28.65 | m² | 830.995 | 789.700 |
+| 7 Pisos | Piso cerámico antideslizante solo en el box de ducha | 0.72 | m² | 65.020 | 19.842 |
 | 7 Pisos | Revestimiento solo en el box de ducha (h 1,80) y frente de mesada | 4.11 | m² | 284.618 | 141.584 |
 | 7 Pisos | Mesada de cocina 1,75 m de H°A° revestida en cerámica, sin bajo mesada cerrado | 1.00 | gl | 350.000 | 413.384 |
 | 8 Aberturas | Puerta de entrada 0,90 chapa inyectada con cerradura | 1.00 | u | 1.300.000 | 172.243 |
@@ -144,7 +138,6 @@ Mismas 11 unidades en planta baja, pero con techo de chapa aislada y cielorraso 
 | 11 Instalación eléctrica | Ventiladores de techo con luz (estar y dormitorio) | 2.00 | u | 700.000 | 0 |
 | 11 Instalación eléctrica | Mano de obra electricista (20 bocas + tablero) | 23.00 | bocas | 0 | 2.530.000 |
 | 12 Aire acondicionado (preinstalación) | Circuito exclusivo 4 mm² (incluido arriba), camisa Ø75 en S1, condensado Ø20 a S1, base para condensadora en el techo | 1.00 | gl | 180.000 | 172.243 |
-| 13 Pintura | Látex interior 2 manos + exterior acrílico 2 manos | 94.37 | m² | 474.795 | 975.268 |
 | 14 Limpieza | Limpieza final de obra | 32.75 | m² | 0 | 225.638 |
 
 ## Obras comunes — etapa 1
@@ -256,3 +249,10 @@ Mismas 11 unidades en planta baja, pero con techo de chapa aislada y cielorraso 
 - `mesada_ceramica`: 350.000 gl — mesada de H°A° 1,75 m revestida en cerámica, sobre pilares de mampostería *(estimado: pedir cotización)*
 - `portalampara_led`: 25.000 u — portalámpara + lámpara LED 12 W *(estimado: pedir cotización)*
 - `ventilador_techo`: 350.000 u — ventilador de techo 3 aspas con luz *(estimado: pedir cotización)*
+- `ladrillo_visto_extra`: 0.2 × precio ladrillo — selección de ladrillo parejo para dejar a la vista *(estimado: pedir cotización)*
+- `sellador_ladrillo_m2`: 9.000 m² — barniz/sellador acrílico al agua, 2 manos (interior) *(estimado: pedir cotización)*
+- `hidrorrepelente_m2`: 12.000 m² — hidrorrepelente siliconado, 2 manos (exterior) *(estimado: pedir cotización)*
+- `endurecedor_color_m2`: 8.000 m² — endurecedor no metálico + óxido de color para piso alisado *(estimado: pedir cotización)*
+- `sellador_piso_m2`: 6.000 m² — sellador acrílico para piso de cemento *(estimado: pedir cotización)*
+- `panel_termoacustico_m2`: 180.000 m² — panel sándwich chapa-EPS 50 mm-chapa prepintada, cara inferior terminada *(estimado: pedir cotización)*
+- `estructura_panel_m2`: 45.000 m² — correas de perfil C (el panel cubre más luz que la chapa sola) *(estimado: pedir cotización)*

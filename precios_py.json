@@ -404,5 +404,47 @@
   "unidad": "u",
   "fuente": "ventilador de techo 3 aspas con luz",
   "estimado": true
+ },
+ "ladrillo_visto_extra": {
+  "precio": 0.2,
+  "unidad": "× precio ladrillo",
+  "fuente": "selección de ladrillo parejo para dejar a la vista",
+  "estimado": true
+ },
+ "sellador_ladrillo_m2": {
+  "precio": 9000,
+  "unidad": "m²",
+  "fuente": "barniz/sellador acrílico al agua, 2 manos (interior)",
+  "estimado": true
+ },
+ "hidrorrepelente_m2": {
+  "precio": 12000,
+  "unidad": "m²",
+  "fuente": "hidrorrepelente siliconado, 2 manos (exterior)",
+  "estimado": true
+ },
+ "endurecedor_color_m2": {
+  "precio": 8000,
+  "unidad": "m²",
+  "fuente": "endurecedor no metálico + óxido de color para piso alisado",
+  "estimado": true
+ },
+ "sellador_piso_m2": {
+  "precio": 6000,
+  "unidad": "m²",
+  "fuente": "sellador acrílico para piso de cemento",
+  "estimado": true
+ },
+ "panel_termoacustico_m2": {
+  "precio": 180000,
+  "unidad": "m²",
+  "fuente": "panel sándwich chapa-EPS 50 mm-chapa prepintada, cara inferior terminada",
+  "estimado": true
+ },
+ "estructura_panel_m2": {
+  "precio": 45000,
+  "unidad": "m²",
+  "fuente": "correas de perfil C (el panel cubre más luz que la chapa sola)",
+  "estimado": true
  }
 }

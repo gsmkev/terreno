@@ -139,23 +139,27 @@ def computo_unidad(cfg, g, I, P, planta):
     C.obra("4 Mampostería", "Tabiques 10 cm (baño, ropero)", a_tab - 0.70 * 2.0, "m²", "tabique10")
     C.obra("4 Mampostería", "Paredes de ductos S1/S2 (ladrillo de canto)", a_duct, "m²", "ducto5")
 
-    # 5. Techo
+    # 5. Techo: panel termoacústico (chapa + EPS + chapa), la cara inferior queda como cielorraso
     if planta in ("PA", "UN"):
         a_t = (W + 0.6) * (D + (1.0 if planta == "UN" else 0.6))      # en UN: alero de 1 m sobre la puerta
-        C.add("5 Techo", "Estructura metálica + chapa trapezoidal galvanizada (pendiente al fondo) + canaleta",
-              a_t, "m²", a_t * (C.p("chapa_techo_m2") + C.p("estructura_techo_m2")), REND["techo"] * a_t * C.cuadrilla)
-        C.add("5 Techo", "Aislación térmica (membrana aluminizada + lana de vidrio)", a_t, "m²",
-              a_t * C.p("aislante_techo_m2"), 0.02 * a_t * C.cuadrilla)
-        C.add("5 Techo", "Cielorraso suspendido (registrable sobre baño y S1)", a_int, "m²",
-              a_int * C.p("cielorraso_m2"), REND["cielorraso"] * a_int * C.cuadrilla)
+        C.add("5 Techo", "Panel termoacústico 50 mm (sin cielorraso aparte) + correas metálicas + canaleta",
+              a_t, "m²", a_t * (C.p("panel_termoacustico_m2") + C.p("estructura_panel_m2")),
+              REND["techo"] * a_t * C.cuadrilla)
 
-    # 6. Revoques
-    a_rev_int = perim_int * H - vanos + 2 * (a_tab - 1.4) + (a_int if planta == "PB" else 0)
-    C.obra("6 Revoques", "Revoque interior a 2 capas (paredes" + (" y cielorraso)" if planta == "PB" else ")"),
-           a_rev_int, "m²", "revoque")
-    a_rev_ext = m_frente + m_fondo + D * H * 4 / n                 # 4 medianeras de extremo de fila
-    C.obra("6 Revoques", "Revoque exterior hidrófugo (frente, fondo y medianeras extremas)", a_rev_ext, "m²",
-           "revoque_ext")
+    # 6. Ladrillo visto: se revoca solo donde va revestimiento y el cielorraso de la losa
+    a_rv = (0.80 + 0.90) * 1.80 + 1.75 * 0.60                     # box de ducha y frente de mesada
+    a_vis_int = perim_int * H - vanos + 2 * (a_tab - 1.4) - a_rv
+    a_vis_ext = m_frente + m_fondo + D * H * 4 / n                 # frente, fondo y 4 medianeras de extremo
+    ladr = (m_frente + m_fondo + m_lados) * 60 + (a_tab - 1.4) * 45
+    C.add("6 Terminación de muros", "Ladrillo visto: sobreprecio por selección de ladrillo parejo", ladr, "u",
+          ladr * C.p("ladrillo_comun") * C.p("ladrillo_visto_extra"), 0)
+    C.add("6 Terminación de muros", "Junta tomada, limpieza con ácido diluido y sellador acrílico (interior)",
+          a_vis_int, "m²", a_vis_int * C.p("sellador_ladrillo_m2"), 0.04 * a_vis_int * C.cuadrilla)
+    C.add("6 Terminación de muros", "Junta tomada e hidrorrepelente siliconado (exterior)", a_vis_ext, "m²",
+          a_vis_ext * C.p("hidrorrepelente_m2"), 0.04 * a_vis_ext * C.cuadrilla)
+    a_rev_int = a_rv + (a_int if planta == "PB" else 0)
+    C.obra("6 Terminación de muros", "Revoque solo bajo revestimientos" +
+           (" y en el cielorraso (losa)" if planta == "PB" else ""), a_rev_int, "m²", "revoque")
 
     # 7. Pisos y revestimientos
     if base:
@@ -163,11 +167,12 @@ def computo_unidad(cfg, g, I, P, planta):
     else:
         C.obra("7 Pisos", "Relleno de losa rebajada del baño (15 cm, alivianado)", (bx1 - bx0) * (by1 - by0),
                "m²", "contrapiso")
-    C.obra("7 Pisos", "Carpeta niveladora 3 cm", a_int, "m²", "carpeta")
-    a_rv = (0.80 + 0.90) * 1.80 + 1.75 * 0.60                     # solo box de ducha y frente de mesada
-    C.add("7 Pisos", "Piso cerámico (con 10 % de corte) + zócalo", a_int * 1.10, "m²",
-          a_int * 1.10 * C.p("ceramica_piso_m2") + a_int / 4 * C.p("pegamento_25kg"),
-          REND["piso"] * a_int * C.cuadrilla)
+    a_alis = a_int - 0.72
+    C.add("7 Pisos", "Piso de cemento alisado 3 cm con endurecedor y color, sellado; zócalo cementicio", a_alis,
+          "m²", C.mats(DOS["carpeta"], a_alis) + a_alis * (C.p("endurecedor_color_m2") + C.p("sellador_piso_m2")),
+          0.08 * a_alis * C.cuadrilla)
+    C.add("7 Pisos", "Piso cerámico antideslizante solo en el box de ducha", 0.72, "m²",
+          0.72 * 1.2 * C.p("revestimiento_m2") + 0.5 * C.p("pegamento_25kg"), REND["piso"] * 0.72 * C.cuadrilla)
     C.add("7 Pisos", "Revestimiento solo en el box de ducha (h 1,80) y frente de mesada", a_rv, "m²",
           a_rv * 1.10 * C.p("revestimiento_m2") + a_rv / 4 * C.p("pegamento_25kg"),
           REND["revestimiento"] * a_rv * C.cuadrilla)
@@ -258,11 +263,10 @@ def computo_unidad(cfg, g, I, P, planta):
     C.add("12 Aire acondicionado (preinstalación)", "Circuito exclusivo 4 mm² (incluido arriba), camisa Ø75 en S1, "
           "condensado Ø20 a S1, base para condensadora en el techo", 1, "gl", 180000, 0.5 * C.cuadrilla)
 
-    # 13. Pintura
-    a_pint = a_rev_int - a_rv
-    a_pint_ext = a_rev_ext
-    C.add("13 Pintura", "Látex interior 2 manos + exterior acrílico 2 manos", a_pint + a_pint_ext, "m²",
-          (a_pint + a_pint_ext) * 2 / 80 * C.p("pintura_18l") * 1.15, REND["pintura"] * (a_pint + a_pint_ext) * C.cuadrilla)
+    # 13. Pintura: solo el cielorraso revocado de la planta baja (los muros quedan a la vista)
+    if planta == "PB":
+        C.add("13 Pintura", "Látex en cielorraso 2 manos", a_int, "m²",
+              a_int * 2 / 80 * C.p("pintura_18l") * 1.15, REND["pintura"] * a_int * C.cuadrilla)
     C.add("14 Limpieza", "Limpieza final de obra", W * D, "m²", 0, 0.02 * W * D * C.cuadrilla)
     return C
 
@@ -306,12 +310,12 @@ def generar(cfg, I, g):
     P = json.loads((RAIZ / "precios_py.json").read_text())
     usd = P["tipo_cambio_usd"]["precio"]
     n = len(I["unidades"])
-    U = {pl: computo_unidad(cfg, g, I, P, pl) for pl in ("PB", "PA", "UN")}
-    K = {e: computo_comun(cfg, I, P, e) for e in (1, 2, "UN")}
+    U = {pl: computo_unidad(cfg, g, I, P, pl) for pl in ("PB", "PA")}
+    K = {e: computo_comun(cfg, I, P, e) for e in (1, 2)}
     hon = P["honorarios_permisos"]["precio"]
     imp = P["imprevistos"]["precio"]
     res = {}
-    for e, pl in ((1, "PB"), (2, "PA"), ("UN", "UN")):
+    for e, pl in ((1, "PB"), (2, "PA")):
         directo = U[pl].total()
         comun = K[e].total() / n
         sub = directo + comun
@@ -342,20 +346,14 @@ def generar(cfg, I, g):
           f"(≈ US$ {n * res['PA']['total'] / usd:,.0f})",
           f"- **Total {2 * n} unidades: Gs {gs(n * (res['PB']['total'] + res['PA']['total']))}** "
           f"(≈ US$ {n * (res['PB']['total'] + res['PA']['total']) / usd:,.0f})",
-          "", "## Alternativa: una sola planta (sin segunda etapa)", "",
-          f"Mismas {n} unidades en planta baja, pero con techo de chapa aislada y cielorraso en vez de losa, "
-          "cimientos y pilares para una sola planta, sin voladizo, sin pases ni escaleras.", "",
-          f"- **Por unidad: Gs {gs(res['UN']['total'])}** (≈ US$ {res['UN']['total'] / usd:,.0f}; "
-          f"US$ {res['UN']['total'] / area / usd:,.0f}/m²)",
-          f"- **Total {n} unidades: Gs {gs(n * res['UN']['total'])}** (≈ US$ {n * res['UN']['total'] / usd:,.0f})",
-          f"- Contra la etapa 1 preparada para crecer: Gs {gs(n * (res['PB']['total'] - res['UN']['total']))} menos, "
-          "pero después no se puede construir arriba sin reforzar y cambiar el techo.",
           "", "## Qué se entrega (unidad sin amoblar)", "",
           "- **Incluido (lo básico):** inodoro, lavatorio con canilla, ducha eléctrica, mesada de 1,75 m con bacha y canilla, "
-          "2 ventiladores de techo con luz, luces LED, tomas, tablero, piso cerámico, pintura, puertas, ventanas, "
+          "2 ventiladores de techo con luz, luces LED, tomas, tablero, piso de cemento alisado, muros de ladrillo visto "
+          "sellados, techo de panel termoacústico (planta alta), puertas, ventanas, "
           "tanque y medidores propios.",
           "- **Recortado para ahorrar:** sin termocalefón ni cañería de agua caliente, revestimiento solo en la ducha, "
-          "mesada de hormigón revestida (no granito), lavatorio sin pedestal, portalámparas en vez de plafones, "
+          "mesada de hormigón revestida (no granito), ladrillo visto (sin revoque ni pintura), piso alisado (sin cerámica), "
+          "techo de panel sin cielorraso aparte, lavatorio sin pedestal, portalámparas en vez de plafones, "
           "menos tomas, sin caño de reserva para un 2.º aire.",
           "- **Solo la conexión:** heladera, lavarropas y anafe (toma y canilla/desagüe), aire acondicionado "
           "(preinstalación completa).",
@@ -412,18 +410,16 @@ def excel(cfg, U, K, res, P, n):
     ws.append([cfg["proyecto"] + " — presupuesto estimado (Gs)"])
     ws["A1"].font = Font(bold=True, size=13)
     ws.append([])
-    ws.append(["Concepto", "Planta baja", "Planta alta", "Una sola planta"])
+    ws.append(["Concepto", "Planta baja", "Planta alta"])
     for k, nom in (("directo", "Costo directo"), ("comun", "Comunes prorrateados"), ("hon", "Honorarios y permisos"),
                    ("imp", "Imprevistos"), ("total", "TOTAL por unidad")):
-        ws.append([nom, round(res["PB"][k]), round(res["PA"][k]), round(res["UN"][k])])
-    ws.append(["TOTAL por unidad (US$)", round(res["PB"]["total"] / usd), round(res["PA"]["total"] / usd),
-               round(res["UN"]["total"] / usd)])
-    ws.append([f"Etapa ({n} unidades)", round(n * res["PB"]["total"]), round(n * res["PA"]["total"]),
-               round(n * res["UN"]["total"])])
+        ws.append([nom, round(res["PB"][k]), round(res["PA"][k])])
+    ws.append(["TOTAL por unidad (US$)", round(res["PB"]["total"] / usd), round(res["PA"]["total"] / usd)])
+    ws.append([f"Etapa ({n} unidades)", round(n * res["PB"]["total"]), round(n * res["PA"]["total"])])
     for c in ws[3]:
         c.font = Font(bold=True)
         c.fill = PatternFill("solid", fgColor="DDDDDD")
-    for pl in ("PB", "PA", "UN"):
+    for pl in ("PB", "PA"):
         w = wb.create_sheet(f"Unidad {pl}")
         w.append(["Rubro", "Ítem", "Cantidad", "Unidad", "Materiales", "Mano de obra", "Total"])
         for i, (rub, d, q, un, m, mo) in enumerate(U[pl].items, start=2):

@@ -786,12 +786,12 @@ def scad_unidad(cfg, g):
           "  intersection() {",
           f"    color(\"#555555\") translate([-1,-1,-1]) cube([{W + 2},{D + 2},hc + 1]);",
           "    union() {",
-          "      color(\"#f3efe6\") difference() {", "        union() {"]
+          "      color(\"#b5643c\") difference() {", "        union() {"]
     L += [f"          {c(r, 0, H)}" for r in g["muros"]]
     L += ["        }"]
     for a, b, tipo, sill, alto in g["aberturas"]:
         L.append(f"        {c((a, -0.01, b, t + 0.01), sill, alto)}")
-    L += ["      }", "      color(\"#ffffff\") difference() {", "        union() {"]
+    L += ["      }", "      color(\"#be6e45\") difference() {", "        union() {"]
     L += [f"          {c(r, 0, H)}" for r in g["tabiques"]]
     L += ["        }"]
     for _, (hx, hy), ancho, sentido in g["puertas"]:
@@ -834,7 +834,7 @@ def scad_unidad(cfg, g):
           "}",
           "module unidad_tipo(corte=false, equipo=true, techo=true, muebles=true) {",
           f"  color(\"#9e9e9e\") translate([0,0,-0.10]) cube([{W},{D},0.10]);",
-          f"  color(\"#d8c6a3\") translate([{t},{t},0]) cube([{X1 - X0},{Y1 - Y0},0.01]);",
+          f"  color(\"#a3a19b\") translate([{t},{t},0]) cube([{X1 - X0},{Y1 - Y0},0.01]);",
           f"  muros(corte ? 1.50 : {H});",
           "  if (equipo) intersection() { equipo(!corte, muebles); "
           f"color(\"#555555\") translate([-1,-1,-1]) cube([{W + 2},{D + 2},(corte ? 1.85 : 9) + 1]); }}",

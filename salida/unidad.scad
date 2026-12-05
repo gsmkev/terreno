@@ -87,7 +87,7 @@ module muros(hc) {
   intersection() {
     color("#555555") translate([-1,-1,-1]) cube([8.55,7.0,hc + 1]);
     union() {
-      color("#f3efe6") difference() {
+      color("#b5643c") difference() {
         union() {
           translate([0.000,0.000,0.000]) cube([0.550,0.150,2.600]);
           translate([1.150,0.000,0.000]) cube([0.230,0.150,2.600]);
@@ -105,7 +105,7 @@ module muros(hc) {
         translate([3.800,-0.010,1.100]) cube([1.500,0.170,1.000]);
         translate([6.130,-0.010,0.100]) cube([0.240,0.170,2.300]);
       }
-      color("#ffffff") difference() {
+      color("#be6e45") difference() {
         union() {
           translate([1.750,0.150,0.000]) cube([0.100,1.100,2.600]);
           translate([1.750,1.950,0.000]) cube([0.100,0.200,2.600]);
@@ -147,7 +147,7 @@ module equipo(alto, muebles=true) {
 }
 module unidad_tipo(corte=false, equipo=true, techo=true, muebles=true) {
   color("#9e9e9e") translate([0,0,-0.10]) cube([6.55,5.0,0.10]);
-  color("#d8c6a3") translate([0.15,0.15,0]) cube([6.249999999999999,4.699999999999999,0.01]);
+  color("#a3a19b") translate([0.15,0.15,0]) cube([6.249999999999999,4.699999999999999,0.01]);
   muros(corte ? 1.50 : 2.6);
   if (equipo) intersection() { equipo(!corte, muebles); color("#555555") translate([-1,-1,-1]) cube([8.55,7.0,(corte ? 1.85 : 9) + 1]); }
   if (techo) color("#a9a9a9") translate([0,0,2.6]) cube([6.55,5.0,0.2]);
