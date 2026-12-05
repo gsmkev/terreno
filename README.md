@@ -4,7 +4,7 @@ Generador paramétrico de planos. Los datos del lote, de la normativa y de la un
 `lambare.json`. Para regenerar todo:
 
 ```bash
-pip install ezdxf matplotlib shapely
+pip install ezdxf matplotlib shapely openpyxl
 sudo apt-get install openscad xvfb      # para las vistas 3D
 python3 planos.py lambare.json
 ```
@@ -24,7 +24,29 @@ python3 planos.py lambare.json
 | `unidad_3d_a.png`, `unidad_3d_b.png` | Unidad amoblada en 3D (muros cortados a 1,20 m) |
 | `conjunto_etapa1_3d.png`, `conjunto_etapa2_3d.png`, `conjunto_pasillo_3d.png` | Vistas del conjunto |
 | `unidad.scad`, `conjunto.scad` | Modelos para abrir y girar en OpenSCAD |
+| `instalacion_electrica.pdf` / `.png` | Circuitos C1–C5, tablero, bocas, caños de reserva y aire acondicionado |
+| `instalacion_sanitaria.pdf` / `.png` | Agua fría y caliente, desagües, ductos S1/S2, cámaras exteriores |
+| `presupuesto.md` / `.xlsx` | Cómputo y presupuesto por unidad (PB y PA), por rubros, y obras comunes |
 | `resumen.md` | Verificación normativa, superficies y cómputo aproximado |
+
+## Instalaciones pensadas para el mantenimiento
+- **Dos ductos técnicos en la fachada** (S1 del baño y S2 de la cocina), con puertas de chapa que se
+  abren desde el pasillo o la pasarela. Pasan por ellos la columna cloacal, la ventilación, el agua,
+  la acometida eléctrica y la cañería del aire acondicionado. Se repara sin romper ni entrar a la unidad.
+- Los ductos están alineados de la fundación al techo. Así, en la etapa 2 los caños de la planta alta se
+  conectan a lo que ya se dejó preparado (pases en la losa).
+- **Cinco circuitos separados** con su protección, diferencial, puesta a tierra, y caños vacíos de reserva
+  para un 2.º aire acondicionado y para datos/TV.
+- **Aire acondicionado ya preparado:** circuito propio de 4 mm², camisa en S1 para la cañería de cobre
+  y caño de condensado. La condensadora va en el techo.
+- Cada unidad tiene su **propia cámara de inspección y su interceptor de grasa**: si se tapa una, no
+  afecta a las demás. Tanque, medidor ANDE y medidor ESSAP también son individuales.
+
+## Presupuesto
+`presupuesto.py` saca las cantidades de la geometría (m² de muro, metros de cable según el recorrido del
+plano, metros de caño) y las multiplica por los precios de `precios_py.json`. Para actualizar, se cambian
+los precios ahí y se vuelve a ejecutar `planos.py`. Los precios marcados `"estimado": true` no tienen
+fuente publicada: hay que pedir cotización.
 
 Los `.dxf` se abren en LibreCAD, QCAD, AutoCAD o FreeCAD.
 

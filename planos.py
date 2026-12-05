@@ -56,47 +56,107 @@ def recortar(rect, eje, huecos):
 
 
 def unidad(u):
-    """Planta tipo. Frente (pasillo o pasarela) en y=0, medianera de fondo en y=D."""
+    """Planta tipo. Frente (pasillo o pasarela) en y=0, medianera de fondo en y=D.
+
+    Criterios de mantenimiento:
+      * Dos ductos técnicos verticales en fachada (S1 baño, S2 cocina), registrables desde el
+        pasillo/pasarela. Al apilar la planta alta quedan alineados del cimiento al techo.
+      * Todos los artefactos con agua están contra la fachada o a < 1.5 m de un ducto.
+      * El tablero está pegado a S1 (por donde llega la acometida) y junto a la puerta.
+    """
     W, D, t, ti = u["frente"], u["fondo"], u["espesor_muro"], u["espesor_tabique"]
     X0, X1, Y0, Y1 = t, W - t, t, D - t
     bx1, by1 = X0 + 1.60, Y0 + 1.90                       # baño 1.60 × 1.90 en la esquina frente-izq.
+    S1 = (1.35, Y0, bx1, Y0 + 0.30)                       # ducto baño 0.40 × 0.30 (interior)
+    S2 = (X1 - 0.30, Y0, X1, Y0 + 0.30)                   # ducto cocina 0.30 × 0.30
     ab = [(0.55, 1.15, "ventiluz", 1.60, 0.50),           # (inicio, fin, tipo, antepecho, alto)
+          (S1[0] + 0.03, S1[2] - 0.03, "registro", 0.10, 2.30),
           (2.00, 2.90, "puerta", 0.00, 2.10),
-          (3.75, 5.55, "ventana", 1.10, 1.00)]
+          (3.80, 5.30, "ventana", 1.10, 1.00),
+          (S2[0] + 0.03, S2[2] - 0.03, "registro", 0.10, 2.30)]
     muros = recortar((0, 0, W, t), "x", [(a, b) for a, b, *_ in ab])
     muros += [(0, D - t, W, D), (0, t, t, D - t), (W - t, t, W, D - t)]
     pb_ = (by1 - 0.80, by1 - 0.10)
     tabiques = recortar((bx1, Y0, bx1 + ti, by1 + ti), "y", [pb_]) + [(X0, by1, bx1 + ti, by1 + ti)]
-    puertas = [("bano", (bx1 + ti, pb_[1]), 0.70, "derecha"), ("entrada", (2.00, t), 0.90, "adentro")]
-    # Zonas: adelante (junto a la ventana) cocina + comedor; atrás, separados por una biblioteca abierta,
-    # dormitorio (izquierda, detrás del baño) y estar (derecha). Pasillo de 0.95 m desde la puerta.
+    e_d = 0.05                                            # paredes de los ductos (ladrillo de canto)
+    ductos_muros = [(S1[0] - e_d, Y0, S1[0], S1[3] + e_d), (S1[0] - e_d, S1[3], S1[2], S1[3] + e_d),
+                    (S2[0] - e_d, Y0, S2[0], S2[3] + e_d), (S2[0] - e_d, S2[3], S2[2], S2[3] + e_d)]
+    tabiques += ductos_muros
+    puertas = [("bano", (bx1 + ti, pb_[1]), 0.70, "derecha"), ("entrada", (2.90, t), 0.90, "adentro_der")]
     eq = [  # (tipo, geometría, rótulo)
-        ("rect", (X0, Y0, X0 + 0.80, Y0 + 0.90), "ducha"),
-        ("rect", (X0, by1 - 0.65, X0 + 0.70, by1 - 0.25), "WC"),
-        ("rect", (X0 + 0.95, by1 - 0.42, X0 + 1.45, by1), "lav."),
-        # cocina lineal: heladera → lavarropas → pileta → mesada → anafe
+        ("rect", (0.90, Y0, 1.30, Y0 + 0.70), "WC"),
+        ("rect", (bx1 - 0.42, 0.78, bx1, 1.22), "lav."),
+        ("rect", (X0, by1 - 0.90, X0 + 0.80, by1), "ducha"),
+        ("circle", (X0 + 0.20, Y0 + 0.25, 0.17), "termo"),
+        # cocina lineal: heladera → lavarropas → pileta → mesada → anafe → ducto S2
         ("rect", (3.00, Y0, 3.65, Y0 + 0.67), "heladera"),
         ("rect", (3.65, Y0, 4.30, Y0 + 0.60), "lava-\nrropas"),
         ("rect", (4.30, Y0, 5.05, Y0 + 0.60), "pileta"),
-        ("rect", (5.05, Y0, 5.65, Y0 + 0.60), "mesada"),
-        ("rect", (5.65, Y0, X1, Y0 + 0.60), "anafe"),
-        # comedor (también mesa de trabajo)
+        ("rect", (5.05, Y0, 5.45, Y0 + 0.60), ""),
+        ("rect", (5.45, Y0, S2[0] - e_d, Y0 + 0.60), "anafe"),
         ("circle", (4.55, 1.95, 0.40), "mesa"),
         ("circle", (3.85, 1.95, 0.20), ""), ("circle", (5.25, 1.95, 0.20), ""),
-        # estar
         ("rect", (X1 - 0.85, 2.95, X1, 4.75), "sofá\n1.80"),
         ("rect", (4.35, 3.45, 4.95, 4.25), "ratona"),
         ("rect", (2.80, 3.15, 3.15, Y1), "biblio-\nteca"),
         ("rect", (3.15, 3.50, 3.19, 4.50), ""),
-        # dormitorio
         ("rect", (X0, 2.15, 1.85, 2.75), "ropero 1.70"),
         ("rect", (X0, Y1 - 1.40, X0 + 1.90, Y1), "cama 1.40×1.90"),
     ]
-    locales = [("BAÑO", (X0 + 1.00, Y0 + 1.20)), ("COCINA", (4.55, 1.10)), ("COMEDOR", (4.55, 2.60)),
+    locales = [("BAÑO", (0.55, 0.75)), ("COCINA", (4.55, 1.10)), ("COMEDOR", (4.55, 2.60)),
                ("ESTAR", (4.65, 4.55)), ("DORMIR", (1.00, 3.10))]
+
+    # ------------------------------------------------ instalaciones (x, y, z)
+    T = (1.90, 0.50, 1.65)                                # tablero seccional, junto a S1 y a la puerta
+    elec = {   # circuito: (descripción, sección mm², protección, [(rótulo, x, y, z), ...] en orden de tendido)
+        "C1": ("Iluminación", 1.5, "TM 1×10 A", [
+            ("llave triple entrada", 1.90, 0.95, 1.10), ("luz exterior", 2.45, 0.02, 2.20),
+            ("luz hall", 2.40, 1.60, 2.60), ("luz cocina", 4.70, 0.80, 2.60),
+            ("luz+vent. comedor", 4.55, 1.95, 2.60), ("luz+vent. estar", 4.60, 3.30, 2.60),
+            ("llave estar", 3.20, 3.10, 1.10), ("llave doble baño/dorm.", 1.90, 2.08, 1.10),
+            ("luz baño", 0.95, 1.10, 2.60), ("luz+vent. dormitorio", 1.10, 3.90, 2.60),
+            ("llave cabecera", 0.17, 3.35, 0.90)]),
+        "C2": ("Tomas generales", 2.5, "TM 1×16 A", [
+            ("toma baño (IP44)", 1.73, 0.60, 1.10), ("toma cabecera", 0.17, 3.25, 0.60),
+            ("toma pie de cama", 2.25, Y1 + 0.02 - 0.04, 0.30), ("toma TV doble", 3.25, Y1 - 0.02, 0.30),
+            ("toma sofá", X1 - 0.02, 2.80, 0.30), ("toma comedor", X1 - 0.02, 1.95, 0.30)]),
+        "C3": ("Cocina y lavarropas", 2.5, "TM 1×20 A", [
+            ("toma heladera", 3.30, 0.17, 0.60), ("toma lavarropas", 4.00, 0.17, 0.60),
+            ("toma mesada doble", 5.38, 0.17, 1.10), ("toma campana", 5.78, 0.17, 2.00)]),
+        "C4": ("Termocalefón", 2.5, "TM 1×16 A", [("termocalefón", 0.30, 0.25, 1.95)]),
+        "C5": ("Aire acondicionado", 4.0, "TM 1×20 A", [("split 12.000 BTU", 2.45, 0.20, 2.40)]),
+    }
+    reservas = [("caño vacío 3/4\" p/ 2.º split", 3.20, Y1 - 0.02, 2.30),
+                ("caño vacío p/ datos-TV (débiles)", 3.25, Y1 - 0.02, 0.30)]
+    # sanitaria: polilíneas en planta (z solo informativo)
+    san = {
+        "AF": ("Agua fría PPR Ø20", "#1f77d4", [
+            [(1.55, 0.40), (1.55, 0.55), (1.10, 0.55), (1.10, 0.30)],             # S1 → WC
+            [(1.55, 0.55), (1.55, 0.95)],                                       # → lavatorio
+            [(1.10, 0.55), (0.35, 0.55), (0.35, 0.30)],                         # → termo
+            [(6.25, 0.40), (6.25, 0.55), (4.00, 0.55), (4.00, 0.30)],           # S2 → pileta, lavarropas
+        ]),
+        "AC": ("Agua caliente PPR Ø20", "#d62728", [
+            [(0.35, 0.30), (0.25, 0.30), (0.25, 1.60), (0.55, 1.60)],           # termo → ducha
+            [(0.35, 0.30), (0.35, 0.70), (1.55, 0.70), (1.55, 0.95)],           # termo → lavatorio
+        ]),
+        "D100": ("Desagüe primario PVC Ø100", "#7b3f00", [
+            [(1.10, 0.35), (1.10, 0.40), (1.40, 0.40)],                         # WC → S1
+        ]),
+        "D50": ("Desagüe secundario PVC Ø40/50", "#c58b4b", [
+            [(0.55, 1.60), (0.95, 1.60), (0.95, 1.05), (1.10, 1.05)],           # ducha → caja sifonada
+            [(1.55, 1.00), (1.10, 1.05)],                                       # lavatorio → caja sifonada
+            [(1.10, 1.05), (1.10, 0.90), (1.45, 0.90), (1.45, 0.42)],           # caja sifonada → S1
+            [(4.00, 0.35), (6.15, 0.35)],                                       # lavarropas+pileta → S2 (bajo mesada)
+        ]),
+        "COND": ("Condensado A.A. Ø20", "#17becf", [[(2.45, 0.22), (1.70, 0.22), (1.70, 0.30)]]),
+    }
+    nodos = [("caja sifonada", 1.10, 1.05), ("rejilla ducha", 0.55, 1.60)]
     return {"W": W, "D": D, "t": t, "ti": ti, "int": (X0, Y0, X1, Y1), "bano": (X0, Y0, bx1, by1),
             "aberturas": ab, "muros": muros, "tabiques": tabiques, "puertas": puertas,
-            "equipamiento": eq, "locales": locales}
+            "equipamiento": eq, "locales": locales, "ductos": {"S1": S1, "S2": S2},
+            "ductos_muros": ductos_muros, "tablero": T, "elec": elec, "reservas": reservas,
+            "san": san, "nodos": nodos}
 
 
 # =================================================================== dibujo 2D
@@ -130,44 +190,63 @@ def guardar(fig, nombre):
     plt.close(fig)
 
 
-def dibujar_unidad(cfg, g):
-    u = cfg["unidad"]
+def base_planta(ax, g, tenue=False):
+    """Muros, aberturas, puertas, ductos y equipamiento. tenue=True para planos de instalaciones."""
     W, D, t = g["W"], g["D"], g["t"]
-    fig, ax = plt.subplots(figsize=(8.27, 8.27))
+    cm = "#bdbdbd" if tenue else GRIS
     for r in g["muros"]:
-        rect(ax, r, fc="#2b2b2b", ec="#000", lw=0.5)
+        rect(ax, r, fc="#9a9a9a" if tenue else "#2b2b2b", ec="#555" if tenue else "#000", lw=0.5)
     for r in g["tabiques"]:
-        rect(ax, r, fc="#7a7a7a", ec="#000", lw=0.4)
+        rect(ax, r, fc="#c4c4c4" if tenue else "#7a7a7a", ec="#777" if tenue else "#000", lw=0.4)
+    for nombre, r in g["ductos"].items():
+        rect(ax, r, fc="#fff3c4", ec="#b8860b", lw=0.8, hatch="////")
+        ax.text((r[0] + r[2]) / 2, r[3] + 0.12, nombre, ha="center", fontsize=6.5, color="#8a6d1f", weight="bold")
     for a, b, tipo, *_ in g["aberturas"]:
-        if tipo != "puerta":
+        if tipo == "puerta":
+            continue
+        if tipo == "registro":
+            rect(ax, (a, 0, b, t), fc="#b8860b", ec="#000", lw=0.5)
+        else:
             rect(ax, (a, 0, b, t), fc="white", ec="#000", lw=0.5)
             ax.plot([a, b], [t / 2, t / 2], color="#3a7bd5", lw=0.8)
     for _, (hx, hy), ancho, sentido in g["puertas"]:
-        if sentido == "adentro":
+        if sentido == "adentro_der":      # bisagra a la derecha, hoja hacia +y
             ax.plot([hx, hx], [hy, hy + ancho], color="#000", lw=0.9)
-            ax.add_patch(Arc((hx, hy), 2 * ancho, 2 * ancho, theta1=0, theta2=90, lw=0.5, ls="--"))
+            ax.add_patch(Arc((hx, hy), 2 * ancho, 2 * ancho, theta1=90, theta2=180, lw=0.5, ls="--"))
         else:
             ax.plot([hx, hx + ancho], [hy, hy], color="#000", lw=0.9)
             ax.add_patch(Arc((hx, hy), 2 * ancho, 2 * ancho, theta1=270, theta2=360, lw=0.5, ls="--"))
     for tipo, geo, rot in g["equipamiento"]:
         if tipo == "rect":
-            rect(ax, geo, fc="none", ec=GRIS, lw=0.6)
+            rect(ax, geo, fc="none", ec=cm, lw=0.6)
             cx, cy = (geo[0] + geo[2]) / 2, (geo[1] + geo[3]) / 2
         else:
-            ax.add_patch(Circle(geo[:2], geo[2], fc="none", ec=GRIS, lw=0.6))
+            ax.add_patch(Circle(geo[:2], geo[2], fc="none", ec=cm, lw=0.6))
             cx, cy = geo[:2]
-        if rot:
+        if rot and not tenue:
             ax.text(cx, cy, rot, ha="center", va="center", fontsize=5.5, color=GRIS)
+    if not tenue:
+        bx0, by0, bx1, by1 = g["bano"]
+        for nombre, (x, y) in g["locales"]:
+            extra = f"\n{(bx1 - bx0) * (by1 - by0):.2f} m²" if nombre == "BAÑO" else ""
+            ax.text(x, y, nombre + extra, ha="center", va="center", fontsize=7, weight="bold")
+    ax.set_xlim(-1.3, W + 1.0)
+    ax.set_ylim(-1.6, D + 1.4)
+    ax.set_aspect("equal")
+    ax.axis("off")
+
+
+def dibujar_unidad(cfg, g):
+    u = cfg["unidad"]
+    W, D, t = g["W"], g["D"], g["t"]
     X0, Y0, X1, Y1 = g["int"]
     bx0, by0, bx1, by1 = g["bano"]
-    for nombre, (x, y) in g["locales"]:
-        extra = f"\n{(bx1 - bx0) * (by1 - by0):.2f} m²" if nombre == "BAÑO" else ""
-        ax.text(x, y, nombre + extra, ha="center", va="center", fontsize=7, weight="bold")
-
+    fig, ax = plt.subplots(figsize=(8.27, 8.27))
+    base_planta(ax, g)
     cota(ax, (0, 0), (W, 0), -0.75)
     cuts = sorted({0.0, W} | {p for a, b, *_ in g["aberturas"] for p in (a, b)})
     for a, b in zip(cuts, cuts[1:]):
-        cota(ax, (a, 0), (b, 0), -0.35)
+        cota(ax, (a, 0), (b, 0), -0.35, fs=5)
     cota(ax, (0, 0), (0, D), -0.75)
     cota(ax, (0, by0), (0, by1), -0.35)
     cota(ax, (X0, D), (X1, D), 0.35)
@@ -175,18 +254,135 @@ def dibujar_unidad(cfg, g):
     ax.text(W / 2, -1.30, "PASILLO COMÚN (planta baja)  ·  PASARELA (planta alta)", ha="center",
             fontsize=7, color=GRIS)
     ax.text(W / 2, D + 1.05, "MEDIANERA (fondo)", ha="center", fontsize=7, color=GRIS)
-    ax.set_xlim(-1.3, W + 1.0)
-    ax.set_ylim(-1.6, D + 1.4)
-    ax.set_aspect("equal")
-    ax.axis("off")
     ax.set_title(f"PLANTA TIPO — {u['nombre']} (igual en planta baja y planta alta)\n"
                  f"interior {(X1 - X0) * (Y1 - Y0):.1f} m²: cocina-comedor al frente con luz natural, "
                  "estar y dormitorio al fondo separados por una biblioteca", fontsize=9)
     fig.text(0.5, 0.06, f"{u['paso_entre_ejes']:.2f} × {D:.2f} m a ejes de medianeras = "
              f"{u['paso_entre_ejes'] * D:.1f} m² · muros {t * 100:.0f} cm · tabiques {g['ti'] * 100:.0f} cm · "
-             f"altura libre {u['altura_libre']:.2f} m · cotas en metros · equipamiento orientativo",
-             ha="center", fontsize=6.5)
+             f"altura libre {u['altura_libre']:.2f} m · S1/S2 = ductos técnicos registrables desde afuera · "
+             "cotas en metros", ha="center", fontsize=6.5)
     guardar(fig, "unidad")
+
+
+# --------------------------------------------------------------- instalaciones
+COL_CIRC = {"C1": "#e6a100", "C2": "#1f77b4", "C3": "#2ca02c", "C4": "#d62728", "C5": "#9467bd"}
+
+
+def tendido_electrico(g, H):
+    """Recorridos por losa (cielorraso) desde el tablero, en cadena por circuito.
+    Devuelve {circuito: (puntos_xy, metros_de_caño)}; cada punto suma su bajada (H - z)."""
+    tx, ty, tz = g["tablero"]
+    out = {}
+    for c, (_, _, _, pts) in g["elec"].items():
+        xy = [(tx, ty)]
+        largo = H - tz                                        # subida del tablero a la losa
+        for k, (_, x, y, z) in enumerate(pts):
+            px, py = xy[-1]
+            largo += abs(x - px) + abs(y - py)
+            largo += (H - z) * (1 if k == len(pts) - 1 else 2)   # baja y vuelve a subir si sigue
+            xy.append((x, y))
+        out[c] = (xy, largo)
+    return out
+
+
+def dibujar_electrica(cfg, g):
+    H = cfg["unidad"]["altura_libre"]
+    fig, ax = plt.subplots(figsize=(11.69, 8.27))
+    base_planta(ax, g, tenue=True)
+    tend = tendido_electrico(g, H)
+    tx, ty, _ = g["tablero"]
+    for c, (xy, _) in tend.items():
+        col = COL_CIRC[c]
+        for (x0, y0), (x1, y1) in zip(xy, xy[1:]):
+            ax.plot([x0, x1, x1], [y0, y0, y1], color=col, lw=1.1, alpha=0.9)
+        for (rot, x, y, z) in g["elec"][c][3]:
+            simbolo = "s" if "llave" in rot else ("o" if z >= 2.0 and "split" not in rot else "D")
+            ax.plot(x, y, marker=simbolo, ms=5.5, mfc="white", mec=col, mew=1.3)
+    for rot, x, y, z in g["reservas"]:
+        ax.plot([tx, x, x], [ty, ty, y], color="#777", lw=0.9, ls=(0, (2, 2)))
+        ax.plot(x, y, marker="x", ms=5, color="#555")
+    rect(ax, (tx, ty - 0.20, tx + 0.10, ty + 0.20), fc="black", ec="black")
+    ax.annotate("TABLERO\n(junto a S1:\nentra la acometida)", (tx + 0.1, ty), (3.4, -0.75),
+                fontsize=6, arrowprops=dict(arrowstyle="->", lw=0.6))
+    s1 = g["ductos"]["S1"]
+    ax.annotate("acometida desde el medidor\n(por S1, registrable)", ((s1[0] + s1[2]) / 2, 0.0),
+                ((s1[0] + s1[2]) / 2 - 0.8, -0.9), fontsize=6, arrowprops=dict(arrowstyle="->", lw=0.6))
+    ax.annotate("split interior sobre la puerta:\ncañería de cobre y condensado\nentran a S1 y suben al techo",
+                (2.45, 0.20), (4.9, -1.35), fontsize=6, arrowprops=dict(arrowstyle="->", lw=0.6))
+    # leyenda / cuadro de cargas
+    filas = []
+    for c, (desc, sec, prot, pts) in g["elec"].items():
+        filas.append(f"{c}  {desc:<20} {sec:>3} mm²  {prot:<10} {len(pts):>2} bocas  {tend[c][1]:5.1f} m caño")
+    texto = ("CUADRO DE CIRCUITOS (cable unipolar F + N + PE verde-amarillo)\n" + "\n".join(filas) +
+             "\nGeneral: disyuntor diferencial 2×40 A 30 mA + termomagnética 2×40 A"
+             "\nAcometida medidor → tablero: 6 mm² (> 20 m) en caño Ø32 enterrado/por S1"
+             "\nTomas a 0.30 m · llaves a 1.10 m · mesada a 1.10 m · baño IP44"
+             "\nCaños corrugados Ø20 por losa, bajadas verticales, cajas de paso cada ≤ 10 m"
+             "\n×  = caño vacío de reserva (2.º aire, datos/TV)")
+    ax.text(g["W"] + 1.2, g["D"] - 0.1, texto, fontsize=6.2, family="monospace", va="top")
+    for k, c in enumerate(COL_CIRC):
+        ax.plot([g["W"] + 1.2, g["W"] + 1.6], [1.4 - 0.25 * k] * 2, color=COL_CIRC[c], lw=2)
+        ax.text(g["W"] + 1.7, 1.4 - 0.25 * k, f"{c} {g['elec'][c][0]}", fontsize=6.5, va="center")
+    ax.plot(g["W"] + 1.4, 0.05, "o", mfc="white", mec="k"); ax.text(g["W"] + 1.7, 0.05, "boca de techo", fontsize=6, va="center")
+    ax.plot(g["W"] + 1.4, -0.2, "D", mfc="white", mec="k"); ax.text(g["W"] + 1.7, -0.2, "toma", fontsize=6, va="center")
+    ax.plot(g["W"] + 1.4, -0.45, "s", mfc="white", mec="k"); ax.text(g["W"] + 1.7, -0.45, "llave", fontsize=6, va="center")
+    ax.set_xlim(-1.3, g["W"] + 7.2)
+    ax.set_ylim(-1.9, g["D"] + 0.3)
+    ax.set_title("INSTALACIÓN ELÉCTRICA Y AIRE ACONDICIONADO — planta tipo (planta baja y alta iguales)", fontsize=10)
+    guardar(fig, "instalacion_electrica")
+    return tend
+
+
+def largo_poli(poli):
+    return sum(abs(x1 - x0) + abs(y1 - y0) for (x0, y0), (x1, y1) in zip(poli, poli[1:]))
+
+
+def dibujar_sanitaria(cfg, g):
+    fig, ax = plt.subplots(figsize=(11.69, 8.27))
+    base_planta(ax, g, tenue=True)
+    largos = {}
+    for k, (desc, col, polis) in g["san"].items():
+        lw = {"D100": 3.0, "D50": 1.8}.get(k, 1.3)
+        ls = (0, (1, 1)) if k == "COND" else "-"
+        for p in polis:
+            xs, ys = zip(*p)
+            ax.plot(xs, ys, color=col, lw=lw, ls=ls, solid_capstyle="round")
+        largos[k] = sum(largo_poli(p) for p in polis)
+    for rot, x, y in g["nodos"]:
+        ax.plot(x, y, marker="s", ms=6, mfc="white", mec="#7b3f00", mew=1.2)
+    s1, s2 = g["ductos"]["S1"], g["ductos"]["S2"]
+    # cámaras exteriores
+    for (r, txt) in ((s1, "cámara de inspección\n60×60 (pasillo)"), (s2, "interceptor de grasa\n40×40 (pasillo)")):
+        cx = (r[0] + r[2]) / 2
+        rect(ax, (cx - 0.25, -0.75, cx + 0.25, -0.25), fc="#efe3d3", ec="#7b3f00", lw=1)
+        ax.plot([cx, cx], [0.0, -0.25], color="#7b3f00", lw=3)
+        ax.text(cx, -0.95, txt, ha="center", va="top", fontsize=5.8)
+    for k, (desc, col, _) in enumerate(g["san"].values()):
+        y = g["D"] - 0.2 - 0.3 * k
+        ax.plot([g["W"] + 1.2, g["W"] + 1.7], [y, y], color=col, lw=2.5)
+        ax.text(g["W"] + 1.8, y, desc, fontsize=6.8, va="center")
+    notas = ("CRITERIOS DE MANTENIMIENTO\n"
+             "• S1 (baño): bajada cloacal Ø100, ventilación Ø63 al techo,\n"
+             "  montante agua fría Ø25, caño camisa Ø75 para cobre del A.A.,\n"
+             "  condensado y acometida eléctrica. Registro de chapa desde\n"
+             "  el pasillo (PB) o la pasarela (PA): se repara sin entrar.\n"
+             "• S2 (cocina): bajada Ø63, montante agua fría, conducto de la\n"
+             "  campana. Registro exterior + acceso por el bajo mesada.\n"
+             "• Desagües de cocina y lavarropas por dentro del bajo mesada\n"
+             "  (visibles), sin caños dentro de la losa.\n"
+             "• Caja sifonada con tapa en el baño; llaves de paso en baño,\n"
+             "  cocina y en cada registro.\n"
+             "• Planta alta: losa del baño rebajada 15 cm para los ramales.\n"
+             "• Tanque 500 L por unidad sobre la columna S1 (techo).\n"
+             "• Cada columna S1 desemboca en su cámara: un atasco en una\n"
+             "  unidad no afecta al resto.")
+    ax.text(g["W"] + 1.2, 2.2, notas, fontsize=6.2, va="top", family="monospace")
+    ax.set_xlim(-1.3, g["W"] + 7.2)
+    ax.set_ylim(-1.6, g["D"] + 0.3)
+    ax.set_title("INSTALACIÓN SANITARIA (agua, desagües, ventilación) — planta tipo (planta baja y alta iguales)",
+                 fontsize=10)
+    guardar(fig, "instalacion_sanitaria")
+    return largos
 
 
 def nuevo_dxf(capas):
@@ -555,7 +751,16 @@ module repisa(x,y,l) { caja([x,y,1.30],[l,0.20,0.03],"#c9a97a");
 module escritorio(x,y,l){ caja([x,y,0.72],[l,0.50,0.04],"#d9c7a7");
                       caja([x,y,0],[0.04,0.50,0.72],"#999"); caja([x+l-0.04,y,0],[0.04,0.50,0.72],"#999");
                       caja([x+l/2-0.25,y+0.30,0.76],[0.50,0.02,0.32],"#111"); }
-module split(x,y,z) { caja([x,y,z],[0.22,0.90,0.30],"white"); }
+module inodoro_f(x,y) { color("white") { translate([x,y,0]) cube([0.40,0.20,0.80]);      // mochila contra fachada
+                      translate([x+0.20,y+0.42,0]) cylinder(h=0.42,r=0.19); } }
+module lavatorio_o(x1,y) { color("white") { translate([x1-0.20,y+0.22,0]) cylinder(h=0.80,r=0.07);
+                      translate([x1-0.42,y,0.78]) cube([0.42,0.44,0.10]); } }  // contra el tabique en x1
+module termo_v(x,y) { color("white") translate([x,y,1.15]) cylinder(h=0.80,r=0.18); }
+module registro(x0,x1) { caja([x0,-0.02,0.10],[x1-x0,0.03,2.30],"#8c8c8c");
+                      for (z=[0.5,1.2,1.9]) caja([x0+0.04,-0.04,z],[x1-x0-0.08,0.02,0.03],"#6e6e6e"); }
+module tablero(x,y,z) { caja([x,y-0.15,z-0.20],[0.06,0.30,0.40],"#f0f0f0");
+                      caja([x+0.06,y-0.12,z-0.05],[0.005,0.24,0.10],"#333"); }
+module split(x,y,z) { caja([x,y,z],[0.90,0.22,0.30],"white"); }
 module ventilador(x,y,h){ color("#eeeeee") { translate([x,y,h-0.35]) cylinder(h=0.35,r=0.02);
                       translate([x,y,h-0.40]) cylinder(h=0.10,r=0.10);
                       for (a=[0,120,240]) translate([x,y,h-0.36]) rotate([0,0,a]) cube([0.55,0.12,0.01]); } }
@@ -588,25 +793,33 @@ def scad_unidad(cfg, g):
             L.append(f"        {c((hx - 0.2, hy - ancho, hx + 0.01, hy), 0, 2.05)}")
     L += ["      }"]
     for a, b, tipo, sill, alto in g["aberturas"]:
-        if tipo != "puerta":
+        if tipo == "registro":
+            L.append(f"      registro({a:.3f},{b:.3f});")
+        elif tipo != "puerta":
             L.append(f"      color(\"#8fc1ec\", 0.5) {c((a, t / 2 - 0.01, b, t / 2 + 0.01), sill, alto)}")
             L.append(f"      color(\"#444444\") {c((a, -0.02, b, t + 0.02), sill - 0.04, 0.04)}")
     for nom, (hx, hy), ancho, sentido in g["puertas"]:
         if sentido == "adentro":   # puerta de entrada abierta 90°
             L.append(f"      color(\"#8b5a2b\") {c((hx, hy, hx + 0.04, hy + ancho), 0, 2.05)}")
+        elif sentido == "adentro_der":   # bisagra a la derecha, abierta 90°
+            L.append(f"      color(\"#8b5a2b\") {c((hx - 0.04, hy, hx, hy + ancho), 0, 2.05)}")
         else:                      # puerta del baño abierta 90° hacia el ambiente
             L.append(f"      color(\"#d9c7a7\") {c((hx, hy - 0.04, hx + ancho, hy), 0, 2.0)}")
     L += ["    }", "  }", "}"]
+    S2 = g["ductos"]["S2"]
+    bx1, by1 = g["bano"][2], g["bano"][3]
+    tx, ty, tz = g["tablero"]
     L += ["module equipo(alto) {",
-          f"  ducha({X0},{Y0}); inodoro({X0},{1.40}); lavatorio({X0 + 0.95},{1.63});",
-          f"  heladera(3.00,{Y0}); mesada(3.65,{X1},{Y0},false); lavarropas(3.67,{Y0}); pileta(4.30,{Y0});",
-          f"  anafe(5.65,{Y0});",
+          f"  ducha({X0},{by1 - 0.90:.2f}); inodoro_f(0.90,{Y0}); lavatorio_o({bx1},0.78);",
+          f"  heladera(3.00,{Y0}); mesada(3.65,{S2[0] - 0.05:.2f},{Y0},false); lavarropas(3.67,{Y0});",
+          f"  pileta(4.30,{Y0}); anafe(5.40,{Y0});",
           "  mesa(4.55,1.95); silla(3.85,1.95); silla(5.25,1.95);",
           f"  alfombra(3.45,3.05,2.0,1.65); sofa_der({X1 - 0.85},2.95,1.80); ratona(4.35,3.45); planta(5.10,4.55);",
           f"  biblioteca(2.80,3.15,0.35,{Y1 - 3.15:.2f},1.80); tv_pared(3.15,3.50);",
           f"  ropero({X0},2.15,1.70,0.60); cama_izq({X0},{Y1 - 1.40}); repisa(0.40,{Y1 - 0.20},1.40);",
-          f"  if (alto) {{ termo({X0 + 0.05},{1.60}); caja([1.98,{Y0},2.22],[0.90,0.22,0.30],\"white\");",
-          f"    caja([5.65,{Y0},1.55],[0.75,0.40,0.12],\"#999\"); caja([3.65,{Y0},1.55],[0.10,0.35,0.60],\"#c7b299\");",
+          f"  tablero({tx - 0.05:.2f},{ty},{tz});",
+          f"  if (alto) {{ termo_v({X0 + 0.20},{Y0 + 0.25}); split(2.00,{Y0},2.22);",
+          f"    caja([5.45,{Y0},1.60],[0.60,0.45,0.12],\"#999\"); caja([3.00,{Y0},1.85],[2.40,0.35,0.55],\"#c7b299\");",
           f"    ventilador(4.6,3.1,{H}); ventilador(1.1,4.1,{H}); }}",
           "}",
           "module unidad_tipo(corte=false, equipo=true, techo=true) {",
@@ -778,6 +991,8 @@ def main():
     SALIDA.mkdir()
     g = unidad(cfg["unidad"])
     dibujar_unidad(cfg, g)
+    dibujar_electrica(cfg, g)
+    dibujar_sanitaria(cfg, g)
     dxf_unidad(g)
     I = implantar(cfg)
     chk, txt = resumen(cfg, I, g)
@@ -786,7 +1001,10 @@ def main():
     scad_unidad(cfg, g)
     scad_conjunto(cfg, I)
     render_3d(I)
+    import presupuesto
+    pres = presupuesto.generar(cfg, I, g)
     print(txt)
+    print("Presupuesto por unidad: PB Gs {:,.0f} · PA Gs {:,.0f}".format(pres["PB"]["total"], pres["PA"]["total"]))
     print(f"Archivos en {SALIDA}")
 
 

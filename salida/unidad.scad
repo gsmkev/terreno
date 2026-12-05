@@ -69,7 +69,16 @@ module repisa(x,y,l) { caja([x,y,1.30],[l,0.20,0.03],"#c9a97a");
 module escritorio(x,y,l){ caja([x,y,0.72],[l,0.50,0.04],"#d9c7a7");
                       caja([x,y,0],[0.04,0.50,0.72],"#999"); caja([x+l-0.04,y,0],[0.04,0.50,0.72],"#999");
                       caja([x+l/2-0.25,y+0.30,0.76],[0.50,0.02,0.32],"#111"); }
-module split(x,y,z) { caja([x,y,z],[0.22,0.90,0.30],"white"); }
+module inodoro_f(x,y) { color("white") { translate([x,y,0]) cube([0.40,0.20,0.80]);      // mochila contra fachada
+                      translate([x+0.20,y+0.42,0]) cylinder(h=0.42,r=0.19); } }
+module lavatorio_o(x1,y) { color("white") { translate([x1-0.20,y+0.22,0]) cylinder(h=0.80,r=0.07);
+                      translate([x1-0.42,y,0.78]) cube([0.42,0.44,0.10]); } }  // contra el tabique en x1
+module termo_v(x,y) { color("white") translate([x,y,1.15]) cylinder(h=0.80,r=0.18); }
+module registro(x0,x1) { caja([x0,-0.02,0.10],[x1-x0,0.03,2.30],"#8c8c8c");
+                      for (z=[0.5,1.2,1.9]) caja([x0+0.04,-0.04,z],[x1-x0-0.08,0.02,0.03],"#6e6e6e"); }
+module tablero(x,y,z) { caja([x,y-0.15,z-0.20],[0.06,0.30,0.40],"#f0f0f0");
+                      caja([x+0.06,y-0.12,z-0.05],[0.005,0.24,0.10],"#333"); }
+module split(x,y,z) { caja([x,y,z],[0.90,0.22,0.30],"white"); }
 module ventilador(x,y,h){ color("#eeeeee") { translate([x,y,h-0.35]) cylinder(h=0.35,r=0.02);
                       translate([x,y,h-0.40]) cylinder(h=0.10,r=0.10);
                       for (a=[0,120,240]) translate([x,y,h-0.36]) rotate([0,0,a]) cube([0.55,0.12,0.01]); } }
@@ -81,44 +90,55 @@ module muros(hc) {
       color("#f3efe6") difference() {
         union() {
           translate([0.000,0.000,0.000]) cube([0.550,0.150,2.600]);
-          translate([1.150,0.000,0.000]) cube([0.850,0.150,2.600]);
-          translate([2.900,0.000,0.000]) cube([0.850,0.150,2.600]);
-          translate([5.550,0.000,0.000]) cube([1.000,0.150,2.600]);
+          translate([1.150,0.000,0.000]) cube([0.230,0.150,2.600]);
+          translate([1.720,0.000,0.000]) cube([0.280,0.150,2.600]);
+          translate([2.900,0.000,0.000]) cube([0.900,0.150,2.600]);
+          translate([5.300,0.000,0.000]) cube([0.830,0.150,2.600]);
+          translate([6.370,0.000,0.000]) cube([0.180,0.150,2.600]);
           translate([0.000,4.850,0.000]) cube([6.550,0.150,2.600]);
           translate([0.000,0.150,0.000]) cube([0.150,4.700,2.600]);
           translate([6.400,0.150,0.000]) cube([0.150,4.700,2.600]);
         }
         translate([0.550,-0.010,1.600]) cube([0.600,0.170,0.500]);
+        translate([1.380,-0.010,0.100]) cube([0.340,0.170,2.300]);
         translate([2.000,-0.010,0.000]) cube([0.900,0.170,2.100]);
-        translate([3.750,-0.010,1.100]) cube([1.800,0.170,1.000]);
+        translate([3.800,-0.010,1.100]) cube([1.500,0.170,1.000]);
+        translate([6.130,-0.010,0.100]) cube([0.240,0.170,2.300]);
       }
       color("#ffffff") difference() {
         union() {
           translate([1.750,0.150,0.000]) cube([0.100,1.100,2.600]);
           translate([1.750,1.950,0.000]) cube([0.100,0.200,2.600]);
           translate([0.150,2.050,0.000]) cube([1.700,0.100,2.600]);
+          translate([1.300,0.150,0.000]) cube([0.050,0.350,2.600]);
+          translate([1.300,0.450,0.000]) cube([0.450,0.050,2.600]);
+          translate([6.050,0.150,0.000]) cube([0.050,0.350,2.600]);
+          translate([6.050,0.450,0.000]) cube([0.350,0.050,2.600]);
         }
         translate([1.650,1.250,0.000]) cube([0.210,0.700,2.050]);
       }
       color("#8fc1ec", 0.5) translate([0.550,0.065,1.600]) cube([0.600,0.020,0.500]);
       color("#444444") translate([0.550,-0.020,1.560]) cube([0.600,0.190,0.040]);
-      color("#8fc1ec", 0.5) translate([3.750,0.065,1.100]) cube([1.800,0.020,1.000]);
-      color("#444444") translate([3.750,-0.020,1.060]) cube([1.800,0.190,0.040]);
+      registro(1.380,1.720);
+      color("#8fc1ec", 0.5) translate([3.800,0.065,1.100]) cube([1.500,0.020,1.000]);
+      color("#444444") translate([3.800,-0.020,1.060]) cube([1.500,0.190,0.040]);
+      registro(6.130,6.370);
       color("#d9c7a7") translate([1.850,1.910,0.000]) cube([0.700,0.040,2.000]);
-      color("#8b5a2b") translate([2.000,0.150,0.000]) cube([0.040,0.900,2.050]);
+      color("#8b5a2b") translate([2.860,0.150,0.000]) cube([0.040,0.900,2.050]);
     }
   }
 }
 module equipo(alto) {
-  ducha(0.15,0.15); inodoro(0.15,1.4); lavatorio(1.0999999999999999,1.63);
-  heladera(3.00,0.15); mesada(3.65,6.3999999999999995,0.15,false); lavarropas(3.67,0.15); pileta(4.30,0.15);
-  anafe(5.65,0.15);
+  ducha(0.15,1.15); inodoro_f(0.90,0.15); lavatorio_o(1.75,0.78);
+  heladera(3.00,0.15); mesada(3.65,6.05,0.15,false); lavarropas(3.67,0.15);
+  pileta(4.30,0.15); anafe(5.40,0.15);
   mesa(4.55,1.95); silla(3.85,1.95); silla(5.25,1.95);
   alfombra(3.45,3.05,2.0,1.65); sofa_der(5.55,2.95,1.80); ratona(4.35,3.45); planta(5.10,4.55);
   biblioteca(2.80,3.15,0.35,1.70,1.80); tv_pared(3.15,3.50);
   ropero(0.15,2.15,1.70,0.60); cama_izq(0.15,3.4499999999999997); repisa(0.40,4.6499999999999995,1.40);
-  if (alto) { termo(0.2,1.6); caja([1.98,0.15,2.22],[0.90,0.22,0.30],"white");
-    caja([5.65,0.15,1.55],[0.75,0.40,0.12],"#999"); caja([3.65,0.15,1.55],[0.10,0.35,0.60],"#c7b299");
+  tablero(1.85,0.5,1.65);
+  if (alto) { termo_v(0.35,0.4); split(2.00,0.15,2.22);
+    caja([5.45,0.15,1.60],[0.60,0.45,0.12],"#999"); caja([3.00,0.15,1.85],[2.40,0.35,0.55],"#c7b299");
     ventilador(4.6,3.1,2.6); ventilador(1.1,4.1,2.6); }
 }
 module unidad_tipo(corte=false, equipo=true, techo=true) {
