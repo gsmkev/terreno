@@ -97,18 +97,26 @@ def computo_unidad(cfg, g, I, P, planta):
 
     # 1. Fundación / estructura
     l_muros = 2 * W + medianeras * (D - 2 * t)
-    if planta == "PB":
+    base = planta in ("PB", "UN")                # apoya en el terreno
+    if base:
         C.add("1 Trabajos preliminares", "Limpieza, replanteo y nivelación", W * D, "m²",
               0, 0.02 * W * D * C.cuadrilla)
-        v_cim = l_muros * 0.40 * 0.60 + sum(largo_rect(r) for r in tabs) * 0.30 * 0.40
+        a_c, h_c = (0.40, 0.60) if planta == "PB" else (0.30, 0.50)
+        v_cim = l_muros * a_c * h_c + sum(largo_rect(r) for r in tabs) * 0.30 * 0.40
         C.add("2 Fundación", "Excavación de zanjas", v_cim, "m³", 0, REND["excavacion"] * v_cim * C.cuadrilla)
-        C.obra("2 Fundación", "Cimiento de H° ciclópeo 0,40×0,60 (bajo tabiques 0,30×0,40)", v_cim, "m³", "ciclopeo")
+        C.obra("2 Fundación", f"Cimiento de H° ciclópeo {a_c:.2f}×{h_c:.2f} (bajo tabiques 0,30×0,40)".replace(".", ","),
+               v_cim, "m³", "ciclopeo")
         v_vi = l_muros * 0.15 * 0.25
         C.obra("2 Fundación", "Viga de fundación H°A° 0,15×0,25 (4 Ø10 + estribos Ø6)", v_vi, "m³", "hormigon",
                v_vi * 95 * C.p("hierro_kg"))
-    pil = 4 * 0.20 * 0.20 * (H + u["espesor_losa"])                 # 4 pilares equivalentes por unidad
-    C.obra("3 Estructura", "Pilares H°A° 0,20×0,20 (dimensionados para 2 plantas)", pil, "m³", "hormigon",
-           pil * 120 * C.p("hierro_kg"))
+    if planta == "UN":
+        pil = 4 * 0.15 * 0.20 * H
+        C.obra("3 Estructura", "Pilares H°A° 0,15×0,20 (una sola planta)", pil, "m³", "hormigon",
+               pil * 95 * C.p("hierro_kg"))
+    else:
+        pil = 4 * 0.20 * 0.20 * (H + u["espesor_losa"])             # 4 pilares equivalentes por unidad
+        C.obra("3 Estructura", "Pilares H°A° 0,20×0,20 (dimensionados para 2 plantas)", pil, "m³", "hormigon",
+               pil * 120 * C.p("hierro_kg"))
     v_enc = l_muros * 0.15 * 0.25
     C.obra("3 Estructura", "Viga de encadenado superior H°A° 0,15×0,25", v_enc, "m³", "hormigon",
            v_enc * 95 * C.p("hierro_kg"))
@@ -132,8 +140,8 @@ def computo_unidad(cfg, g, I, P, planta):
     C.obra("4 Mampostería", "Paredes de ductos S1/S2 (ladrillo de canto)", a_duct, "m²", "ducto5")
 
     # 5. Techo
-    if planta == "PA":
-        a_t = (W + 0.6) * (D + 0.6)
+    if planta in ("PA", "UN"):
+        a_t = (W + 0.6) * (D + (1.0 if planta == "UN" else 0.6))      # en UN: alero de 1 m sobre la puerta
         C.add("5 Techo", "Estructura metálica + chapa trapezoidal galvanizada (pendiente al fondo) + canaleta",
               a_t, "m²", a_t * (C.p("chapa_techo_m2") + C.p("estructura_techo_m2")), REND["techo"] * a_t * C.cuadrilla)
         C.add("5 Techo", "Aislación térmica (membrana aluminizada + lana de vidrio)", a_t, "m²",
@@ -150,7 +158,7 @@ def computo_unidad(cfg, g, I, P, planta):
            "revoque_ext")
 
     # 7. Pisos y revestimientos
-    if planta == "PB":
+    if base:
         C.obra("7 Pisos", "Contrapiso de H° pobre 10 cm sobre terreno compactado", W * D, "m²", "contrapiso")
     else:
         C.obra("7 Pisos", "Relleno de losa rebajada del baño (15 cm, alivianado)", (bx1 - bx0) * (by1 - by0),
@@ -180,17 +188,18 @@ def computo_unidad(cfg, g, I, P, planta):
     largos = {k: sum(largo_poli(p) for p in polis) for k, (_, _, polis) in g["san"].items()}
     h_nivel = H + u["espesor_losa"]
     # verticales: bajadas (PB baja a la cámara; PA baja un piso más) y montantes de agua desde el tanque
-    pisos_bajo = 0 if planta == "PB" else 1
+    pisos_bajo = 1 if planta == "PA" else 0
+    arriba = 2 if planta == "PB" else 1                   # niveles hasta el techo
     v100 = 0.8 + pisos_bajo * h_nivel + 0.6               # bajada en S1 hasta la cámara
-    v_vent = (1 - pisos_bajo) * h_nivel + h_nivel + 0.6   # ventilación Ø63 hasta sobre el techo de la PA
-    v_af = (2 - pisos_bajo) * h_nivel + 1.0 + 4.0         # montante desde el tanque + colector de tanques
+    v_vent = arriba * h_nivel + 0.6                       # ventilación Ø63 hasta sobre el techo
+    v_af = arriba * h_nivel + 1.0 + 4.0                   # montante desde el tanque + colector de tanques
     cana = {
         "ppr20_m": (largos["AF"] + largos.get("AC", 0)) * 1.15 + 1.2 * 6,     # + bajadas a cada artefacto
         "ppr25_m": v_af,
         "pvc100_m": largos["D100"] + v100 + 1.5,
         "pvc50_m": largos["D50"] * 1.1 + 1.0 + (0.6 + pisos_bajo * h_nivel),   # + bajada en S2
         "pvc63_m": v_vent + (1 - pisos_bajo) * 0 + 1.5,
-        "pvc75_m": h_nivel * (2 - pisos_bajo) + 1.0,                   # camisa para el cobre del A.A.
+        "pvc75_m": h_nivel * arriba + 1.0,                   # camisa para el cobre del A.A.
     }
     m_cana = sum(C.p(k) * q for k, q in cana.items())
     C.add("9 Instalación sanitaria", "Caños PPR Ø20/Ø25, PVC Ø100/Ø63/Ø50 y camisa Ø75 "
@@ -200,7 +209,7 @@ def computo_unidad(cfg, g, I, P, planta):
           C.p("caja_sifonada") + 3 * C.p("llave_paso"), 0)
     C.add("9 Instalación sanitaria", "Tanque 500 l individual con flotante, sobre S1", 1, "u",
           C.p("tanque_500l") + 80000, 0)
-    if planta == "PB":
+    if base:
         C.add("9 Instalación sanitaria", "Cámara de inspección 60×60 (recibe la columna S1 de PB y PA)", 1, "u",
               C.p("camara_inspeccion"), 0)
         C.add("9 Instalación sanitaria", "Interceptor de grasa 40×40 (columna S2 de PB y PA)", 1, "u",
@@ -225,7 +234,7 @@ def computo_unidad(cfg, g, I, P, planta):
         det.append(f"{cc} {lc:.0f} m de {s} mm²")
     reserva = sum(abs(x - g["tablero"][0]) + abs(y - g["tablero"][1]) + 2 * H - z for _, x, y, z in g["reservas"])
     m_caño += reserva
-    acometida = 25.0 + (0 if planta == "PB" else h_nivel)         # desde el pilar de medición (promedio)
+    acometida = 25.0 + (h_nivel if planta == "PA" else 0)         # desde el pilar de medición (promedio)
     bocas = sum(len(v[3]) for v in g["elec"].values())
     modulos = sum(1 for v in g["elec"].values() for p in v[3] if "llave" in p[0] or "toma" in p[0])
     luces = sum(1 for v in g["elec"].values() for p in v[3] if p[0].startswith("luz"))
@@ -236,7 +245,7 @@ def computo_unidad(cfg, g, I, P, planta):
           acometida * (3 * C.p("cable_6_m") + 4000), 0)
     C.add("11 Instalación eléctrica", "Tablero 12 módulos: diferencial 2×40 A + TM general 2P + 5 TM 1P", 1, "u",
           C.p("tablero_12") + C.p("diferencial_2p") + C.p("tm_2p") + 5 * C.p("tm_1p"), 0)
-    C.add("11 Instalación eléctrica", "Puesta a tierra (jabalina)", 1 if planta == "PB" else 0, "u",
+    C.add("11 Instalación eléctrica", "Puesta a tierra (jabalina)", 1 if base else 0, "u",
           C.p("jabalina"), 0)
     C.add("11 Instalación eléctrica", f"Llaves y tomas ({modulos}) + portalámparas LED ({luces})", modulos + luces, "u",
           modulos * C.p("modulo_llave_toma") + luces * C.p("portalampara_led"), 0)
@@ -262,16 +271,16 @@ def computo_comun(cfg, I, P, etapa):
     """Obras comunes de cada etapa (se prorratean entre las unidades de esa etapa)."""
     C = Computo(P)
     n = len(I["unidades"])
-    if etapa == 1:
+    if etapa in (1, "UN"):                     # "UN" = conjunto de una sola planta
         a_pas = I["circulacion"].area + I["frente"].area
         C.add("Comunes", "Pavimento de pasillo y acceso", a_pas, "m²", a_pas * C.p("pavimento_m2"), 0)
         C.add("Comunes", "Área recreativa: césped, árboles, bancos", I["fondo"].area, "m²",
               I["fondo"].area * C.p("parquizado_m2"), 0)
         l_col = sum(I["n_fila"][f] for f in "SN") * cfg["unidad"]["paso_entre_ejes"] + 2 * 8
-        C.add("Comunes", "Colectores cloacales bajo el pasillo hasta la red ESSAP (dimensionados para 22)",
-              l_col, "m", l_col * C.p("colector_m"), 0)
-        C.add("Comunes", "Pilar de medición ANDE/ESSAP (con lugar para los medidores de la etapa 2)", 1, "gl",
-              C.p("pilar_medicion") * 1.3, 0)
+        C.add("Comunes", "Colectores cloacales bajo el pasillo hasta la red ESSAP", l_col, "m",
+              l_col * C.p("colector_m"), 0)
+        C.add("Comunes", "Pilar de medición ANDE/ESSAP" + (" (con lugar para la etapa 2)" if etapa == 1 else ""),
+              1, "gl", C.p("pilar_medicion") * (1.3 if etapa == 1 else 1.0), 0)
         frente = I["calle"].length if hasattr(I["calle"], "length") else 15.5
         C.add("Comunes", "Muro de frente con reja + portón", frente, "m",
               frente * C.p("muro_frente_m") + C.p("porton"), 0)
@@ -297,12 +306,12 @@ def generar(cfg, I, g):
     P = json.loads((RAIZ / "precios_py.json").read_text())
     usd = P["tipo_cambio_usd"]["precio"]
     n = len(I["unidades"])
-    U = {pl: computo_unidad(cfg, g, I, P, pl) for pl in ("PB", "PA")}
-    K = {e: computo_comun(cfg, I, P, e) for e in (1, 2)}
+    U = {pl: computo_unidad(cfg, g, I, P, pl) for pl in ("PB", "PA", "UN")}
+    K = {e: computo_comun(cfg, I, P, e) for e in (1, 2, "UN")}
     hon = P["honorarios_permisos"]["precio"]
     imp = P["imprevistos"]["precio"]
     res = {}
-    for e, pl in ((1, "PB"), (2, "PA")):
+    for e, pl in ((1, "PB"), (2, "PA"), ("UN", "UN")):
         directo = U[pl].total()
         comun = K[e].total() / n
         sub = directo + comun
@@ -333,6 +342,14 @@ def generar(cfg, I, g):
           f"(≈ US$ {n * res['PA']['total'] / usd:,.0f})",
           f"- **Total {2 * n} unidades: Gs {gs(n * (res['PB']['total'] + res['PA']['total']))}** "
           f"(≈ US$ {n * (res['PB']['total'] + res['PA']['total']) / usd:,.0f})",
+          "", "## Alternativa: una sola planta (sin segunda etapa)", "",
+          f"Mismas {n} unidades en planta baja, pero con techo de chapa aislada y cielorraso en vez de losa, "
+          "cimientos y pilares para una sola planta, sin voladizo, sin pases ni escaleras.", "",
+          f"- **Por unidad: Gs {gs(res['UN']['total'])}** (≈ US$ {res['UN']['total'] / usd:,.0f}; "
+          f"US$ {res['UN']['total'] / area / usd:,.0f}/m²)",
+          f"- **Total {n} unidades: Gs {gs(n * res['UN']['total'])}** (≈ US$ {n * res['UN']['total'] / usd:,.0f})",
+          f"- Contra la etapa 1 preparada para crecer: Gs {gs(n * (res['PB']['total'] - res['UN']['total']))} menos, "
+          "pero después no se puede construir arriba sin reforzar y cambiar el techo.",
           "", "## Qué se entrega (unidad sin amoblar)", "",
           "- **Incluido (lo básico):** inodoro, lavatorio con canilla, ducha eléctrica, mesada de 1,75 m con bacha y canilla, "
           "2 ventiladores de techo con luz, luces LED, tomas, tablero, piso cerámico, pintura, puertas, ventanas, "
@@ -395,16 +412,18 @@ def excel(cfg, U, K, res, P, n):
     ws.append([cfg["proyecto"] + " — presupuesto estimado (Gs)"])
     ws["A1"].font = Font(bold=True, size=13)
     ws.append([])
-    ws.append(["Concepto", "Planta baja", "Planta alta"])
+    ws.append(["Concepto", "Planta baja", "Planta alta", "Una sola planta"])
     for k, nom in (("directo", "Costo directo"), ("comun", "Comunes prorrateados"), ("hon", "Honorarios y permisos"),
                    ("imp", "Imprevistos"), ("total", "TOTAL por unidad")):
-        ws.append([nom, round(res["PB"][k]), round(res["PA"][k])])
-    ws.append(["TOTAL por unidad (US$)", round(res["PB"]["total"] / usd), round(res["PA"]["total"] / usd)])
-    ws.append([f"Etapa ({n} unidades)", round(n * res["PB"]["total"]), round(n * res["PA"]["total"])])
+        ws.append([nom, round(res["PB"][k]), round(res["PA"][k]), round(res["UN"][k])])
+    ws.append(["TOTAL por unidad (US$)", round(res["PB"]["total"] / usd), round(res["PA"]["total"] / usd),
+               round(res["UN"]["total"] / usd)])
+    ws.append([f"Etapa ({n} unidades)", round(n * res["PB"]["total"]), round(n * res["PA"]["total"]),
+               round(n * res["UN"]["total"])])
     for c in ws[3]:
         c.font = Font(bold=True)
         c.fill = PatternFill("solid", fgColor="DDDDDD")
-    for pl in ("PB", "PA"):
+    for pl in ("PB", "PA", "UN"):
         w = wb.create_sheet(f"Unidad {pl}")
         w.append(["Rubro", "Ítem", "Cantidad", "Unidad", "Materiales", "Mano de obra", "Total"])
         for i, (rub, d, q, un, m, mo) in enumerate(U[pl].items, start=2):

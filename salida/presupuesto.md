@@ -20,6 +20,14 @@ Precios de referencia de Paraguay (2026-12), IVA incluido, en guaraníes. US$ 1 
 - **Etapa 2** (11 unidades en planta alta + escaleras y barandas): **Gs 690.625.608** (≈ US$ 106,250)
 - **Total 22 unidades: Gs 1.514.813.171** (≈ US$ 233,048)
 
+## Alternativa: una sola planta (sin segunda etapa)
+
+Mismas 11 unidades en planta baja, pero con techo de chapa aislada y cielorraso en vez de losa, cimientos y pilares para una sola planta, sin voladizo, sin pases ni escaleras.
+
+- **Por unidad: Gs 73.579.657** (≈ US$ 11,320; US$ 354/m²)
+- **Total 11 unidades: Gs 809.376.223** (≈ US$ 124,519)
+- Contra la etapa 1 preparada para crecer: Gs 14.811.339 menos, pero después no se puede construir arriba sin reforzar y cambiar el techo.
+
 ## Qué se entrega (unidad sin amoblar)
 
 - **Incluido (lo básico):** inodoro, lavatorio con canilla, ducha eléctrica, mesada de 1,75 m con bacha y canilla, 2 ventiladores de techo con luz, luces LED, tomas, tablero, piso cerámico, pintura, puertas, ventanas, tanque y medidores propios.
@@ -145,8 +153,8 @@ Precios de referencia de Paraguay (2026-12), IVA incluido, en guaraníes. US$ 1 
 |---|---:|---|---:|
 | Pavimento de pasillo y acceso | 183.1 | m² | 25.631.588 |
 | Área recreativa: césped, árboles, bancos | 104.1 | m² | 3.122.100 |
-| Colectores cloacales bajo el pasillo hasta la red ESSAP (dimensionados para 22) | 86.4 | m | 12.960.000 |
-| Pilar de medición ANDE/ESSAP (con lugar para los medidores de la etapa 2) | 1.0 | gl | 7.800.000 |
+| Colectores cloacales bajo el pasillo hasta la red ESSAP | 86.4 | m | 12.960.000 |
+| Pilar de medición ANDE/ESSAP (con lugar para la etapa 2) | 1.0 | gl | 7.800.000 |
 | Muro de frente con reja + portón | 15.5 | m | 10.474.991 |
 | Conexiones ANDE + ESSAP (11 unidades) | 11.0 | u | 23.100.000 |
 
