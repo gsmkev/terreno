@@ -130,5 +130,16 @@
   "precio": 100000,
   "unidad": "viaje de camión chico (ladrillos + áridos)",
   "estimado": true
+ },
+ "ladrillo_hueco": {
+  "precio": 1300,
+  "unidad": "u",
+  "estimado": true,
+  "fuente": "licitación MCN 24/2025: hueco 6 agujeros Gs 1.280–2.000 con ladrillo común a 1.000; ajustado a precio de barraca (común Gs 800)"
+ },
+ "cascote_m3": {
+  "precio": 60000,
+  "unidad": "m³",
+  "estimado": true
  }
 }

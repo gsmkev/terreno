@@ -1,11 +1,21 @@
 {
-  "_nota": "Casita para perro de ladrillo común y cemento. Medidas en cm. Ladrillo común de Paraguay ≈ 25 × 12 × 5,5 cm, junta de 1 cm.",
-  "ladrillo": [25, 12, 5.5],
+  "_nota": "Casita para perro: base de ladrillo común (macizo) y muros de ladrillo hueco, con losa de H°A. Medidas en cm. Ladrillo común de Paraguay ≈ 25 × 12 × 5,5; ladrillo hueco de 6 agujeros ≈ 24 × 12 × 18 (medí el que vendan y cambialo acá); junta de 1 cm.",
+  "ladrillo": [
+    25,
+    12,
+    5.5
+  ],
+  "ladrillo_hueco": [
+    24,
+    12,
+    18
+  ],
   "junta": 1,
   "ladrillos_por_lado": 5.5,
   "hiladas_sobreelevacion": 3,
-  "hiladas_muro": 15,
-  "cimiento_ancho": 25,
+  "hiladas_comun": 4,
+  "hiladas_hueco": 4,
+  "cimiento_ancho": 20,
   "cimiento_alto": 25,
   "contrapiso": 7,
   "carpeta": 3,
@@ -14,16 +24,30 @@
   "puerta_ancho": 43,
   "puerta_desde_borde": 24,
   "puerta_hilada_umbral": 4,
-  "puerta_hiladas": 9,
+  "puerta_hiladas_hueco": 3,
   "dintel_largo": 80,
-  "ventilaciones": [[30, 56], [86, 112]],
-  "viga_alto": 12,
+  "ventilaciones": [
+    [
+      "frente",
+      95,
+      119
+    ],
+    [
+      "fondo",
+      23,
+      47
+    ]
+  ],
+  "viga_alto": 10,
   "losa_espesor": 8,
   "alero_frente": 25,
-  "alero_fondo": 15,
-  "alero_costados": 10,
-  "pendiente_techo": [3.5, 1],
-  "malla_paso": 15,
+  "alero_fondo": 12,
+  "alero_costados": 5,
+  "pendiente_techo": [
+    3.5,
+    1
+  ],
+  "malla_paso": 20,
   "estribo_paso": 20,
   "vereda_fondo": 50,
   "desague_x": 20,
