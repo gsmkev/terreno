@@ -1,5 +1,5 @@
 {
-  "_nota": "Casita para perro: base de ladrillo común (macizo) y muros de ladrillo hueco, con losa de H°A. Medidas en cm. Ladrillo común de Paraguay ≈ 25 × 12 × 5,5; ladrillo hueco de 6 agujeros ≈ 24 × 12 × 18 (medí el que vendan y cambialo acá); junta de 1 cm.",
+  "_nota": "Casita para perro: base de ladrillo común (macizo) y muros de ladrillo hueco, techo de chapa con aislante sobre una viga de encadenado. Medidas en cm. Ladrillo común de Paraguay ≈ 25 × 12 × 5,5; ladrillo hueco de 6 agujeros ≈ 24 × 12 × 18 (medí el que vendan y cambialo acá); junta de 1 cm.",
   "ladrillo": [
     25,
     12,
@@ -15,6 +15,7 @@
   "hiladas_sobreelevacion": 3,
   "hiladas_comun": 4,
   "hiladas_hueco": 4,
+  "hiladas_hueco_fondo": 3,
   "cimiento_ancho": 20,
   "cimiento_alto": 25,
   "contrapiso": 7,
@@ -39,18 +40,22 @@
     ]
   ],
   "viga_alto": 10,
-  "losa_espesor": 8,
+  "correa": [
+    4,
+    8
+  ],
+  "correas": 3,
+  "aislante": 2.5,
+  "chapa_onda": [
+    25,
+    3.5
+  ],
+  "solape_chapa": 0.1,
   "alero_frente": 25,
   "alero_fondo": 12,
   "alero_costados": 5,
-  "pendiente_techo": [
-    3.5,
-    1
-  ],
-  "malla_paso": 20,
   "estribo_paso": 20,
   "vereda_fondo": 50,
   "desague_x": 20,
-  "rinde_membrana_kg_m2": 1.3,
   "desperdicio": 0.05
 }

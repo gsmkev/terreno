@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Casita para perro de ladrillo común y cemento: modelo 3D por pasos, planos acotados,
+"""Casita para perro de ladrillo (base común, muros huecos) con techo de chapa y aislante: modelo 3D por pasos, planos acotados,
 cómputo de materiales, presupuesto en guaraníes y guía paso a paso en PDF.
 
 Uso:  python3 casita.py [casita.json]
@@ -33,30 +33,33 @@ def geometria(c):
     lh, eh, hh_ = c["ladrillo_hueco"]
     mh, hh = lh + j, hh_ + j                               # módulo del ladrillo hueco (25 / 19)
     nc, nh = c["hiladas_comun"], c["hiladas_hueco"]
+    nhb = c["hiladas_hueco_fondo"]                         # atrás (y a los costados) una hilada menos: pendiente
     zc = nc * h                                            # arriba del ladrillo común (empieza el hueco)
     # hiladas: (k, tipo, z de base, alto del módulo, largo de pieza, alto de pieza)
     hil = [(k, "comun", k * h, h, lb, hb) for k in range(nc)]
     hil += [(nc + i, "hueco", zc + i * hh, hh, lh, hh_) for i in range(nh)]
     FZ = ns * h                                            # piso terminado (atrás); adelante baja la caída
-    zm = zc + nh * hh                                      # arriba de la última hilada
-    zv = zm + c["viga_alto"]                               # arriba de la viga = abajo de la losa
-    zl = zv + c["losa_espesor"]
+    zm = zc + nh * hh                                      # arriba de la última hilada del frente
+    zmb = zc + nhb * hh                                    # arriba de la última hilada del fondo y costados
+    zA = zm + c["viga_alto"]                               # arriba de la viga del frente (en y = 0)
+    s = (zm - zmb) / D                                     # pendiente del techo (cae hacia atrás)
     pz0 = c["puerta_hilada_umbral"] * h
     pz1 = zc + c["puerta_hiladas_hueco"] * hh
     px0 = c["puerta_desde_borde"]
     px1 = px0 + c["puerta_ancho"]
     g = dict(lb=lb, eb=eb, hb=hb, j=j, m=m, h=h, W=W, D=D, e=e, r=r, FZ=FZ, FZf=FZ - c["caida_piso"],
-             zm=zm, zv=zv, zl=zl, puerta=(px0, px1, pz0, pz1), ns=ns, nc=nc, nh=nh, zc=zc, hh=hh, hil=hil,
+             zm=zm, zmb=zmb, zA=zA, s=s, nhb=nhb, puerta=(px0, px1, pz0, pz1), ns=ns, nc=nc, nh=nh, zc=zc, hh=hh, hil=hil,
              lh=lh, hh_=hh_)
     g["z_carpeta"] = FZ - c["carpeta"]
     g["z_contrapiso"] = g["z_carpeta"] - c["contrapiso"]
-    g["libre"] = zv - FZ
+    g["zt"] = lambda y: zA - s * y                             # arriba de las vigas = abajo del aislante
+    g["libre"] = (g["zt"](e) - FZ, g["zt"](D - e) - FZ)        # alto libre adelante / atrás
+    g["ch"] = c["correa"][1]                                   # alto de la correa (perfil C)
     g["interior_bruto"] = W - 2 * e
     g["interior"] = W - 2 * e - 2 * r
     g["losa"] = (-c["alero_costados"], W + c["alero_costados"], -c["alero_frente"], D + c["alero_fondo"])
-    g["k_vent"] = hil[-1][0]
-    g["zv0"] = hil[-1][2] + j
-    g["vent_alto"] = hil[-1][5]
+    g["k_ult"] = {"frente": nc + nh - 1, "fondo": nc + nhb - 1, "izq": nc + nhb - 1, "der": nc + nhb - 1}
+    g["vent_alto"] = hh_
     g["vent"] = [(mu, a, b) for mu, a, b in c["ventilaciones"]]
     g["desague"] = (c["desague_x"], g["FZf"] - 2.5, 2.5)            # x, z centro, radio (PVC Ø50)
     g["perim_eje"] = 4 * (W - e)                                     # perímetro por el eje del muro
@@ -75,13 +78,15 @@ def ladrillos(c, g):
         if z <= zd - rd < z + hm:
             hue[("frente", k)] = [(xd - rd - 0.5, xd + rd + 0.5)]
     for mu, a, b in g["vent"]:
-        hue.setdefault((mu, g["k_vent"]), []).append((a, b))
+        hue.setdefault((mu, g["k_ult"][mu]), []).append((a, b))
     out = []
     for k, tipo, z, hm, lp, hp in g["hil"]:
         par = k % 2 == 0
         tramos = {"frente": (0, W) if par else (e + j, W - e - j), "fondo": (0, W) if par else (e + j, W - e - j),
                   "izq": (e + j, D - e - j) if par else (0, D), "der": (e + j, D - e - j) if par else (0, D)}
         for muro, (a, b) in tramos.items():
+            if k > g["k_ult"][muro]:
+                continue
             x = a
             while x < b - 0.01:
                 piezas = [(x, min(x + lp, b))]
@@ -113,7 +118,8 @@ def ladrillos(c, g):
 def vent_caja(g, mu, a, b, pad):
     """Hueco de ventilación como caja (pos, tam) que atraviesa el muro, con 'pad' de más a cada lado."""
     W, D, e = g["W"], g["D"], g["e"]
-    z0, hv = g["zv0"], g["vent_alto"]
+    hv = g["vent_alto"]
+    z0 = g["zc"] + (g["k_ult"][mu] - g["nc"]) * g["hh"] + g["j"]
     y0 = {"frente": 0, "fondo": D - e}.get(mu)
     x0 = {"izq": 0, "der": W - e}.get(mu)
     if y0 is not None:
@@ -123,25 +129,31 @@ def vent_caja(g, mu, a, b, pad):
 
 # ============================================================== 3D (OpenSCAD)
 def scad(c, g, L_):
-    W, D, e, h, FZ, zm, zv, zl = g["W"], g["D"], g["e"], g["h"], g["FZ"], g["zm"], g["zv"], g["zl"]
+    W, D, e, h, FZ, zm, zmb = g["W"], g["D"], g["e"], g["h"], g["FZ"], g["zm"], g["zmb"]
     px0, px1, pz0, pz1 = g["puerta"]
-    lx0, lx1, ly0, ly1 = g["losa"]
     xd, zd, rd = g["desague"]
     ci = c["cimiento_ancho"]
     ce = e / 2 - ci / 2                                    # borde exterior del cimiento
-    pa = c["pendiente_techo"]
-    S = ["// casita.scad — generado por casita.py. Variables: paso (1..8), final, corte",
-         "paso = 8; final = true; corte = false; cx = %.1f;" % ((px0 + px1) / 2),
+    S = ["// casita.scad — generado por casita.py. Variables: paso (1..9), final, corte",
+         "paso = 9; final = true; corte = false; cx = %.1f;" % ((px0 + px1) / 2),
          "$fn = 20;",
          'C_NUEVO = "#f2b134"; C_LAD = "#b5543a"; C_LAD2 = "#a8492f"; C_MORT = "#a7a196"; C_HUE = "#d27b52"; C_HUE2 = "#c86f47"; C_HORM = "#a3a19a";',
          'C_TIERRA = "#cbb68f"; C_RELL = "#8d6e4c"; C_MAD = "#c8a27a"; C_HIERRO = "#3d3d3d"; C_PVC = "#d8d8d8";',
-         'C_REV = "#efe4cf"; C_INT = "#bcb7ad"; C_MEMB = "#f7f7f4";',
+         'C_REV = "#efe4cf"; C_INT = "#bcb7ad"; C_CHAPA = "#eef0f0"; C_EPS = "#f6f6f2";',
          "function col(p, base) = (!final && p == paso) ? C_NUEVO : base;",
          "module caja(p, pos, tam, base, hasta = 99) { if (paso >= p && paso <= hasta) color(col(p, base)) translate(pos) cube(tam); }",
          "module lad(p, pos, tam, c) { if (paso >= p) { color(c) translate(pos) cube(tam);",
          "  color(C_MORT) translate([pos[0] + 0.4, pos[1] + 0.4, pos[2] - 1]) cube([tam[0] - 0.8, tam[1] - 0.8, 1.01]); } }",
          "module barra(p, a, b, hasta = 7) { if (paso >= p && paso <= hasta) color(col(p, C_HIERRO)) hull() {",
          "  translate(a) cube(0.8, center = true); translate(b) cube(0.8, center = true); } }",
+         f"function zt(y) = {g['zA']:.4f} - {g['s']:.6f} * y;",
+         "// prisma con la cara de arriba inclinada: z0 hasta zt(y) + dz (+ h si h > 0)",
+         "module prisma(x0, x1, y0, y1, z0, dz = 0) { hull() {",
+         "  translate([x0, y0, z0]) cube([x1 - x0, 0.01, zt(y0) + dz - z0]);",
+         "  translate([x0, y1 - 0.01, z0]) cube([x1 - x0, 0.01, zt(y1) + dz - z0]); } }",
+         "module placa(x0, x1, y0, y1, dz, h) { hull() {",
+         "  translate([x0, y0, zt(y0) + dz]) cube([x1 - x0, 0.01, h]);",
+         "  translate([x0, y1 - 0.01, zt(y1) + dz]) cube([x1 - x0, 0.01, h]); } }",
          "module todo() {"]
     # suelo con la zanja del cimiento
     S.append(f"color(C_TIERRA) translate([-70, -110, -2]) cube([{W + 140}, {D + 180}, 1.7]);")
@@ -162,7 +174,7 @@ def scad(c, g, L_):
     S.append(f"caja(2, [{e}, {e}, 0], [{W - 2 * e}, {D - 2 * e}, {g['z_contrapiso']}], C_RELL);")
     # 3. contrapiso, carpeta, desagüe y vereda
     S.append(f"caja(3, [{e}, {e}, {g['z_contrapiso']}], [{W - 2 * e}, {D - 2 * e}, {c['contrapiso']}], C_HORM);")
-    S.append(f"if (paso >= 8) color(col(8, C_INT)) hull() {{ translate([{e}, {e}, {g['z_carpeta']}]) "
+    S.append(f"if (paso >= 9) color(col(9, C_INT)) hull() {{ translate([{e}, {e}, {g['z_carpeta']}]) "
              f"cube([{W - 2 * e}, 0.1, {g['FZf'] - g['z_carpeta']}]);")
     S.append(f"  translate([{e}, {D - e - 0.1}, {g['z_carpeta']}]) cube([{W - 2 * e}, 0.1, {FZ - g['z_carpeta']}]); }}")
     S.append(f"if (paso >= 3) color(col(3, C_PVC)) translate([{xd}, {-6}, {zd}]) rotate([-90, 0, 0]) "
@@ -179,117 +191,114 @@ def scad(c, g, L_):
         else:
             vx, sx = vx + e / 2 - 0.1, 0.2
         S.append(f"if (paso >= 5) color(\"#555\", 0.7) translate([{vx}, {vy}, {vz}]) cube([{sx}, {sy}, {sz}]);")
-    # 6. encofrado y armadura
-    S += _encofrado(c, g)
-    cv = 2.5
-    for zz in (zm + cv, zv - cv):
-        for o in (cv, e - cv):
-            S.append(f"barra(6, [2, {o}, {zz}], [{W - 2}, {o}, {zz}]);")
-            S.append(f"barra(6, [2, {D - o}, {zz}], [{W - 2}, {D - o}, {zz}]);")
-            S.append(f"barra(6, [{o}, 2, {zz}], [{o}, {D - 2}, {zz}]);")
-            S.append(f"barra(6, [{W - o}, 2, {zz}], [{W - o}, {D - 2}, {zz}]);")
-    est = []
-    for t in range(6, int(W) - 5, c["estribo_paso"]):
-        est += [("x", t, 0), ("x", t, D - e), ("y", t, 0), ("y", t, W - e)]
-    for ax, t, o in est:
-        a, b = o + 2, o + e - 2
-        for (u0, w0), (u1, w1) in (((a, zm + 2), (b, zm + 2)), ((a, zv - 2), (b, zv - 2)),
-                                   ((a, zm + 2), (a, zv - 2)), ((b, zm + 2), (b, zv - 2))):
-            if ax == "x":
-                S.append(f"barra(6, [{t}, {u0}, {w0}], [{t}, {u1}, {w1}]);")
+    S += _techo(c, g)
+    S.append("}")
+    S.append('if (corte) intersection() { todo(); color("#6f6a62") translate([cx, -200, -50]) cube([400, 500, 300]); } else todo();')
+    (SALIDA / "casita.scad").write_text("\n".join(S) + "\n")
+
+
+def _vigas(g):
+    """Vigas de encadenado: [(nombre, x0, x1, y0, y1, z de abajo)]; arriba siguen la pendiente zt(y)."""
+    W, D, e = g["W"], g["D"], g["e"]
+    return [("frente", 0, W, 0, e, g["zm"]), ("fondo", 0, W, D - e, D, g["zmb"]),
+            ("izq", 0, e, 0, D, g["zmb"]), ("der", W - e, W, 0, D, g["zmb"])]
+
+
+def _correas(c, g):
+    """Posición y (centro) de las correas: una sobre la viga del frente, una sobre la del fondo y el resto entre medio."""
+    D, e, n = g["D"], g["e"], c["correas"]
+    return [e / 2 + i * (D - e) / (n - 1) for i in range(n)]
+
+
+def _techo(c, g):
+    W, D, e, r = g["W"], g["D"], g["e"], g["r"]
+    zt = g["zt"]
+    px0, px1, pz0, pz1 = g["puerta"]
+    lx0, lx1, ly0, ly1 = g["losa"]
+    xd, zd, rd = g["desague"]
+    cb, chh = c["correa"]
+    t = 2
+    S = ["// 6. encofrado (costados de las vigas) y armadura; 7. hormigón, correas y aislante; 8. chapa; 9. terminaciones"]
+    for nom, x0, x1, y0, y1, zb in _vigas(g):
+        # encofrado: tablas a los dos costados
+        if nom in ("frente", "fondo"):
+            for yy in (y0 - t, y1):
+                S.append(f"if (paso == 6) color(col(6, C_MAD)) prisma({x0 - t}, {x1 + t}, {yy}, {yy + t}, {zb - 2}, 1);")
+        else:
+            for xx in (x0 - t, x1):
+                S.append(f"if (paso == 6) color(col(6, C_MAD)) prisma({xx}, {xx + t}, {y0}, {y1}, {zb - 2}, 1);")
+        # hormigón
+        S.append(f"if (paso >= 7) color(col(7, C_HORM)) prisma({x0}, {x1}, {y0}, {y1}, {zb});")
+        # armadura: 4 Ø8 + estribos
+        for a in (2.5, (x1 - x0 if nom in ("izq", "der") else y1 - y0) - 2.5):
+            if nom in ("frente", "fondo"):
+                ym = y0 + a
+                S.append(f"barra(6, [2, {ym}, {zb + 2.5}], [{W - 2}, {ym}, {zb + 2.5}], 6);")
+                S.append(f"barra(6, [2, {ym}, {zt(ym) - 2.5:.2f}], [{W - 2}, {ym}, {zt(ym) - 2.5:.2f}], 6);")
             else:
-                S.append(f"barra(6, [{u0}, {t}, {w0}], [{u1}, {t}, {w1}]);")
-    mp = c["malla_paso"]
-    y = ly0 + 3
-    while y <= ly1 - 3:
-        S.append(f"barra(6, [{lx0 + 3}, {y}, {zv + 3}], [{lx1 - 3}, {y}, {zv + 3}]);")
-        y += mp
+                xm = x0 + a
+                S.append(f"barra(6, [{xm}, 2, {zb + 2.5}], [{xm}, {D - 2}, {zb + 2.5}], 6);")
+                S.append(f"barra(6, [{xm}, 2, {zt(2) - 2.5:.2f}], [{xm}, {D - 2}, {zt(D - 2) - 2.5:.2f}], 6);")
+        for u in range(6, int(W) - 5, c["estribo_paso"]):
+            if nom in ("frente", "fondo"):
+                za, zb2 = zb + 1.5, zt(y0 + e / 2) - 1.5
+                for (pa, pb) in (((u, y0 + 1.5, za), (u, y1 - 1.5, za)), ((u, y0 + 1.5, zb2), (u, y1 - 1.5, zb2)),
+                                 ((u, y0 + 1.5, za), (u, y0 + 1.5, zb2)), ((u, y1 - 1.5, za), (u, y1 - 1.5, zb2))):
+                    S.append(f"barra(6, [{pa[0]}, {pa[1]}, {pa[2]:.2f}], [{pb[0]}, {pb[1]}, {pb[2]:.2f}], 6);")
+            else:
+                za, zb2 = zb + 1.5, zt(u) - 1.5
+                for (pa, pb) in (((x0 + 1.5, u, za), (x1 - 1.5, u, za)), ((x0 + 1.5, u, zb2), (x1 - 1.5, u, zb2)),
+                                 ((x0 + 1.5, u, za), (x0 + 1.5, u, zb2)), ((x1 - 1.5, u, za), (x1 - 1.5, u, zb2))):
+                    S.append(f"barra(6, [{pa[0]}, {pa[1]}, {pa[2]:.2f}], [{pb[0]}, {pb[1]}, {pb[2]:.2f}], 6);")
+    # anclajes (varilla roscada) para las correas
+    yc = _correas(c, g)
+    anc = []
+    for y in (yc[0], yc[-1]):
+        anc += [(x, y) for x in (20, W / 2, W - 20)]
+    for y in yc[1:-1]:
+        anc += [(e / 2, y), (W - e / 2, y)]
+    for x, y in anc:
+        S.append(f"if (paso >= 6 && paso <= 7) color(\"#555\") translate([{x}, {y}, {zt(y) - 6:.2f}]) "
+                 f"cylinder(h = {chh + 6.5}, r = 0.5);")
+    # correas (perfil C) y aislante entre correas
+    for y in yc:
+        S.append(f"if (paso >= 7) color(col(7, \"#9aa3a8\")) placa({lx0}, {lx1}, {y - cb / 2}, {y + cb / 2}, 0, {chh});")
+    for a, b in ((yc[i] + cb / 2, yc[i + 1] - cb / 2) for i in range(len(yc) - 1)):
+        S.append(f"if (paso >= 7) color(col(7, C_EPS)) placa(0, {W}, {a}, {b}, 0, {c['aislante']});")
+    # chapa trapezoidal
+    paso_o, alto_o = c["chapa_onda"]
+    S.append(f"if (paso >= 8) color(col(8, C_CHAPA)) {{ placa({lx0}, {lx1}, {ly0}, {ly1}, {chh}, 0.3);")
     x = lx0 + 3
-    while x <= lx1 - 3:
-        S.append(f"barra(6, [{x}, {ly0 + 3}, {zv + 3.8}], [{x}, {ly1 - 3}, {zv + 3.8}]);")
-        x += mp
-    x = lx0 + 3
-    while x <= lx1 - 3:
-        S.append(f"barra(6, [{x}, {ly0 + 3}, {zl - 2.5}], [{x}, {e + 40}, {zl - 2.5}]);")
-        x += mp
-    # 7. hormigón: viga de encadenado + losa
-    S.append(f"if (paso >= 7) color(col(7, C_HORM)) {{ difference() {{ translate([0, 0, {zm}]) cube([{W}, {D}, {zv - zm}]);")
-    S.append(f"  translate([{e}, {e}, {zm - 1}]) cube([{W - 2 * e}, {D - 2 * e}, {zv - zm + 2}]); }}")
-    S.append(f"  translate([{lx0}, {ly0}, {zv}]) cube([{lx1 - lx0}, {ly1 - ly0}, {zl - zv}]); }}")
-    # 8. revoques, carpeta de pendiente, membrana, pintura
-    r = g["r"]
-    S.append(f"if (paso >= 8) color(col(8, C_REV)) difference() {{ translate([{-r}, {-r}, 0]) cube([{W + 2 * r}, {D + 2 * r}, {zv}]);")
-    S.append(f"  translate([0, 0, -1]) cube([{W}, {D}, {zv + 2}]);")
+    while x + 6 <= lx1:
+        S.append(f"  placa({x:.1f}, {x + 5:.1f}, {ly0}, {ly1}, {chh + 0.2}, {alto_o});")
+        x += paso_o
+    S.append("}")
+    # 9. revoques y pintura
+    S.append(f"if (paso >= 9) color(col(9, C_REV)) difference() {{ prisma({-r}, {W + r}, {-r}, {D + r}, 0);")
+    S.append(f"  translate([0, 0, -1]) cube([{W}, {D}, 300]);")
     S.append(f"  translate([{px0}, -5, {pz0}]) cube([{px1 - px0}, 10, {pz1 - pz0}]);")
     S.append(f"  translate([{xd}, -5, {zd}]) rotate([-90, 0, 0]) cylinder(h = 10, r = {rd});")
     for mu, a, b in g["vent"]:
         (vx, vy, vz), (sx, sy, sz) = vent_caja(g, mu, a, b, 5)
         S.append(f"  translate([{vx}, {vy}, {vz}]) cube([{sx}, {sy}, {sz}]);")
     S.append("}")
-    S.append(f"if (paso >= 8) color(col(8, C_INT)) difference() {{ translate([{e}, {e}, {g['z_carpeta']}]) "
-             f"cube([{W - 2 * e}, {D - 2 * e}, {zv - g['z_carpeta']}]);")
-    S.append(f"  translate([{e + r}, {e + r}, 0]) cube([{W - 2 * e - 2 * r}, {D - 2 * e - 2 * r}, {zv + 2}]);")
+    S.append(f"if (paso >= 9) color(col(9, C_INT)) difference() {{ prisma({e}, {W - e}, {e}, {D - e}, {g['z_carpeta']});")
+    S.append(f"  translate([{e + r}, {e + r}, 0]) cube([{W - 2 * e - 2 * r}, {D - 2 * e - 2 * r}, 300]);")
     S.append(f"  translate([{px0}, -5, {pz0}]) cube([{px1 - px0}, 40, {pz1 - pz0}]);")
     for mu, a, b in g["vent"]:
         (vx, vy, vz), (sx, sy, sz) = vent_caja(g, mu, a, b, 5)
         S.append(f"  translate([{vx}, {vy}, {vz}]) cube([{sx}, {sy}, {sz}]);")
     S.append("}")
-    # revoque de las mochetas (jambas), dintel y umbral de la puerta, y de las ventilaciones
-    S.append(f"if (paso >= 8) color(col(8, C_REV)) {{ translate([{px0}, -{r}, {pz0}]) cube([{r}, {e + 2 * r}, {pz1 - pz0}]);")
+    S.append(f"if (paso >= 9) color(col(9, C_REV)) {{ translate([{px0}, -{r}, {pz0}]) cube([{r}, {e + 2 * r}, {pz1 - pz0}]);")
     S.append(f"  translate([{px1 - r}, -{r}, {pz0}]) cube([{r}, {e + 2 * r}, {pz1 - pz0}]);")
     S.append(f"  translate([{px0}, -{r}, {pz1 - r}]) cube([{px1 - px0}, {e + 2 * r}, {r}]);")
     S.append(f"  translate([{px0}, -{r}, {pz0}]) cube([{px1 - px0}, {e + 2 * r}, {r}]);")
     for mu, a, b in g["vent"]:
         (vx, vy, vz), (sx, sy, sz) = vent_caja(g, mu, a, b, r)
         S.append(f"  translate([{vx}, {vy}, {vz}]) cube([{sx}, {sy}, 0.6]);")
-        if mu in ("frente", "fondo"):
-            S.append(f"  translate([{vx}, {vy}, {vz}]) cube([0.6, {sy}, {sz}]);")
-            S.append(f"  translate([{vx + sx - 0.6}, {vy}, {vz}]) cube([0.6, {sy}, {sz}]);")
-        else:
-            S.append(f"  translate([{vx}, {vy}, {vz}]) cube([{sx}, 0.6, {sz}]);")
-            S.append(f"  translate([{vx}, {vy + sy - 0.6}, {vz}]) cube([{sx}, 0.6, {sz}]);")
+        S.append(f"  translate([{vx}, {vy}, {vz}]) cube([0.6, {sy}, {sz}]);")
+        S.append(f"  translate([{vx + sx - 0.6}, {vy}, {vz}]) cube([0.6, {sy}, {sz}]);")
     S.append("}")
-    S.append(f"if (paso >= 8) color(col(8, C_MEMB)) hull() {{ translate([{lx0}, {ly0}, {zl}]) cube([{lx1 - lx0}, 0.1, {pa[0]}]);")
-    S.append(f"  translate([{lx0}, {ly1 - 0.1}, {zl}]) cube([{lx1 - lx0}, 0.1, {pa[1]}]); }}")
-    S.append("}")
-    S.append('if (corte) intersection() { todo(); color("#6f6a62") translate([cx, -200, -50]) cube([400, 500, 300]); } else todo();')
-    (SALIDA / "casita.scad").write_text("\n".join(S) + "\n")
-
-
-def _encofrado(c, g):
-    W, D, e, FZ, zm, zv, zl = g["W"], g["D"], g["e"], g["FZ"], g["zm"], g["zv"], g["zl"]
-    lx0, lx1, ly0, ly1 = g["losa"]
-    t = 2
-    S = ["// encofrado (paso 6 y 7)"]
-    b = lambda pos, tam: S.append(f"caja(6, [{pos[0]}, {pos[1]}, {pos[2]}], [{tam[0]}, {tam[1]}, {tam[2]}], C_MAD, 7);")  # noqa: E731
-    b((e, e, zm), (W - 2 * e, t, zv - zm))                       # costados interiores de la viga
-    b((e, D - e - t, zm), (W - 2 * e, t, zv - zm))
-    b((e, e + t, zm), (t, D - 2 * e - 2 * t, zv - zm))
-    b((W - e - t, e + t, zm), (t, D - 2 * e - 2 * t, zv - zm))
-    b((e + t, e + t, zv - t), (W - 2 * e - 2 * t, D - 2 * e - 2 * t, t))   # fondo de losa (adentro)
-    b((-t, -t, zm), (W + 2 * t, t, zv - zm - t))                 # costados exteriores de la viga
-    b((-t, D, zm), (W + 2 * t, t, zv - zm - t))
-    b((-t, 0, zm), (t, D, zv - zm - t))
-    b((W, 0, zm), (t, D, zv - zm - t))
-    b((lx0, ly0, zv - t), (lx1 - lx0, -ly0 - t, t))              # fondo de aleros
-    b((lx0, D + t, zv - t), (lx1 - lx0, ly1 - D - t, t))
-    b((lx0, -t, zv - t), (-lx0 - t, D + 2 * t, t))
-    b((W + t, -t, zv - t), (lx1 - W - t, D + 2 * t, t))
-    b((lx0 - t, ly0 - t, zv - t), (lx1 - lx0 + 2 * t, t, zl - zv + t + 1))   # tablas de borde
-    b((lx0 - t, ly1, zv - t), (lx1 - lx0 + 2 * t, t, zl - zv + t + 1))
-    b((lx0 - t, ly0, zv - t), (t, ly1 - ly0, zl - zv + t + 1))
-    b((lx1, ly0, zv - t), (t, ly1 - ly0, zl - zv + t + 1))
-    for yy in (e + 25, D - e - 30):                               # tirantes y puntales interiores
-        b((e + t, yy, zv - t - 7.5), (W - 2 * e - 2 * t, 5, 7.5))
-        for xx in (e + 22, W - e - 28):
-            S.append(f"if (paso >= 6 && paso <= 7) color(col(6, C_MAD)) translate([{xx + 2.5}, {yy + 2.5}, {FZ}]) "
-                     f"cylinder(h = {zv - t - 7.5 - FZ}, r = 3);")
-    for yy in (ly0 + 6, ly1 - 9):                                 # tirantes y puntales de los aleros
-        b((lx0, yy, zv - t - 7.5), (lx1 - lx0, 5, 7.5))
-        for xx in (lx0 + 15, lx1 - 20):
-            z0 = 7 if yy < 0 else 0
-            S.append(f"if (paso >= 6 && paso <= 7) color(col(6, C_MAD)) translate([{xx + 2.5}, {yy + 2.5}, {z0}]) "
-                     f"cylinder(h = {zv - t - 7.5 - z0}, r = 3);")
     return S
 
 
@@ -300,11 +309,12 @@ VISTAS = [
     ("paso3.png", 3, False, False, "330,-270,260,71,60,10"),
     ("paso4.png", 4, False, False, "350,-300,280,71,71,40"),
     ("paso5.png", 5, False, False, "350,-300,300,71,71,50"),
-    ("paso6.png", 6, False, False, "370,-330,330,71,71,60"),
-    ("paso7.png", 7, False, False, "370,-330,330,71,71,60"),
-    ("casita_frente.png", 8, True, False, "380,-340,280,71,71,55"),
-    ("casita_fondo.png", 8, True, False, "-230,450,260,71,71,55"),
-    ("casita_corte.png", 8, True, True, "-260,-260,230,90,71,50"),
+    ("paso6.png", 6, False, False, "360,-320,320,71,71,60"),
+    ("paso7.png", 7, False, False, "360,-320,330,71,71,60"),
+    ("paso8.png", 8, False, False, "370,-330,330,71,71,60"),
+    ("casita_frente.png", 9, True, False, "380,-340,280,71,71,55"),
+    ("casita_fondo.png", 9, True, False, "-230,450,260,71,71,55"),
+    ("casita_corte.png", 9, True, True, "-260,-260,230,90,71,50"),
 ]
 
 
@@ -347,22 +357,25 @@ def _hatch_rect(ax, x, y, w, hh, fc, hatch=None, lw=0.6, ec="k", z=1):
     ax.add_patch(Rectangle((x, y), w, hh, fc=fc, ec=ec, lw=lw, hatch=hatch, zorder=z))
 
 
+def zA_txt(g, c):
+    return g["zA"] + c["correa"][1] + 32
+
+
 def planos(c, g):
     W, D, e, r, h = g["W"], g["D"], g["e"], g["r"], g["h"]
-    FZ, FZf, zm, zv, zl = g["FZ"], g["FZf"], g["zm"], g["zv"], g["zl"]
+    FZ, FZf, zm = g["FZ"], g["FZf"], g["zm"]
     px0, px1, pz0, pz1 = g["puerta"]
     lx0, lx1, ly0, ly1 = g["losa"]
     xd, zd, rd = g["desague"]
     ci, ca = c["cimiento_ancho"], c["cimiento_alto"]
     ce = e / 2 - ci / 2
-    pa = c["pendiente_techo"]
     fig = plt.figure(figsize=(11.7, 8.0))
     a1 = fig.add_axes([0.01, 0.05, 0.40, 0.86])
     a2 = fig.add_axes([0.43, 0.49, 0.56, 0.41])
     a3 = fig.add_axes([0.43, 0.02, 0.56, 0.45])
     # ---------- PLANTA (corte a 50 cm)
     a1.add_patch(Rectangle((lx0, ly0), lx1 - lx0, ly1 - ly0, fc="none", ec="#888", lw=0.7, ls="--"))
-    a1.text(lx1 - 2, ly0 + 2, "borde de la losa (alero)", fontsize=6, color="#777", ha="right", va="bottom")
+    a1.text(lx1 - 2, ly0 + 2, "borde de la chapa (alero)", fontsize=6, color="#777", ha="right", va="bottom")
     a1.add_patch(Rectangle((ce, ce), W - 2 * ce, D - 2 * ce, fc="none", ec="#999", lw=0.5, ls=":"))
     a1.add_patch(Rectangle((ce + ci, ce + ci), W - 2 * ce - 2 * ci, D - 2 * ce - 2 * ci, fc="none", ec="#999", lw=0.5, ls=":"))
     _hatch_rect(a1, 0, -c["vereda_fondo"], W, c["vereda_fondo"], HORM, lw=0.5)
@@ -413,92 +426,119 @@ def planos(c, g):
     ax.add_patch(MPoly([(e, g["z_carpeta"]), (D - e, g["z_carpeta"]), (D - e, FZ), (e, FZf)], closed=True,
                        fc="#9d9a92", ec="k", lw=0.5))
     # muro del frente cortado por la puerta: abajo del umbral y arriba del dintel
-    zc = g["zc"]
+    zc, zmb, zt = g["zc"], g["zmb"], g["zt"]
+    cb, chh = c["correa"]
+    po, ao = c["chapa_onda"]
     xs = px0 + 20                                          # el corte A-A pasa por acá
     _hatch_rect(ax, 0, 0, e, pz0, LAD, hatch="////")
     _hatch_rect(ax, 0, pz1, e, zm - pz1, HUE, hatch="||")
     _hatch_rect(ax, D - e, 0, e, zc, LAD, hatch="////")
     vf = [(a, b) for mu, a, b in g["vent"] if mu == "fondo" and a <= xs <= b]
-    _hatch_rect(ax, D - e, zc, e, (g["zv0"] - g["j"] if vf else zm) - zc, HUE, hatch="||")
+    (_, _, zvf), _ = vent_caja(g, "fondo", 0, 1, 0)
+    _hatch_rect(ax, D - e, zc, e, (zvf - g["j"] if vf else zmb) - zc, HUE, hatch="||")
     if vf:
-        ax.plot([D - e / 2, D - e / 2], [g["zv0"], g["zv0"] + g["vent_alto"]], color="#555", lw=1.2, ls=":")
-        ax.annotate("ventilación\ncon malla", (D - e / 2, g["zv0"] + g["vent_alto"] / 2), (D + 32, zm - 14),
+        ax.plot([D - e / 2, D - e / 2], [zvf, zvf + g["vent_alto"]], color="#555", lw=1.2, ls=":")
+        ax.annotate("ventilación\ncon malla", (D - e / 2, zvf + g["vent_alto"] / 2), (D + 32, zmb - 8),
                     fontsize=6.5, arrowprops=dict(arrowstyle="->", lw=0.6))
-    for y0 in (0, D - e):
-        _hatch_rect(ax, y0, zm, e, zv - zm, HORM, hatch="..")
-    _hatch_rect(ax, ly0, zv, ly1 - ly0, zl - zv, HORM, hatch="..")
-    ax.add_patch(MPoly([(ly0, zl), (ly1, zl), (ly1, zl + pa[1]), (ly0, zl + pa[0])], closed=True, fc="#f4f4f0",
-                       ec="k", lw=0.5))
-    for y0, z0, z1 in ((-r, 0, pz0), (-r, pz1, zv), (e, FZf, pz0), (e, pz1, zv), (D - e, FZ, zv), (D, 0, zv)):
-        ax.add_patch(Rectangle((y0, z0), r, z1 - z0, fc=REV, ec="k", lw=0.3))
-    for (y0, y1) in ((2.5, e - 2.5),):
-        for zz in (zm + 2.5, zv - 2.5):
-            for yy in (2.5, e - 2.5, D - 2.5, D - e + 2.5):
+    for y0, y1, zb in ((0, e, zm), (D - e, D, zmb)):          # vigas de encadenado (arriba con pendiente)
+        ax.add_patch(MPoly([(y0, zb), (y1, zb), (y1, zt(y1)), (y0, zt(y0))], closed=True, fc=HORM, ec="k",
+                           lw=0.6, hatch=".."))
+        for yy in (y0 + 2.5, y1 - 2.5):
+            for zz in (zb + 2.5, zt(yy) - 2.5):
                 ax.add_patch(Circle((yy, zz), 0.8, color="k", zorder=5))
-    ax.plot([ly0 + 3, ly1 - 3], [zv + 3, zv + 3], color="k", lw=0.8)
-    ax.plot([ly0 + 3, e + 40], [zl - 2.5, zl - 2.5], color="k", lw=0.8)
+    for y0, z0, z1 in ((-r, 0, pz0), (-r, pz1, zt(0)), (e, FZf, pz0), (e, pz1, zt(e)), (D - e - r, FZ, zt(D - e)),
+                       (D, 0, zt(D))):
+        ax.add_patch(Rectangle((y0, z0), r, z1 - z0, fc=REV, ec="k", lw=0.3))
     for yy in (3, e - 3):
         ax.add_patch(Circle((yy, pz1 + 0.5), 0.8, color="k", zorder=5))
-    ax.annotate(f"losa H°A° {g['zl'] - g['zv']:g} cm, malla Ø6 c/{c['malla_paso']}\n+ carpeta con pendiente + membrana blanca",
-                ((ly0 + ly1) / 2, zl + 2), ((ly0 + ly1) / 2 - 10, zl + 30), fontsize=6.5,
-                arrowprops=dict(arrowstyle="->", lw=0.6))
-    ax.annotate(f"viga de encadenado {e:g}×{g['zv'] - g['zm']:g}\n4 Ø8 + estribos Ø6 c/20", (D - e / 2, zm + 5), (D + 32, zm + 18),
+    # techo: correas, aislante, chapa
+    yc = _correas(c, g)
+    for y in yc:
+        ax.add_patch(Rectangle((y - cb / 2, zt(y)), cb, chh, fc="#c9cfd3", ec="k", lw=0.6, zorder=4))
+    for a, b in ((yc[i] + cb / 2, yc[i + 1] - cb / 2) for i in range(len(yc) - 1)):
+        ax.add_patch(MPoly([(a, zt(a)), (b, zt(b)), (b, zt(b) + c["aislante"]), (a, zt(a) + c["aislante"])],
+                           closed=True, fc="#fbfbf6", ec="k", lw=0.5, hatch="ooo", zorder=3))
+    ax.add_patch(MPoly([(ly0, zt(ly0) + chh), (ly1, zt(ly1) + chh), (ly1, zt(ly1) + chh + ao),
+                        (ly0, zt(ly0) + chh + ao)], closed=True, fc="#e6e9eb", ec="k", lw=0.7, zorder=4))
+    ym = (yc[0] + yc[1]) / 2
+    ax.annotate("", (ly0 + 6, zt(ly0 + 6) + chh - 2.5), (ly1 - 4, zt(ly1 - 4) + chh - 2.5),
+                arrowprops=dict(arrowstyle="->", color="#c0392b", lw=1.1, connectionstyle="arc3,rad=0"))
+    ax.annotate(f"chapa trapezoidal blanca o cincalum\nsobre correas perfil C {chh * 10:g}×{cb * 10:g}",
+                ((ly0 + ly1) / 2 + 15, zt((ly0 + ly1) / 2 + 15) + chh + ao), ((ly0 + ly1) / 2 - 20, zA_txt(g, c)),
                 fontsize=6.5, arrowprops=dict(arrowstyle="->", lw=0.6))
-    ax.annotate("dintel 2 Ø8\nen la junta", (e / 2, pz1 + 1), (-75, pz1 + 10), fontsize=6.5,
+    ax.annotate(f"telgopor {c['aislante'] * 10:g} mm entre correas\n(aislante); arriba, cámara de aire:\n"
+                "entra por atrás y sale por\nadelante (flecha roja)",
+                (ym, zt(ym) + 1), (-97, zt(0) - 14), fontsize=6.5, arrowprops=dict(arrowstyle="->", lw=0.6))
+    ax.annotate(f"viga de encadenado {e:g} × {c['viga_alto']:g}\n(más alta a los costados)\n4 Ø8 + estribos Ø6 c/{c['estribo_paso']}\n"
+                "con anclajes para las correas", (D - e / 2, zmb + 4), (D + 32, zmb + 14),
+                fontsize=6.5, arrowprops=dict(arrowstyle="->", lw=0.6))
+    ax.annotate("dintel 2 Ø8\nen la junta", (e / 2, pz1 + 1), (-75, pz1 - 22), fontsize=6.5,
                 arrowprops=dict(arrowstyle="->", lw=0.6))
     ax.annotate(f"muro de ladrillo hueco 12 cm\nsobre {g['nc']} hiladas de ladrillo común\nrevoque hidrófugo 1,5 cm",
-                (D - e / 2, 55), (D + 32, 40),
-                fontsize=6.5, arrowprops=dict(arrowstyle="->", lw=0.6))
+                (D - e / 2, 45), (D + 32, 30), fontsize=6.5, arrowprops=dict(arrowstyle="->", lw=0.6))
     ax.annotate("carpeta alisada con hidrófugo\ncontrapiso 7 cm\nrelleno compactado", (D / 2 + 20, FZ - 2),
                 (D / 2 - 10, -36), fontsize=6.5, arrowprops=dict(arrowstyle="->", lw=0.6))
     ax.annotate(f"cimiento de H° ciclópeo {ci:g}×{ca:g}", (D - ce - ci / 2, -ca / 2), (D + 32, -30), fontsize=6.5,
                 arrowprops=dict(arrowstyle="->", lw=0.6))
-    ax.annotate("goteo", (ly1, zv), (ly1 + 4, zv - 14), fontsize=6.5, color="#2471a3",
+    ax.annotate("goteo", (ly1, zt(ly1) + chh), (ly1 + 5, zt(ly1) - 6), fontsize=6.5, color="#2471a3",
                 arrowprops=dict(arrowstyle="<-", color="#2471a3", lw=0.8))
-    cota(ax, (e + r, FZ), (e + r, zv), 0, None)
-    ax.texts[-1].remove()
-    cota(ax, (D / 2, FZ), (D / 2, zv), 0, f"{g['libre']:g} libre", fs=7.5)
-    cota(ax, (0, 0), (0, FZ), 0, None)
-    ax.texts[-1].remove()
+    lf, lb_ = g["libre"]
+    cota(ax, (e + r + 14, FZ), (e + r + 14, zt(e + r + 14)), 0, f"{lf:.0f} libre", fs=7)
+    cota(ax, (D - e - r - 14, FZ), (D - e - r - 14, zt(D - e - r - 14)), 0, f"{lb_:.0f}", fs=7)
     cota(ax, (-r, pz0), (-r, pz1), 9, f"{pz1 - pz0 - 2 * r:g}", fs=7)
     cota(ax, (e + r, FZf), (e + r, pz0), -6, f"{pz0 - FZf:g}", fs=7)
     ax.text(e + r + 9, (FZf + pz0) / 2 + 3, "umbral", fontsize=6, va="bottom")
     cota(ax, (D + r, 0), (D + r, FZ), -8, f"{FZ:g}", fs=7)
-    cota(ax, (D + r, 0), (D + r, zl + pa[1]), -20, f"{zl + pa[1]:g}", fs=7.5)
-    cota(ax, (ly0, zl + 6), (0, zl + 6), 4, f"{-ly0:g}", fs=6.5)
-    cota(ax, (D, zl + 6), (ly1, zl + 6), 4, f"{ly1 - D:g}", fs=6.5)
+    htot = zt(ly0) + chh + ao
+    cota(ax, (ly0, 0), (ly0, htot), 8, f"{htot:.0f}", fs=7.5)
+    cota(ax, (ly0, htot + 5), (0, htot + 5), 4, f"{-ly0:g}", fs=6.5)
+    cota(ax, (D, zt(D) + chh + ao + 5), (ly1, zt(ly1) + chh + ao + 5), 4, f"{ly1 - D:g}", fs=6.5)
+    ax.text(D / 2, zt(D / 2) + chh + ao + 6, f"pendiente {g['s'] * 100:.0f} %", ha="center", fontsize=6.5,
+            rotation=-math.degrees(math.atan(g["s"])))
     ax.set_title("CORTE A-A (frente a la izquierda)", fontsize=10, loc="left", weight="bold")
     ax.set_xlim(-100, D + 125)
-    ax.set_ylim(-42, zl + 38)
+    ax.set_ylim(-42, htot + 22)
     # ---------- VISTA DE FRENTE
     ax = a3
     ax.add_patch(Rectangle((-80, -14), W + 160, 14, fc=TIE, ec="none", zorder=0))
     _hatch_rect(ax, 0, 0, W, 7, HORM, lw=0.5)
-    _hatch_rect(ax, -r, 7, W + 2 * r, zv - 7, REV, lw=0.8)
+    _hatch_rect(ax, -r, 7, W + 2 * r, zt(-r) - 7, REV, lw=0.8)
     ax.add_patch(Rectangle((px0 + r, pz0 + r), px1 - px0 - 2 * r, pz1 - pz0 - 2 * r, fc="#3a3530", ec="k", lw=0.6, zorder=3))
     ax.add_patch(Circle((xd, zd), rd, fc="#888", ec="k", lw=0.5, zorder=3))
     for mu, a, b in g["vent"]:
         if mu == "frente":
-            ax.add_patch(Rectangle((a + r, g["zv0"] + r), b - a - 2 * r, g["vent_alto"] - 2 * r, fc="#666", ec="k",
+            (_, _, zv0), _ = vent_caja(g, mu, a, b, 0)
+            ax.add_patch(Rectangle((a + r, zv0 + r), b - a - 2 * r, g["vent_alto"] - 2 * r, fc="#666", ec="k",
                                    lw=0.5, hatch="++", zorder=3))
-            ax.text((a + b) / 2, g["zv0"] - 3, "ventilación", fontsize=6.5, ha="center", va="top", zorder=4)
-    _hatch_rect(ax, lx0, zv, lx1 - lx0, zl - zv, HORM, lw=0.6)
-    _hatch_rect(ax, lx0, zl, lx1 - lx0, pa[0], "#f7f7f4", lw=0.6)
+            ax.text((a + b) / 2, zv0 - 3, "ventilación", fontsize=6.5, ha="center", va="top", zorder=4)
+    _hatch_rect(ax, lx0, zt(yc[0]), lx1 - lx0, chh, "#c9cfd3", lw=0.6)
+    zch = zt(ly0) + chh
+    xs_ = [lx0]
+    zs_ = [zch]
+    x = lx0 + 3
+    while x + 6 <= lx1:
+        xs_ += [x, x + 0.5, x + 4.5, x + 5]
+        zs_ += [zch, zch + ao, zch + ao, zch]
+        x += po
+    xs_ += [lx1]
+    zs_ += [zch]
+    ax.fill_between(xs_, [zch - 0.4] * len(xs_), zs_, color="#e6e9eb", ec="k", lw=0.6)
+    ax.text(lx1 + 2, zt(yc[0]) + chh / 2, "correa", fontsize=6, va="center")
     cota(ax, (0, 0), (W, 0), -10, f"{W:g} (+ revoque)")
-    cota(ax, (lx0, zl + pa[0]), (lx1, zl + pa[0]), 7, f"losa {lx1 - lx0:g}")
+    cota(ax, (lx0, zch + ao), (lx1, zch + ao), 7, f"chapa {lx1 - lx0:g}")
     cota(ax, (px0 + r, pz1), (px1 - r, pz1), 5, f"{px1 - px0 - 2 * r:g}", fs=7)
     cota(ax, (px1 - r, pz0 + r), (px1 - r, pz1 - r), -6, f"{pz1 - pz0 - 2 * r:g}", fs=7)
-    cota(ax, (W + r, 0), (W + r, zl + pa[0]), -14, f"{zl + pa[0]:g}")
+    cota(ax, (W + r, 0), (W + r, zch + ao), -16, f"{zch + ao:.0f}")
     ax.text(xd + 6, zd - 1, "desagüe", fontsize=6.5, va="center")
     ax.text(W / 2 + 20, 3.5, "vereda", fontsize=6.5, va="center")
     ax.set_title("VISTA DE FRENTE", fontsize=10, loc="left", weight="bold")
     ax.set_xlim(-60, W + 60)
-    ax.set_ylim(-26, zl + 22)
+    ax.set_ylim(-26, zch + ao + 18)
     for a in (a1, a2, a3):
         a.set_aspect("equal")
         a.axis("off")
     fig.suptitle(f"Casita de ladrillo para perro — interior {g['interior']:g} × {g['interior']:g} cm terminado, "
-                 f"{g['libre']:g} cm de alto libre · medidas en cm", fontsize=11)
+                 f"{g['libre'][0]:.0f} cm de alto libre adelante y {g['libre'][1]:.0f} atrás · medidas en cm", fontsize=11)
     fig.savefig(SALIDA / "planos.png", dpi=170)
     plt.close(fig)
 
@@ -535,45 +575,50 @@ def empaquetar(piezas, largo=1200):
 
 
 def computo(c, g, L_):
-    W, D, e, r = g["W"], g["D"], g["e"], g["r"]
+    W, D, e, r, FZ = g["W"], g["D"], g["e"], g["r"], g["FZ"]
+    zt, zm, zmb, zc = g["zt"], g["zm"], g["zmb"], g["zc"]
     lx0, lx1, ly0, ly1 = g["losa"]
     px0, px1, pz0, pz1 = g["puerta"]
     m = lambda x: x / 100                                                   # noqa: E731
     P = m(g["perim_eje"])
     ib = m(g["interior_bruto"])
+    le = m(W - e)                                                           # largo de cada muro por el eje
     a_puerta = m(px1 - px0) * m(pz1 - pz0)
     a_vent = sum(m(b - a) for _, a, b in g["vent"]) * m(g["vent_alto"])
-    losa_m2 = m(lx1 - lx0) * m(ly1 - ly0)
     q = {}
     q["excavacion"] = P * m(c["cimiento_ancho"]) * m(c["cimiento_alto"])
     q["ciclopeo"] = q["excavacion"]
-    q["muro12"] = P * m(g["zc"])                                            # ladrillo común
-    q["muro_hueco"] = P * m(g["zm"] - g["zc"]) - a_puerta - a_vent
+    q["muro12"] = P * m(zc)                                                 # ladrillo común
+    q["muro_hueco"] = le * m(zm - zc) + 3 * le * m(zmb - zc) - a_puerta - a_vent
     q["contrapiso_int"] = ib * ib
     q["vereda"] = m(W) * m(c["vereda_fondo"])
-    q["revoque_int"] = 4 * ib * m(g["zv"] - g["FZ"]) - a_puerta + 2 * (m(px1 - px0) + m(pz1 - pz0)) * m(e)
-    q["revoque_ext"] = 4 * m(W) * m(g["zv"]) - a_puerta - a_vent + 2 * (m(lx1 - lx0) + m(ly1 - ly0)) * m(g["zl"] - g["zv"]) \
-        + (losa_m2 - m(W) * m(D))
-    q["hormigon"] = P * m(e) * m(g["zv"] - g["zm"]) + losa_m2 * m(g["zl"] - g["zv"])
-    q["losa_m2"] = losa_m2
-    q["carpeta_techo_cm"] = sum(c["pendiente_techo"]) / 2
+    q["revoque_int"] = ib * (m(zt(e) - FZ) + m(zt(D - e) - FZ) + 2 * m(zt(D / 2) - FZ)) - a_puerta \
+        + 2 * (m(px1 - px0) + m(pz1 - pz0)) * m(e)
+    q["revoque_ext"] = m(W) * (m(zt(0)) + m(zt(D))) + 2 * m(D) * m(zt(D / 2)) - a_puerta - a_vent
+    # vigas de encadenado (adelante, atrás y las dos de los costados, más altas por la pendiente)
+    hf, hb_, hl = zt(e / 2) - zm, zt(D - e / 2) - zmb, zt(D / 2) - zmb
+    q["hormigon"] = m(W) * m(e) * (m(hf) + m(hb_)) + 2 * m(e) * m(D - 2 * e) * m(hl)
+    q["encofrado_m2"] = 2 * m(W) * (m(hf) + m(hb_)) + 4 * m(D) * m(hl)
     q["ladrillos"] = sum(1 for x in L_ if x[7] == "comun")
     q["huecos"] = sum(1 for x in L_ if x[7] == "hueco")
-    # acero
-    lv = 4 * (W - 4)
-    p8 = [W - 4] * 16 + [80] * 8 + [c["dintel_largo"]] * 2                 # viga: 4 barras por lado + escuadras
-    n_est = 4 * len(range(6, int(W) - 5, c["estribo_paso"]))
-    mp = c["malla_paso"]
-    nx = int((ly1 - ly0 - 6) // mp) + 1
-    ny = int((lx1 - lx0 - 6) // mp) + 1
-    p6 = [2 * (e - 4) * 2 + 10] * n_est + [lx1 - lx0 - 6] * nx + [ly1 - ly0 - 6] * ny + [e + 40 - ly0 - 3] * ny
+    # acero: 4 Ø8 por viga + escuadras en las esquinas + dintel; estribos Ø6
+    p8 = [W - 4] * 8 + [math.hypot(D - 4, zt(0) - zt(D))] * 8 + [80] * 8 + [c["dintel_largo"]] * 2
+    ep = c["estribo_paso"]
+    n_fb = 2 * len(range(6, int(W) - 5, ep))
+    n_lat = 2 * len(range(6, int(D) - 5, ep))
+    p6 = [2 * (e - 4) + 2 * (c["viga_alto"] - 4) + 10] * n_fb + [2 * (e - 4) + 2 * (hl - 4) + 10] * n_lat
     q["barras8"], q["barras6"] = empaquetar(p8), empaquetar(p6)
-    q["n_estribos"], q["malla"] = n_est, (nx, ny)
+    q["n_estribos"] = n_fb + n_lat
     q["kg_acero"] = q["barras8"] * 12 * KG_M[8] + q["barras6"] * 12 * KG_M[6]
-    # encofrado: fondo de losa + costados de viga + bordes
-    q["encofrado_m2"] = losa_m2 + 4 * ib * m(g["zv"] - g["zm"]) + 2 * (m(lx1 - lx0) + m(ly1 - ly0)) * 0.10
+    # techo
+    yc = _correas(c, g)
+    q["n_correas"] = len(yc)
+    q["barras_correa"] = empaquetar([lx1 - lx0] * len(yc), 600)
+    q["anclajes"] = 3 * 2 + 2 * (len(yc) - 2)
+    q["techo_m2"] = m(lx1 - lx0) * m(ly1 - ly0) * math.hypot(1, g["s"])
+    q["chapa_m2"] = q["techo_m2"] * (1 + c["solape_chapa"])
+    q["aislante_m2"] = m(W) * m(D - e) * math.hypot(1, g["s"])
     q["pintura_m2"] = q["revoque_ext"]
-    del lv
     return q
 
 
@@ -590,11 +635,10 @@ def materiales(c, q):
     suma("contrapiso10", q["vereda"], 0.5)
     suma("carpeta3", q["contrapiso_int"])
     suma("carpeta3", q["vereda"], 2 / 3)
-    suma("carpeta3", q["losa_m2"], q["carpeta_techo_cm"] / 3)
     suma("revoque", q["revoque_int"] + q["revoque_ext"])
     suma("alisado", q["revoque_int"] + q["contrapiso_int"])
     suma("hormigon", q["hormigon"])
-    t["hidrofugo"] += 0.25 * (q["contrapiso_int"] + q["losa_m2"])          # en las carpetas
+    t["hidrofugo"] += 0.25 * q["contrapiso_int"]                           # en la carpeta del piso
     return t
 
 
@@ -605,16 +649,15 @@ def presupuesto(c, g, q, t):
     dz = 1 + c["desperdicio"]
     a025 = lambda x: math.ceil(x * dz / 0.25 - 1e-9) * 0.25                  # noqa: E731
     f = lambda x: f"{x:.2f}".rstrip("0").rstrip(".").replace(".", ",")      # noqa: E731
-    mem_kg = q["losa_m2"] * c["rinde_membrana_kg_m2"]
     pint_l = q["pintura_m2"] * 2 / (80 / 18)
-    tablas = math.ceil(q["encofrado_m2"] / (0.15 * 3) * 1.1)
+    tablas = max(4, math.ceil(q["encofrado_m2"] / (0.15 * 3) * 1.1))
     M = [  # (material, cantidad, unidad, precio unitario, clave de precio, para qué)
         ("Cemento portland (bolsa 50 kg)", math.ceil(t["cemento"] * dz), "bolsas", pr("cemento_50kg"), "cemento_50kg",
          f"{f(t['cemento'])} calculadas + {c['desperdicio']:.0%}"),
         ("Cal hidratada (bolsa 25 kg)", math.ceil(t["cal"] * dz), "bolsas", pr("cal_25kg"), "cal_25kg", "mortero de muros y revoques"),
         ("Arena lavada", a025(t["arena"]), "m³", pr("arena_m3"), "arena_m3", f"{f(t['arena'])} m³ calculados"),
         ("Piedra triturada 5ª/6ª", a025(t["piedra"]), "m³", pr("piedra_triturada_m3"), "piedra_triturada_m3",
-         "hormigón de losa y viga, contrapiso"),
+         "hormigón de las vigas y contrapisos"),
         ("Cascote limpio (o piedra bruta)", a025(t["bruta"]), "m³", pr("cascote_m3"), "cascote_m3",
          "cimiento ciclópeo; si tenés escombro de ladrillo, es gratis"),
         ("Ladrillo común", math.ceil(q["ladrillos"] * dz / 10) * 10, "u", pr("ladrillo_comun"), "ladrillo_comun",
@@ -622,24 +665,29 @@ def presupuesto(c, g, q, t):
         ("Ladrillo hueco 6 agujeros 12×18×24", math.ceil(q["huecos"] * dz / 5) * 5, "u", pr("ladrillo_hueco"),
          "ladrillo_hueco", f"{q['huecos']} contados, + {c['desperdicio']:.0%}: muros"),
         ("Varilla Ø8 mm × 12 m", q["barras8"], "barras", round(12 * KG_M[8] * pr("hierro_kg"), -2), "hierro_kg",
-         "viga de encadenado (4 Ø8) y dintel"),
+         "vigas de encadenado (4 Ø8) y dintel"),
         ("Varilla Ø6 mm × 12 m", q["barras6"], "barras", round(12 * KG_M[6] * pr("hierro_kg"), -2), "hierro_kg",
-         f"malla de la losa c/{c['malla_paso']}, bastones y {q['n_estribos']} estribos"),
+         f"{q['n_estribos']} estribos"),
         ("Alambre de atar", 1, "kg", pr("alambre_atar_kg"), "alambre_atar_kg", "atar la armadura"),
         ("Hidrófugo inorgánico", math.ceil(t["hidrofugo"]), "l", pr("hidrofugo_l"), "hidrofugo_l",
-         "en revoques y carpetas (1 parte cada 10 de agua de amasado)"),
-        ("Membrana líquida acrílica blanca", math.ceil(mem_kg / 4), "balde 4 kg", pr("membrana_4kg"), "membrana_4kg",
-         f"{f(mem_kg)} kg para {f(q['losa_m2'])} m² de techo, 3 manos"),
+         "en revoques y carpeta (1 parte cada 10 de agua de amasado)"),
+        ("Chapa trapezoidal prepintada blanca o cincalum N° 26", round(q["chapa_m2"], 1), "m²", pr("chapa_trap_m2"),
+         "chapa_trap_m2", f"2 chapas de {f((g['losa'][3] - g['losa'][2]) * math.hypot(1, g['s']) / 100)} m, con tornillos autoperforantes"),
+        ("Perfil C 80×40 galvanizado × 6 m (correas)", q["barras_correa"], "barra", pr("perfil_c80_6m"), "perfil_c80_6m",
+         f"{q['n_correas']} correas de {f((g['losa'][1] - g['losa'][0]) / 100)} m"),
+        ("Anclajes: varilla roscada 3/8\" + tuerca y arandela", q["anclajes"], "u", pr("anclaje"), "anclaje",
+         "dejados en la viga al hormigonar; sujetan las correas"),
+        (f"Telgopor (EPS) {c['aislante'] * 10:g} mm, placas 1 × 1 m", math.ceil(q["aislante_m2"] * 1.1), "placas",
+         pr("eps_m2"), "eps_m2", "aislante entre las correas"),
         ("Látex exterior color claro", math.ceil(pint_l / 4), "lata 4 l", pr("latex_ext_4l"), "latex_ext_4l",
          f"{f(q['pintura_m2'])} m² × 2 manos"),
         ("Caño PVC Ø50 + rejilla de piso", 1, "juego", pr("pvc50_m") + pr("rejilla"), "rejilla", "desagüe del lavado"),
-        ("Malla metálica (mosquitero)", 1, "trozo", pr("malla_mosquitero"), "malla_mosquitero", f"{len(g['vent'])} ventilaciones"),
+        ("Malla metálica (mosquitero)", 1, "trozo", pr("malla_mosquitero"), "malla_mosquitero",
+         f"{len(g['vent'])} ventilaciones y la entrada de la cámara de aire"),
         ("Tablas de encofrado 1\"×6\" × 3 m", tablas, "u", pr("tabla_encofrado"), "tabla_encofrado",
-         f"{f(q['encofrado_m2'])} m² de encofrado; se recuperan"),
-        ("Tirantes 2\"×3\" × 3 m", 4, "u", pr("tirante_2x3"), "tirante_2x3", "soleras bajo el encofrado"),
-        ("Puntales de eucalipto", 8, "u", pr("puntal"), "puntal", "4 adentro + 4 bajo los aleros"),
+         f"{f(q['encofrado_m2'])} m², costados de las vigas; se recuperan"),
         ("Clavos 2\" y 2 ½\"", 1, "kg", pr("clavos_kg"), "clavos_kg", "encofrado"),
-        ("Nylon 200 µ", 6, "m²", pr("nylon_m2"), "nylon_m2", "bajo la losa (queda lisa) y para el curado"),
+        ("Nylon 200 µ", 2, "m²", pr("nylon_m2"), "nylon_m2", "para el curado"),
         ("Flete", 1, "viaje", pr("flete_viaje"), "flete_viaje", "ladrillos, arena y piedra"),
     ]
     filas = [dict(mat=a, cant=b, uni=u, pu=p, sub=b * p, est=est(k), nota=n) for a, b, u, p, k, n in M]
@@ -650,12 +698,12 @@ def presupuesto(c, g, q, t):
         ("Muros: ladrillo común (base) y ladrillo hueco", q["muro12"] * REND["muro12"] + q["muro_hueco"] * REND["muro_hueco"]),
         ("Relleno, contrapiso, carpeta, desagüe y vereda",
          (q["contrapiso_int"] + q["vereda"]) * (REND["contrapiso10"] + REND["carpeta3"]) + 0.25),
-        ("Encofrado y armadura de viga y losa", q["encofrado_m2"] * 0.15 + q["kg_acero"] * 0.02),
-        ("Hormigonado de viga y losa", q["hormigon"] * REND["hormigon"]),
-        ("Desencofrado", 0.25),
+        ("Encofrado y armadura de las vigas", q["encofrado_m2"] * 0.15 + q["kg_acero"] * 0.02),
+        ("Hormigonado de las vigas", max(0.25, q["hormigon"] * REND["hormigon"])),
+        ("Desencofrado", 0.1),
         ("Revoques hidrófugos (interior alisado y exterior)",
          q["revoque_int"] * REND["revoque_int"] + q["revoque_ext"] * REND["revoque_ext"]),
-        ("Carpeta de pendiente y membrana del techo", q["losa_m2"] * (REND["carpeta3"] + 0.05)),
+        ("Techo: correas, aislante y chapa", 0.5 + q["techo_m2"] * 0.05),
         ("Pintura exterior", q["pintura_m2"] * REND["pintura"] * 2),
     ]
     dias_calc = sum(d for _, d in tareas)
@@ -665,7 +713,7 @@ def presupuesto(c, g, q, t):
     imp = 0.10
     res = dict(filas=filas, tot_mat=tot_mat, tareas=tareas, dias_calc=dias_calc, dias=dias, jornal=jornal, mo=mo,
                imp=imp, total_diy=tot_mat * (1 + imp), total_alb=(tot_mat + mo) * (1 + imp),
-               usd=pr("tipo_cambio_usd"), PR=PR, mem_kg=mem_kg)
+               usd=pr("tipo_cambio_usd"), PR=PR)
     return res
 
 
@@ -794,7 +842,8 @@ def guia(c, g, q, t, B):
         ("paso4.png", "4. Muros de ladrillo hueco y puerta", [
             f"Seguí con ladrillo hueco de 6 agujeros ({g['lh']:g} × {e:g} × {g['hh_']:g}), con los agujeros horizontales, "
             f"mortero ({mezcla('muro_hueco')}) y juntas de 1 cm. Cada hilada sube {f(g['hh'])} cm: son "
-            f"{g['nh']} hiladas. Las piezas cortas de las puntas se cortan con amoladora.",
+            f"{g['nhb']} hiladas atrás y a los costados y {g['nh']} adelante: esa diferencia da la pendiente del techo. "
+            "Las piezas cortas de las puntas se cortan con amoladora.",
             f"La puerta es un vano de {f(px1 - px0)} cm en bruto (queda {f(pa_)} × {f(pal)} cm revocada), a {f(px0)} cm "
             f"de la esquina izquierda, y ocupa {c['puerta_hiladas_hueco']} hiladas de hueco. Abajo queda un umbral de "
             f"{f(pz0 - g['FZf'])} cm sobre el piso que frena el agua y el viento.",
@@ -808,37 +857,45 @@ def guia(c, g, q, t, B):
             "Quedan bajo los aleros, protegidas de la lluvia. Tapalas con malla metálica.",
             "Antes de la viga, tapá los agujeros de arriba de la última hilada con una tira de nylon o papel de bolsa "
             "de cemento para que el hormigón no se escurra adentro."]),
-        ("paso6.png", "6. Encofrado y armadura de viga y losa", [
-            f"Adentro, 4 puntales con 2 tirantes y un piso de tablas a ras de la última hilada + {g['zv'] - g['zm']:g} cm. "
-            f"Afuera, tablas a los costados de la viga y el fondo de los aleros ({f(-ly0)} adelante, {f(ly1 - D)} atrás, "
-            f"{f(-lx0)} a los costados) sobre tirantes y 4 puntales. Bordes de {g['zl'] - g['zv'] + 2:g} cm. Cubrí "
-            "el fondo con nylon.",
-            f"Viga de encadenado {e:g} × {g['zv'] - g['zm']:g} sobre los muros: 4 Ø8 con estribos Ø6 c/{c['estribo_paso']}, "
-            "esquinas con escuadras de 40 + 40 cm.",
-            f"Losa: malla Ø6 c/{c['malla_paso']} en los dos sentidos ({q['malla'][0]} + {q['malla'][1]} varillas) sobre "
-            "pastillas de mortero de 2,5 cm; arriba, bastones Ø6 en el alero del frente, que pasen 40 cm sobre el muro."]),
-        ("paso7.png", "7. Hormigonado y curado", [
-            f"Llená viga y losa el mismo día, de corrido: {f(q['hormigon'])} m³ de hormigón "
-            f"({mezcla('hormigon')}, unos 2 baldes de agua: mezcla plástica, no aguada).",
-            "Chuseá con una varilla y golpeá el encofrado para que no queden huecos. Enrasá con la regla.",
-            "Curado: cubrí con nylon y mojá 2 veces por día durante 7 días. Costados a los 3 días; fondo y puntales "
-            "recién a los 14 días. No te metas debajo mientras está fresco: la losa pesa unos 750 kg."]),
-        ("casita_frente.png", "8. Revoques, piso, techo y pintura", [
+        ("paso6.png", "6. Viga de encadenado: encofrado y armadura", [
+            f"Sobre los muros va una viga de {e:g} cm de ancho que ata todo y recibe el techo. Adelante y atrás mide "
+            f"{c['viga_alto']:g} cm de alto; a los costados va desde la última hilada hasta la pendiente del techo "
+            f"({f(g['zt'](0) - g['zmb'])} cm adelante → {f(c['viga_alto'])} cm atrás), así queda el plano inclinado.",
+            "Encofrado: solo tablas a los dos costados, clavadas y atadas con alambre; las de los costados se cortan "
+            "siguiendo la pendiente (marcala con un hilo tenso de adelante hacia atrás).",
+            f"Armadura: 4 Ø8 con estribos Ø6 c/{c['estribo_paso']} y escuadras de 40 + 40 cm en las esquinas. Dejá "
+            f"atados {q['anclajes']} trozos de varilla roscada 3/8\" asomando 10 cm donde van las correas."]),
+        ("paso7.png", "7. Hormigonado, correas y aislante", [
+            f"Llená las vigas de corrido: {f(q['hormigon'])} m³ de hormigón ({mezcla('hormigon')}, unos 2 baldes de "
+            "agua). Chuseá con una varilla y alisá la cara de arriba siguiendo la pendiente. Mojá 7 días; las tablas "
+            "salen a los 3 días.",
+            f"A la semana, atornillá las {q['n_correas']} correas (perfil C 80 × 40 galvanizado de "
+            f"{f((lx1 - lx0) / 100)} m) a los anclajes: una sobre la viga del frente, una al medio (apoyada en las "
+            "vigas de los costados) y una sobre la viga del fondo.",
+            f"Entre las correas, apoyá el telgopor de {c['aislante'] * 10:g} mm sobre las vigas. Queda debajo de la "
+            "chapa, con aire en el medio."]),
+        ("paso8.png", "8. La chapa", [
+            f"Dos chapas trapezoidales prepintadas blancas o cincalum N° 26 de {f((ly1 - ly0) * math.hypot(1, g['s']) / 100)} m, "
+            f"solapadas una onda. Sobresalen {f(-ly0)} cm adelante, {f(ly1 - D)} atrás y {f(-lx0)} a los costados.",
+            "Fijalas a las correas con autoperforantes con arandela de goma, siempre en la cresta de la onda "
+            "(4–5 por correa y por chapa). En la cresta el agua no llega al tornillo.",
+            f"Pendiente {g['s'] * 100:.0f} % hacia atrás: el agua cae lejos de la puerta. Entre el telgopor y la chapa "
+            "queda una cámara de aire abierta atrás (abajo) y adelante (arriba): el aire caliente sube y sale solo. "
+            "Tapá esas bocas con malla para que no aniden pájaros ni avispas."]),
+        ("casita_frente.png", "9. Revoques, piso y pintura", [
             f"Revoque hidrófugo de 1,5 cm adentro y afuera ({mezcla('revoque')}, hidrófugo en el agua). Adentro "
             "terminalo alisado con llana (enlucido de cemento) y hacé media caña en los rincones piso-pared: no "
             "junta pelo y se lava con manguera.",
             "Piso: carpeta de 3 cm con hidrófugo, alisada, respetando la caída hacia la rejilla.",
-            f"Techo: carpeta con pendiente hacia atrás ({f(c['pendiente_techo'][0])} cm adelante → "
-            f"{f(c['pendiente_techo'][1])} cm atrás) y un goterón (ranura de 1 cm bajo el borde de los aleros). "
-            f"A las 2 semanas, membrana líquida blanca en 3 manos cruzadas ({f(B['mem_kg'])} kg).",
-            "Afuera, látex exterior claro (2 manos) cuando el revoque esté seco (2–3 semanas)."]),
+            "Afuera, látex exterior claro (2 manos) cuando el revoque esté seco (2–3 semanas). Si la chapa es "
+            "cincalum, se puede pintar de blanco con pintura para techos: baja varios grados más."]),
     ]
     S = []
     fichas = f"""<div class="tres">
 <div class="ficha"><b>Anti lluvia</b>Piso {f(g['FZ'])} cm sobre el terreno, capa aisladora, revoques y carpetas con
-hidrófugo, losa con pendiente hacia atrás, membrana, aleros de {f(-ly0)} cm adelante y umbral de {f(pz0 - g['FZf'])} cm.</div>
-<div class="ficha"><b>Anti calor</b>Techo blanco (refleja el sol), aleros que sombrean los muros, muros de ladrillo hueco
-(el aire de los agujeros aísla del calor del día) y ventilaciones cruzadas arriba, por donde escapa el aire caliente.</div>
+hidrófugo, chapa con pendiente de {g['s'] * 100:.0f} % hacia atrás, aleros de {f(-ly0)} cm adelante y umbral de {f(pz0 - g['FZf'])} cm.</div>
+<div class="ficha"><b>Anti calor</b>Chapa blanca (refleja el sol) con telgopor debajo y una cámara de aire ventilada
+entre los dos; aleros que sombrean los muros, ladrillo hueco y ventilaciones cruzadas arriba.</div>
 <div class="ficha"><b>Fácil de lavar</b>Interior revocado y alisado, rincones redondeados (media caña), piso con caída
 hacia una rejilla y caño de desagüe a la vereda: se lava con manguera y escoba.</div></div>"""
     S.append(f"""<section class="page">
@@ -846,8 +903,8 @@ hacia una rejilla y caño de desagüe a la vereda: se lava con manguera y escoba
 <div class="sub">Ladrillo hueco, ladrillo común y cemento · de exterior, anti lluvia, fresca y fácil de lavar · paso a paso y presupuesto</div>
 <img src="casita_frente.png" style="width:100%;max-height:118mm;object-fit:contain">
 {fichas}
-<p><b>Medidas:</b> interior terminado {f(g['interior'])} × {f(g['interior'])} cm (más de 1 × 1 m) y {f(g['libre'])} cm
-de alto libre; exterior {f(W + 2 * r)} × {f(D + 2 * r)} cm revocado; losa {f(lx1 - lx0)} × {f(ly1 - ly0)} cm.
+<p><b>Medidas:</b> interior terminado {f(g['interior'])} × {f(g['interior'])} cm (más de 1 × 1 m), alto libre {g['libre'][0]:.0f} cm
+adelante y {g['libre'][1]:.0f} cm atrás; exterior {f(W + 2 * r)} × {f(D + 2 * r)} cm revocado; techo {f(lx1 - lx0)} × {f(ly1 - ly0)} cm.
 Puerta {f(pa_)} × {f(pal)} cm: para un perro mediano o grande (hasta ~30 kg).</p>
 <div class="caja"><b>Presupuesto (dic. 2026):</b> materiales Gs {gs(B['tot_mat'])}. Si la hacés vos:
 <b>Gs {gs(B['total_diy'])}</b> (≈ US$ {B['total_diy'] / usd:,.0f}). Con albañil ({f(B['dias'])} jornadas de oficial +
@@ -857,7 +914,7 @@ ayudante): <b>Gs {gs(B['total_alb'])}</b> (≈ US$ {B['total_alb'] / usd:,.0f}).
 <h2>Planos</h2>
 <img src="planos.png" style="width:100%">
 <div class="dos" style="margin-top:3mm"><img src="casita_corte.png"><img src="casita_fondo.png"></div>
-<p class="chico" style="text-align:center">Corte por la puerta: umbral, piso con caída, losa con aleros · Vista de atrás:
+<p class="chico" style="text-align:center">Corte por la puerta: umbral, piso con caída, techo de chapa con telgopor y cámara de aire · Vista de atrás:
 ventilaciones con malla y goterón.</p>
 </section>""")
     filas = "".join(f"<tr><td>{x['mat']}{' *' if x['est'] else ''}<div class='chico'>{x['nota']}</div></td>"
@@ -869,8 +926,8 @@ ventilaciones con malla y goterón.</p>
 <tr class="tot"><td>Total materiales</td><td></td><td></td><td class="n">{gs(B['tot_mat'])}</td></tr></table>
 <p class="chico">Cantidades calculadas del modelo (ladrillos contados hilada por hilada) con las mismas dosificaciones del
 presupuesto de Lambaré, + {c['desperdicio']:.0%} de desperdicio, redondeadas a como se venden. * = precio estimado,
-sin fuente pública: confirmalo en la barraca. Las tablas, tirantes y puntales ({gs(sum(x['sub'] for x in B['filas'] if x['mat'].startswith(('Tablas', 'Tirantes', 'Puntales', 'Clavos'))))} Gs)
-se recuperan: si los conseguís prestados o usados, el costo baja.</p>
+sin fuente pública: confirmalo en la barraca. Las tablas del encofrado ({gs(sum(x['sub'] for x in B['filas'] if x['mat'].startswith(('Tablas', 'Clavos'))))} Gs)
+se recuperan: si las conseguís prestadas o usadas, el costo baja.</p>
 </section>""")
     tareas = "".join(f"<tr><td>{a}</td><td class='n'>{f(round(d, 2))}</td></tr>" for a, d in B["tareas"])
     S.append(f"""<section class="page">
@@ -886,16 +943,16 @@ Gs {gs(B['jornal'])} por día. En la práctica muchos albañiles cobran "por tra
 <tr><td>Mano de obra ({f(B['dias'])} días de cuadrilla)</td><td class="n">{gs(B['mo'])}</td><td class="n">{B['mo'] / usd:,.0f}</td></tr>
 <tr class="tot"><td>Si la hacés vos: materiales + 10 % imprevistos</td><td class="n">{gs(B['total_diy'])}</td><td class="n">{B['total_diy'] / usd:,.0f}</td></tr>
 <tr class="tot"><td>Con albañil: todo + 10 % imprevistos</td><td class="n">{gs(B['total_alb'])}</td><td class="n">{B['total_alb'] / usd:,.0f}</td></tr></table>
-<h3>Calendario (≈ 5 semanas por los tiempos de fraguado)</h3>
+<h3>Calendario (≈ 3 semanas, contando el secado del revoque)</h3>
 <table><tr><th>Cuándo</th><th>Qué</th></tr>
 <tr><td>Día 1</td><td>Replanteo, zanja y cimiento ciclópeo</td></tr>
-<tr><td>Día 2</td><td>Sobreelevación, caño, capa aisladora y relleno</td></tr>
+<tr><td>Día 2</td><td>Base de ladrillo común, caño, capa aisladora y relleno</td></tr>
 <tr><td>Días 3–4</td><td>Contrapiso, vereda, muros de ladrillo hueco, dintel y ventilaciones</td></tr>
-<tr><td>Día 5</td><td>Encofrado y armadura</td></tr>
-<tr><td>Día 6</td><td>Hormigonado de viga y losa (temprano, sin pronóstico de lluvia)</td></tr>
-<tr><td>Días 7–19</td><td>Curado: mojar 2 veces por día la primera semana; esperar</td></tr>
-<tr><td>Días 20–22</td><td>Desencofrado, revoques, piso alisado, carpeta del techo</td></tr>
-<tr><td>Día ~35</td><td>Membrana del techo y pintura exterior. Lista para usar.</td></tr></table>
+<tr><td>Día 5</td><td>Encofrado, armadura y hormigonado de las vigas</td></tr>
+<tr><td>Días 6–11</td><td>Curado: mojar 2 veces por día; las tablas salen al día 8</td></tr>
+<tr><td>Día 12</td><td>Correas, telgopor y chapa; revoques</td></tr>
+<tr><td>Día 13</td><td>Revoques y piso alisado</td></tr>
+<tr><td>Día ~25</td><td>Pintura exterior. Lista para usar (se puede usar antes, sin pintar).</td></tr></table>
 <h3>Herramientas</h3><p>{herr}</p>
 </section>""".replace("US$ ", "US$&nbsp;"))
     bloques = []
@@ -912,7 +969,8 @@ Gs {gs(B['jornal'])} por día. En la práctica muchos albañiles cobran "por tra
 <h2>Dónde ponerla, cómo lavarla y mantenimiento</h2>
 <h3>Ubicación</h3>
 <ul>
-<li>A la sombra de un árbol o de la casa: una losa al sol pleno del verano paraguayo se calienta aunque esté pintada de blanco.</li>
+<li>A la sombra de un árbol o de la casa: aunque tenga aislante, un techo
+al sol pleno del verano paraguayo calienta el interior.</li>
 <li>Puerta hacia el norte o el este y espalda al sur: las tormentas fuertes suelen venir del sur y sudoeste, y en invierno
 entra el sol de la mañana.</li>
 <li>En una parte alta del patio, donde no se junte agua. La vereda y la salida del caño, hacia donde escurra el patio.</li>
@@ -926,7 +984,8 @@ hacia la rejilla y sale por el caño a la vereda.</li>
 </ol>
 <h3>Mantenimiento</h3>
 <ul>
-<li>Cada año, antes del verano: revisá la membrana del techo (fisuras, sobre todo en los bordes) y dale una mano nueva cada 3–4 años.</li>
+<li>Cada año, antes del verano: revisá los tornillos de la chapa (si uno gotea, cambiá la arandela de goma), que las
+mallas de la cámara de aire estén limpias y que no haya óxido en los cortes de la chapa.</li>
 <li>Repasá la pintura exterior cada 2–3 años; limpiá el goterón y la malla de las ventilaciones.</li>
 <li>En invierno podés colgar en la puerta una cortina de lona o goma cortada en tiras y poner una tarima de madera adentro.</li>
 </ul>
@@ -935,7 +994,7 @@ hacia la rejilla y sale por el caño a la vereda.</li>
 poder darse vuelta y echarse estirado. Las medidas (en ladrillos y hiladas) están en <code>casita.json</code>: al cambiarlas
 y ejecutar <code>python3 casita.py</code> se rehacen el 3D, los planos, el cómputo, el presupuesto y esta guía.</p>
 <h3>Fuentes de precios</h3>
-<ul class="chico">{fuentes}<li>Rendimiento de la membrana líquida: 1–1,5 kg/m² en 3 manos (fichas de producto).</li></ul>
+<ul class="chico">{fuentes}</ul>
 </section>""")
     doc = ("<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'><title>Casita de ladrillo para perro</title>"
            f"<style>{CSS}</style></head><body>{''.join(S)}</body></html>")
@@ -969,7 +1028,7 @@ def main():
     planos(c, g)
     xlsx(c, q, t, B)
     guia(c, g, q, t, B)
-    print(f"Interior {g['interior']:g} × {g['interior']:g} cm, {g['libre']:g} cm libre · {q['ladrillos']} ladrillos · "
+    print(f"Interior {g['interior']:g} × {g['interior']:g} cm, {g['libre'][0]:.0f}/{g['libre'][1]:.0f} cm libre · {q['ladrillos']} comunes + {q['huecos']} huecos · "
           f"{q['hormigon']:.2f} m³ de hormigón · {math.ceil(t['cemento'] * 1.05)} bolsas de cemento")
     print(f"Materiales Gs {gs(B['tot_mat'])} · mano de obra {B['dias']:g} días Gs {gs(B['mo'])}")
     print(f"Total vos Gs {gs(B['total_diy'])} (US$ {B['total_diy'] / B['usd']:,.0f}) · "

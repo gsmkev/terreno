@@ -76,11 +76,6 @@
   "unidad": "m",
   "estimado": true
  },
- "membrana_4kg": {
-  "precio": 130000,
-  "unidad": "balde 4 kg (membrana líquida acrílica blanca; rinde ≈1–1,5 kg/m² en 3 manos)",
-  "estimado": true
- },
  "latex_ext_4l": {
   "precio": 60000,
   "unidad": "lata 4 l",
@@ -89,16 +84,6 @@
  "tabla_encofrado": {
   "precio": 20000,
   "unidad": "tabla 1\"×6\" (2,5×15 cm) × 3 m",
-  "estimado": true
- },
- "puntal": {
-  "precio": 12000,
-  "unidad": "rollizo de eucalipto ≈2,4 m",
-  "estimado": true
- },
- "tirante_2x3": {
-  "precio": 18000,
-  "unidad": "tirante 2\"×3\" × 3 m",
   "estimado": true
  },
  "clavos_kg": {
@@ -140,6 +125,27 @@
  "cascote_m3": {
   "precio": 60000,
   "unidad": "m³",
+  "estimado": true
+ },
+ "chapa_trap_m2": {
+  "precio": 75000,
+  "unidad": "m²",
+  "fuente": "chapa trapezoidal + fijaciones (mismo estimado del presupuesto de Lambaré)",
+  "estimado": true
+ },
+ "perfil_c80_6m": {
+  "precio": 110000,
+  "unidad": "barra 6 m",
+  "estimado": true
+ },
+ "anclaje": {
+  "precio": 6000,
+  "unidad": "u (≈15 cm de varilla roscada 3/8\" + tuerca + arandela)",
+  "estimado": true
+ },
+ "eps_m2": {
+  "precio": 25000,
+  "unidad": "placa 1 × 1 m × 25 mm",
   "estimado": true
  }
 }
