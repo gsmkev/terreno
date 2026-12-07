@@ -1,6 +1,6 @@
 # Casita de ladrillo para perro
 
-Casita de exterior con base de ladrillo común, muros de ladrillo hueco y losa de hormigón, con materiales que se consiguen en Paraguay. Es anti lluvia y anti calor, y se lava con manguera.
+Casita de exterior con base de ladrillo común, muros de ladrillo hueco y techo de chapa con aislante, con materiales que se consiguen en Paraguay. Es anti lluvia y anti calor, y se lava con manguera.
 
 - Interior terminado: 115 × 115 cm, con 91 cm de alto libre adelante y 75 cm atrás.
 - Cimiento: hormigón ciclópeo.
