@@ -1,0 +1,134 @@
+{
+ "_nota": "Precios en guaraníes (Gs), IVA incluido. Copiados de precios_py.json (rama del proyecto Lambaré) con sus fuentes; los marcados estimado no tienen fuente pública y conviene confirmarlos en la barraca.",
+ "_fecha": "2026-12",
+ "tipo_cambio_usd": {
+  "precio": 6500,
+  "fuente": "Wikipedia (₲6.500 por US$, mar-2026)"
+ },
+ "jornal_oficial": {
+  "precio": 136927,
+  "unidad": "día",
+  "fuente": "MTESS Res. 670/2026: oficial de 1.ª"
+ },
+ "jornal_ayudante": {
+  "precio": 118248,
+  "unidad": "día",
+  "fuente": "MTESS Res. 670/2026: peón de construcción"
+ },
+ "factor_mano_obra": {
+  "precio": 1.35,
+  "unidad": "×",
+  "fuente": "IPS patronal, aguinaldo, herramientas, días perdidos",
+  "estimado": true
+ },
+ "cemento_50kg": {
+  "precio": 60000,
+  "unidad": "bolsa",
+  "fuente": "tecnosurf abr-2026 (Yguazú 61.500 / Vallemí 59.700); costeo.com.py 59.000"
+ },
+ "cal_25kg": {
+  "precio": 28000,
+  "unidad": "bolsa",
+  "estimado": true
+ },
+ "arena_m3": {
+  "precio": 65000,
+  "unidad": "m³",
+  "fuente": "tecnosurf abr-2026, arena lavada (sin flete)"
+ },
+ "flete_arido_m3": {
+  "precio": 35000,
+  "unidad": "m³",
+  "estimado": true
+ },
+ "piedra_triturada_m3": {
+  "precio": 202500,
+  "unidad": "m³",
+  "fuente": "tecnosurf abr-2026: Gs 135.000/t × 1,5 t/m³"
+ },
+ "piedra_bruta_m3": {
+  "precio": 160000,
+  "unidad": "m³",
+  "estimado": true
+ },
+ "ladrillo_comun": {
+  "precio": 800,
+  "unidad": "u",
+  "fuente": "tecnosurf abr-2026, ladrillo común Tobatí"
+ },
+ "hierro_kg": {
+  "precio": 10000,
+  "unidad": "kg",
+  "fuente": "tecnosurf abr-2026 AP500; Ferretería Total: Ø8 × 12 m Gs 45.000 (≈ 9.500/kg)"
+ },
+ "hidrofugo_l": {
+  "precio": 9000,
+  "unidad": "l",
+  "estimado": true
+ },
+ "pintura_18l": {
+  "precio": 175000,
+  "unidad": "balde 18 l (≈80 m² por mano)",
+  "fuente": "Blascor látex 18 l (Suvinil: Gs 570.000)"
+ },
+ "pvc50_m": {
+  "precio": 10000,
+  "unidad": "m",
+  "estimado": true
+ },
+ "membrana_4kg": {
+  "precio": 130000,
+  "unidad": "balde 4 kg (membrana líquida acrílica blanca; rinde ≈1–1,5 kg/m² en 3 manos)",
+  "estimado": true
+ },
+ "latex_ext_4l": {
+  "precio": 60000,
+  "unidad": "lata 4 l",
+  "estimado": true
+ },
+ "tabla_encofrado": {
+  "precio": 20000,
+  "unidad": "tabla 1\"×6\" (2,5×15 cm) × 3 m",
+  "estimado": true
+ },
+ "puntal": {
+  "precio": 12000,
+  "unidad": "rollizo de eucalipto ≈2,4 m",
+  "estimado": true
+ },
+ "tirante_2x3": {
+  "precio": 18000,
+  "unidad": "tirante 2\"×3\" × 3 m",
+  "estimado": true
+ },
+ "clavos_kg": {
+  "precio": 15000,
+  "unidad": "kg",
+  "estimado": true
+ },
+ "alambre_atar_kg": {
+  "precio": 15000,
+  "unidad": "kg",
+  "estimado": true
+ },
+ "nylon_m2": {
+  "precio": 4000,
+  "unidad": "m² (polietileno 200 µ)",
+  "estimado": true
+ },
+ "malla_mosquitero": {
+  "precio": 15000,
+  "unidad": "trozo 50×50 cm, metálica",
+  "estimado": true
+ },
+ "rejilla": {
+  "precio": 12000,
+  "unidad": "rejilla de piso 10×10",
+  "estimado": true
+ },
+ "flete_viaje": {
+  "precio": 100000,
+  "unidad": "viaje de camión chico (ladrillos + áridos)",
+  "estimado": true
+ }
+}
